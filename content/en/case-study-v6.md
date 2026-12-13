@@ -5,13 +5,13 @@ path: /case-study-v6
 title: "Case Study: Story Insight V6"
 navTitle: V6 Case
 kicker: Layered governance and plateau detection under a high acceptance threshold
-summary: Story Insight V6 shows the next problem after control-space design. When a story is already fluent and highly scored, the system must still distinguish MetaSpace, LogicSpace, text, continuity, and evaluation contracts, then stop or roll back when further revision no longer improves value.
+summary: Story Insight V6 separates MetaSpace, LogicSpace, text, continuity and evaluation contracts. In one run, the process completed but the draft fell short of its quality target. The system stopped when scores plateaued and retained the second draft.
 order: 2.5
 showInNav: false
 heroPoints:
-  - V4 shows why generation should be governed through a control space; V6 shows that the control space itself needs layered review, routing, and rollback.
+  - V4 makes story structure inspectable. V6 adds layered review, routing, and rollback.
   - A high-threshold run used final_pass_score=9.2 and ended with score_plateau rather than acceptance.
-  - The best version appeared at iteration 2, not the last iteration, so governance must preserve the best state instead of assuming more revision is always better.
+  - Iteration 2 first reached the highest displayed average of 9.00 and was retained. Iteration 3 showed the same score.
 ---
 
 This case study follows a single annotated run of Story Insight V6, a layered story-generation system. It makes one argument concrete: even once generation is governed through a control space, governance is not finished.
@@ -20,9 +20,9 @@ The system still has to decide which layer owns a problem, when to keep revising
 
 ## Why a Second Case Is Needed
 
-[Story Insight V4](/case-study-v4) established the first core point: story generation should not rely on fluent text sampling alone. It needs a control space for characters, events, emotion, theme, rhythm, and reader understanding.
+[Story Insight V4](/case-study-v4) organized characters, events, emotion, theme, rhythm, and reader understanding into an inspectable control space. In that run, all scoring dimensions passed but the story fell short of final acceptance.
 
-Story Insight V6 addresses the next layer. Even after a system has a control space, governance is not automatically complete. The control space may itself need evaluation, revision, and reinterpretation. Text-level failures should not be misdiagnosed as world-setting failures. Continuity problems should not be hidden behind a strong average score. And when a high threshold cannot be reached, the system must decide whether to continue, roll back to the best version, or recognize a plateau.
+Story Insight V6 considers whether the control space itself needs revision. A text-level flaw can be mistaken for a world-building problem. A high average can hide continuity issues. When scores stay below the target, the system must decide whether to continue revising, restore a previous draft or stop.
 
 V6 is therefore not best understood as another story generator. It is a **layered governance case**: the same story task is split across distinct layers — MetaSpace, LogicSpace, section plans, text, ledger, continuity, attack, revision, and pairwise comparison — and each layer carries a different responsibility.
 
@@ -37,15 +37,15 @@ The genre was `xianxia`, the target length was `short` (resolved to roughly 9000
 
 ### High Threshold
 
-The acceptance target was `final_pass_score=9.2`. A previous V6 run had reached a best average score of 9.16, so 9.2 was a near-boundary pressure threshold: high enough to force further governance, but not obviously impossible.
+The target `final_pass_score=9.2` was slightly above the previous V6 run’s best average of 9.16. The threshold served as a stress test. The attainable ceiling remains unknown.
 
 ### Run Result
 
-The run status was `success`, but the termination reason was `score_plateau`. The system did not reach 9.2 and did not merely exhaust an iteration limit. It judged that further work was no longer producing reliable quality gains.
+The run returned `success` and stopped at `score_plateau` before exhausting the iteration limit. The draft fell short of the 9.2 acceptance threshold.
 
-### Best State
+### Retained Draft
 
-The best iteration was iteration 2, with an average score of 9.00. Later stages did not produce a better version, so the final output preserved the best state instead of blindly selecting the last draft.
+Iteration 2 first reached the highest displayed average of 9.00, and the system retained that draft. Iteration 3 also showed 9.00. Without unrounded scores and the tie-breaking rule, the displayed scores cannot establish that iteration 2 was better.
 :::
 
 The result is useful because it turns "iterate more" into an object of governance. The real question is no longer whether to keep revising. It is which layer to revise, why that layer is implicated, how the revision is judged, and whether the system can roll back when later versions degrade.
@@ -88,7 +88,7 @@ The V6 run can be simplified into four phases:
       <li>Defect Attack</li>
       <li>Revision Router</li>
       <li>Pairwise Critic</li>
-      <li>Plateau detection / best-state preservation</li>
+      <li>Plateau detection / selected draft retention</li>
     </ol>
   </section>
 </div>
@@ -128,7 +128,7 @@ The run took about 25 minutes and 19 seconds, made 41 LLM calls, and used about 
 
 ### Iteration Trace
 
-Iteration 1 scored 8.84 with a text of about 10018 characters. Iteration 2 scored 9.00 and became the best version. Iteration 3 also scored 9.00 but shortened the text to about 7529 characters. Later work did not exceed the best score.
+Iteration 1 averaged 8.84 with about 10018 characters. Iterations 2 and 3 both showed 9.00. The third draft had about 7529 characters. No later score exceeded the displayed maximum.
 
 ### Tool Layers
 
@@ -149,7 +149,7 @@ Ordinary multi-round generation often creates a misleading impression: if the mo
 - Improve prose while weakening structural density.
 - Add explanation and setup while loosening rhythm.
 
-This V6 run shows that tension. Iteration 2 was the best version. Iteration 3 kept the same 9.00 average but changed length substantially, suggesting a different revision direction. Later work did not cross 9.2, and the run ended in a plateau. That conclusion is more valuable than simply producing another longer draft.
+The third draft differed substantially in length from the first, but its displayed average did not exceed the second’s. The system stopped at `score_plateau` and kept iteration 2. The score stopped rising. Reader preference would require an independent comparison.
 
 ## What Pairwise Critic Adds
 
@@ -197,12 +197,12 @@ These are not copyediting issues. The continuity audit checks whether story stat
 
 ## Mapping Back to the Six Mismatches
 
-Story Insight V6 maps directly onto this site's primitive mismatch framework. Five of the six mismatches show up clearly in this run:
+Five diagnostic questions apply to this run. Each points to a risk. A diagnosis requires evidence that the risk affected the outcome.
 
 ::::cards
 ### Aggregation Mismatch
 
-Each revision can improve locally without improving global value. Iteration 2 stayed the best version while later work failed to break through, which shows that "keep revising" itself needs governance.
+An improved passage may leave the whole story unchanged. Compare local edits with independent reviews of the complete drafts. A tie alone cannot identify the cause.
 
 ### State Mismatch
 
@@ -214,19 +214,19 @@ High-value narrative details are often not the default template. Bodily reaction
 
 ### Specification Mismatch
 
-A high score is not the same as satisfying a high acceptance contract. A 9.00 average is strong, but it still falls short when `final_pass_score=9.2`; plateau detection belongs to a higher-level acceptance specification.
+The highest displayed average of 9.00 fell below `final_pass_score=9.2`, so withholding acceptance followed the rule. Diagnosing specification mismatch requires evidence that the scoring proxy conflicts with the creative goal, such as consistently giving lower scores to drafts independent reviewers prefer under that goal.
 
 ### Fitting-Boundary Mismatch
 
-Later revisions can over-bind to the previous winning draft, a local criticism, or a scoring pattern. Plateau detection, rollback, and continuity audits keep the system from treating one locally successful path as the invariant story structure.
+Later revisions may give too much weight to a retained draft, a local criticism or a scoring pattern. Comparisons with earlier versions and continuity audits can help check whether the system treats a locally successful choice as a fixed requirement.
 ::::
 
 ## Relation to V4
 
 V4 and V6 should not be presented as two competing story systems. They are two levels of the same argument:
 
-1. V4 shows why story generation should be rewritten into control-space governance.
-2. V6 shows that once a control space exists, governance still needs layers, routing, continuity audit, pairwise judgment, and best-state preservation.
+1. V4 shows how to represent a story as inspectable control objects.
+2. V6 illustrates layered review, revision routing, continuity audits, pairwise comparisons and draft retention.
 
 If the core sentence for V4 is "govern the control space before rendering text," then the core sentence for V6 is:
 
@@ -234,8 +234,4 @@ If the core sentence for V4 is "govern the control space before rendering text,"
 
 ## Conclusion
 
-Story Insight V6 is valuable not because every run keeps improving, but because it makes "keep revising" diagnosable, stoppable, and reversible.
-
-This high-threshold run did not reach 9.2 and did not trigger automatic escalation to MetaSpace. That does not weaken the case. It clarifies it: a mature governance system should show not only successful acceptance, but also plateau detection, version regression, layer attribution, and best-state preservation.
-
-That is part of resisting LLM mediocrity. Mediocrity does not only come from weak prose. It also comes from systems that cannot tell when local revision has stopped advancing real value. V6 makes that judgment explicit, and it is the reason a plateau here counts as a result rather than a failure.
+This run had three distinct outcomes. The process returned `success`, the quality target of 9.2 remained unmet, and revisions stopped at `score_plateau`. The system retained iteration 2 and did not automatically escalate to MetaSpace. Recording process status, quality acceptance, and the stopping reason separately makes clear what was delivered and what remained unresolved.

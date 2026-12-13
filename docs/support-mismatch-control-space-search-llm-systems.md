@@ -82,13 +82,13 @@ candidate exists but search, pruning, or budget fails to preserve it
   → repair_target = search_execution
 ```
 
-In mechanism terms, support mismatch is about insufficient reachability under `π_θ` and `D`, rather than about missing observations or wrong objectives. Agent-layer repair uses control-space search, anti-pruning rules, and support governance objects; recurrent learned-component failures can be promoted into mechanism-driven training.
+In mechanism terms, support mismatch is about insufficient reachability under `π_θ` and `D`, rather than about missing observations or wrong objectives. Agent-layer repair uses control-space search, anti-pruning rules, and support governance objects; assess recurring learned-component failures under [Section 6 of Mechanism-Driven Training](./mechanism-driven-training-for-governed-llm-systems.md).
 
 ---
 
 ## 1. Introduction
 
-LLM systems are often improved by asking for more candidates, increasing temperature, sampling multiple answers, prompting for alternatives, using self-consistency, adding critique, or running iterative refinement. These methods can help when the desired answer is reachable under the system's candidate distribution and when the system can recognize it once produced. But in many high-value tasks, the decisive structure has weak effective support. More sampling produces more variants of the same basin. More critique repairs surface defects while preserving the same hidden blind spot. More refinement polishes candidates that should have been replaced. More self-consistency amplifies the dominant wrong structure.
+LLM systems are often improved by asking for more candidates, increasing temperature, sampling multiple answers, prompting for alternatives, using self-consistency, adding critique, or running iterative refinement. These methods can help when the desired answer is reachable under the system's candidate distribution and when the system can recognize it once produced. But in many high-value tasks, the decisive structure has weak effective support. Under a finite budget, more sampling may still produce only variants of the same structure. More critique repairs surface defects while preserving the same hidden blind spot. More refinement polishes candidates that should have been replaced. More self-consistency amplifies the dominant wrong structure.
 
 This is **support mismatch**.
 
@@ -104,6 +104,7 @@ This paper treats support mismatch as a primitive structural failure station in 
 S_world
   → observation
   → representation
+  → belief formation / update
   → capability routing
   → candidate support
   → aggregation
@@ -122,13 +123,14 @@ This question is different from whether the system has observed the right variab
 
 ## 2. Support in the Value-Preservation Pipeline
 
-Let the system's operational representation be `Z`, and let the capability-routing function produce an activated strategy set `C`:
+Let `Z` be the available representation history and `b` the resulting belief. The capability router activates a set of strategies `C`.
 
 ```text
-C = ρ(Z)
+b = Bθ(Z)
+C = ρ(Z, b)
 ```
 
-Given `Z`, `C`, a model policy `pθ`, a search operator `S_B`, and budget `B`, the system induces a reachable candidate set:
+Given `Z`, `C`, model policy `pθ`, search operator `S_B`, and budget `B`, let `K_B` contain the candidates actually generated in a run, including records of candidates later pruned.
 
 ```text
 K_B = S_B(pθ, Z, C, B)
@@ -148,7 +150,7 @@ Support mismatch exists when:
 Reach_B(Y*τ | Z, C, pθ, S_B) is too low
 ```
 
-where `Reach_B` may include probability of generation, probability of survival through pruning, probability of recognition, probability of being passed to aggregation, and probability of being selected under the evaluator.
+The meaning of `Reach_B` depends on the stage at which candidates are counted. Report generation, retention, recognition, and delivery separately.
 
 A simple support coefficient can be written as:
 
@@ -156,7 +158,7 @@ A simple support coefficient can be written as:
 σ_B(Y*τ) = P[ K_B ∩ Y*τ ≠ ∅ ]
 ```
 
-This is the probability that the budgeted search process produces at least one live candidate in the high-value region.
+This measures the probability of generating at least one acceptable candidate within budget.
 
 A stronger effective-support coefficient includes recognition and retention:
 
@@ -168,7 +170,7 @@ A stronger effective-support coefficient includes recognition and retention:
      and made available for final selection ]
 ```
 
-Support mismatch occurs when `σ_eff(Y*τ)` is low even though high-value candidates are possible in principle.
+Effective support is insufficient when acceptable candidates are possible in principle but `σ_eff(Y*τ)` is low. Separately report `P(D ∈ Y*τ)` for the delivered result `D`, counting missing deliveries as failures. Frequent hits but few successful deliveries warrant checking pruning, recognition, ranking, and execution.
 
 This definition matters because support is not merely the model's raw probability of emitting a string. It is the combined result of:
 
@@ -410,15 +412,15 @@ Let `q` be the probability that a single sample lands in `Y*τ`. Independent sam
 P(hit) = 1 - (1 - q)^n
 ```
 
-If `q` is moderately low, increasing `n` helps. But in many LLM systems the bottleneck is not `n` but `q` itself. Repeated samples from a fixed prompt are independent and identically distributed once those conditions are given, so the formula above holds exactly; the problem is that every sample shares the same prompt, same representation, same routing state, same learned priors, same hidden assumptions, and often the same evaluator, and these shared conditions can push `q` to a tiny value or truncate it to zero.
+This formula assumes independent, identically distributed draws. A fixed prompt alone cannot ensure independence. Hold model and decoding settings constant, use independent randomness, and exclude dependencies such as feedback between draws. For `q=1%`, the chance of at least one hit is about 9.56% in 10 draws and 63.40% in 100. For any positive `q` this probability tends to 1, however small `q` is. Only `q=0` rules out a hit under repeated draws from the same distribution.
 
-Decomposing `q` by structure makes this easier to see:
+Across tasks, let `q_j` be the single-draw hit probability for task `j`. Under independent, identically distributed draws within each task,
 
 ```text
-q = P(hit structural basin) × P(hit high-value variant inside basin)
+E_j[1 − (1 − q_j)^n] → 1 − P_j(q_j = 0)    (n → ∞)
 ```
 
-If the first factor is near zero, the system is repeatedly sampling from the wrong structural basin, and increasing `n` mostly gives surface variation. Even when `q` is not zero, a hit still has to be recognized by the selection procedure; otherwise more samples only buy more candidates.
+Zero hits under a finite budget cannot establish zero probability. Even after a hit, the selection process must recognize and deliver an acceptable candidate.
 
 ### 5.1 Pseudo-Diversity
 

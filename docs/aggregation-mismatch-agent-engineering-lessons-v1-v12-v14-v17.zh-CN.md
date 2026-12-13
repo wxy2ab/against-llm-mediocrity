@@ -1,5 +1,7 @@
 # 从聚合失配 V1–V12、V14–V17 到 Agent 工程：完整经验总结
 
+> **2026-12-13 补注**　本文按原截止日保留 V5 的历史判定。[同协议复验](./aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)保留了完整事件，未再确认给定计划时的交付优势。另行增加难度的 V5b 受天花板限制，不能据此判等。
+
 > **历史工程基线。** V1–V25 证据、写作/Stage 边界、后续探针与更新后的工程含义见
 > [当前完整总览](./aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)。
 

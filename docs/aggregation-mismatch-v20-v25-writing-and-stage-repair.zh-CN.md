@@ -1,17 +1,17 @@
 # 聚合失配 V20–V25：长文本写作、Ladder 与 Stage Repair
 
-更新日期：2026-08-05<br>
+原实验汇总截止 2026-08-05，结论复核于 2026-12-13。<br>
 English version: [Aggregation Mismatch V20–V25: Long-Form Writing, Ladder, and Stage Repair](./aggregation-mismatch-v20-v25-writing-and-stage-repair.md)
 
 ## 一句话裁决
 
-V20–V25 没有建立一个普遍最优的长文本写作 workflow，而是识别出一条路由边界：
+V20–V25 提供了按任务负荷和成本选择写作流程的线索：
 
 - 多阶段 Ladder 在低负荷任务上会产生额外开销，早期短结构实验也没有验证其价值；
 - 在干净的 V22-r6 高负荷自然故事子集上，Ladder 出现强单评者正信号；
 - 全文已经存在后，Stage Repair 能修复已知且可定位的缺陷，但现有证据没有建立当前 Stage 策略相对 Fixed Ladder 的稳定平均成品质量优势。
 
-因此，当前可辩护的生产策略是：**Direct 为默认；高聚合负荷时条件启用 Ladder；只有存在可信 defect witness 且质量预算足够时才启用 Stage Repair。**
+工程上可先用成本较低的 Direct。高负荷时试用 Ladder，有可信缺陷证据且预算充足时再试用 Stage Repair。负荷是否改变收益，仍需直接估计两组分差之差。
 
 ## 理论
 
@@ -30,9 +30,9 @@ Stage repair：full story → global audit → bounded replan/patch → re-audit
 | 实验 | 对比 | 权威数据 | 结果 | 状态 |
 |---|---|---:|---|---|
 | V20 | Global Ladder vs Direct vs Prefix Step | 72/72 | Ladder−Direct `+12.5 pp`，低于 `+15 pp`；Prefix Step 几乎全败 | primary gate 失败；端点是结构合规，不是文学质量 |
-| V20R | 低负荷长文 Ladder vs Direct | 12 对 | 质量差 `−0.183`；Ladder 约 `1.52×` tokens | 已关闭负对照：无增益、更贵 |
+| V20R | 低负荷长文 Ladder vs Direct | 12 对 | 质量差 `−0.183`；Ladder 约 `1.52×` tokens | 低负荷负对照，样本中未见平均增益且更贵 |
 | V21 | 高/低聚合负荷 crossover | 权威质量审计轮 36 个正式输出 | high Ladder 未达到 reader-ready；token 比约 `1.45×` | operational negative；因 treatment 受工程/数据缺陷影响，因果 claim 不可裁决 |
-| V22-r6 | 自然故事 Direct vs Ladder | 30 输出 / 15 对 | overall `+5.86 [0.61,10.30]`；high `+9.74 [6.32,13.67]`、`9–0–0`；low `+0.03` | 强 post-hoc 单评者支持；clean tree；双人类终点未完成 |
+| V22-r6 | 自然故事 Direct vs Ladder | 30 输出，15 对 | 总体 `+5.86 [0.61,10.30]`。高负荷 9 对 `+9.74 [6.32,13.67]`、`9–0–0`。低负荷 6 对 `+0.03`，区间宽且跨零 | 事后单评者盲评，代码树干净，双人类终点未完成 |
 | V23 r1 | Fixed Ladder vs Stage Repair | 30 输出 / 15 对 | high `−4.34`；15 个 Stage 中只有 3 个改文；high 首稿不共享 | 缺陷实现记录；不能反证 Stage 范式 |
 | V23R | high 共享首稿后的 Stage 增量 | 30 个已交付 artifacts | high `+1.19`、`1–0–8`；tokens `+60.1%` | 弱探索信号；主门未过 |
 | V23S-R8 | 匹配 first-full 后 verifier-driven Stage | 30 输出 / 15 对 | high `+4.74 [1.78,7.96]`、`4–0–5`；low `+9.97 [4.30,15.48]`；high token `3.83×` | 单模型编辑者正信号；`code_dirty`；双人类终点未完成 |
@@ -46,9 +46,11 @@ Stage repair：full story → global audit → bounded replan/patch → re-audit
 
 V20 主要测结构合规，不是高质量长篇写作。V20R 可以有效保留为低负荷负对照。V21 则给出真正的工程教训：如果 Ladder treatment 泄漏结构对象或没有达到篇幅要求，就不能裁决文学质量。
 
-### 2. V22 建立了按负荷条件化的 Ladder 信号
+### 2. V22 的高负荷子组有正向信号
 
 权威 r6 使用 clean tree 和盲态全文复评。high-load 的收益主要集中在因果、伏笔回收、节奏和编辑就绪度，语言与原创性几乎没有变化。观测 high-load 增益的代价约为 `2.34×` tokens、`1.62×` wall time。因此它支持可选 quality mode，不支持默认总开。
+
+低负荷样本的平均分差接近零，仍不能排除有实际意义的收益或损失。公开表格缺少该层区间的精确上下限。两层来自同一次事后盲评，高负荷层区间排除零、低负荷层区间跨零，单凭这一点不能确认负荷的调节作用。应直接报告组间效应差及其区间。
 
 ### 3. Stage Repair 必须先成为真实 treatment
 
@@ -66,7 +68,7 @@ V25-r1 的大量平局混合了合理 clean stop、失败后退回基线文本�
 
 ### 在范围内获得支持
 
-- 低负荷 Ladder 可能只增加成本，不增加质量；
+- 在低负荷任务上，选择 Direct 可节约成本，质量等效未获确认；
 - V22-r6 单评者审计对 high-load 自然故事给出强 Ladder 正信号；
 - defect witness 可靠时，Stage Repair 能解决预确认缺陷；
 - matched draft 上 verifier-driven Stage 能产生正向增量编辑；

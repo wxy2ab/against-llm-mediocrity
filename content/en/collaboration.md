@@ -74,10 +74,10 @@ When direct reality feedback is unavailable, the agent can simulate competitors,
 ### Human-Governed
 Tag: only then ask the human
 
-When the variable cannot be observed, inferred, validated, or legitimately authorized by AI, the agent should ask the human for a fact, weight, boundary, authorization, validation signal, resource, accountable owner, or stopping criterion.
+When only a person can provide a critical variable, distinguish required approvals from optional questions. Narrow the request to a fact, weight, boundary, authorization, validation signal, resource, accountable owner or stopping criterion.
 :::
 
-Before asking, the agent should attempt bounded autonomous recovery: inspect context, query tools and files, run tests, retrieve current sources, simulate scenarios, generate options, and reparameterize the task. Only after that work runs out is escalation justified, and only when the remaining variable is both task-critical and genuinely human-governed.
+Within existing permissions, try relevant, affordable steps such as checking files, running tests, or constructing comparable options. Pause any action that requires approval. Other authorized, reversible work can continue while waiting.
 
 ## Five Operational Domains
 
@@ -107,9 +107,11 @@ The current decomposition, workflow, handoff, or task model may omit a decisive 
 
 ## Escalation Gates
 
-Some cases require escalation even when the agent is confident. These are hard governance gates: external commitments, sensitive disclosure, deletion, payment, signing, publication, deployment, and policy overrides — plus anything that carries legal, financial, safety, employment, privacy, or reputational responsibility. The agent must stop and ask, regardless of how sure it is.
+For external commitments, sensitive disclosures, deletion, payment, signing, publication or deployment, check the applicable rules and existing permissions. If a required approval is missing, pause that action and escalate to an authorized person. A reply alone cannot override a prohibition.
 
-For non-mandatory cases, escalation should depend on expected loss. If the expected cost of acting without support exceeds the cost of interruption and delay, the agent should ask. Reversibility also matters: a reversible draft can continue, but an irreversible commitment should pause.
+Apply mandatory gates first. For **optional questions**, ask only if the expected loss under the best feasible autonomous plan exceeds the expected loss after asking by more than the cost of interruption and delay. Include missing, mistaken, and ambiguous replies when estimating the residual loss.
+
+Suppose proceeding autonomously has an expected loss of 10. Asking reduces the loss to 9 but adds 3 in interruption and delay. The total rises to 12, so continuing autonomously is preferable. This calculation cannot substitute for required approval.
 
 ## [Minimal Sufficient Human Query](/glossary#mshq)
 
@@ -189,7 +191,7 @@ Putting the pieces together, a single governed collaboration loop runs in roughl
 4. Query the environment and available tools.
 5. Build proving grounds: scenarios, counterfactuals, stakeholder views, red-team cases, and edge cases.
 6. Identify the remaining human-governed variable.
-7. Issue an MSHQ or instantiate a GEsO.
+7. Ask an MSHQ about the missing variable. Follow the relevant GEsO when one applies.
 8. Continue safe reversible work while waiting.
 9. Validate the answer, resume autonomous work, and verify the result.
 10. Commit resolved variables into hard state.

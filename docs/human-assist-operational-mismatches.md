@@ -92,17 +92,16 @@ Escalation is mandatory when the next step requires human-governed authority or 
 
 ### 3.2 Expected-Loss Gate
 
-For non-mandatory cases, escalate when the expected cost of unsupported autonomy exceeds the cost of interruption:
+Check mandatory authorization and other hard gates first. When escalation is optional, ask only if the expected reduction in loss exceeds the costs of interruption and delay.
 
 ```math
-\mathop{\mathrm{Escalate}}\nolimits
-\quad \text{if} \quad
-P(\text{material error}) \times C(\text{error})
->
-C(\text{interruption}) + C(\text{delay}).
+\mathbb{E}[L_{\mathrm{auto}}] - \mathbb{E}[L_{\mathrm{ask}}]
+> C_{\mathrm{interrupt}} + C_{\mathrm{delay}}.
 ```
 
-Reversibility, evidence quality, and available autonomous recovery should influence both sides.
+`L_auto` is the loss under the best feasible autonomous policy within current authority, including available verification and recovery. `L_ask` is the residual loss after asking and acting on the response. Average over useful, wrong, ambiguous, and missing answers. Use the same units throughout and count interruption and delay only once, on the right.
+
+For example, suppose expected loss is 10 under autonomy and 9 after asking. If interruption and delay cost 3, asking saves only 1 and raises total expected cost to 12. Proceed autonomously in this case.
 
 ## 4. Five Operational Domains
 
@@ -243,9 +242,9 @@ A GEsO stores a reusable escalation rule.
 2. Attempt bounded autonomous recovery:
    inspect → retrieve → test → simulate → reparameterize.
 3. Apply hard governance gates.
-4. If no hard gate applies, compare expected unsupported-autonomy loss
-   with interruption and delay cost.
-5. Construct an MSHQ and instantiate or update a GEsO.
+4. Without a hard gate, escalate only if the expected reduction in loss exceeds
+   interruption and delay costs. Otherwise use the best feasible autonomous policy.
+5. When escalation is warranted, construct an MSHQ and instantiate or update a GEsO.
 6. Continue safe reversible work while waiting.
 7. Validate the human answer:
    sufficient? authorized? internally consistent? current?

@@ -76,7 +76,7 @@ Group: 核心理论层
 ### LLM 系统中价值保存的结构理论
 Tag: 结构理论工作稿
 
-这份工作稿把框架重写为世界到输出管线中的价值保存问题：任务价值必须穿过观测、表征、状态识别、能力路由、候选支持、聚合与评估。它从管线站点推出六类原始失配，并解释修复算子耦合和超加性复合失败。最后它把知识治理、审计工程和状态治理智能体范式统一为价值保存机制。
+这份工作稿把框架重写为世界到输出管线中的价值保存问题：任务价值必须穿过观测、表征、状态识别、能力路由、候选支持、聚合与评估。它从管线站点推出六类原始失配，区分修复效果相互依赖和联合损失超加两种现象，并提出按预定损失尺度检验交互的方法。最后它把知识治理、审计工程和状态治理智能体范式统一为价值保存机制。
 
 [阅读价值保存结构理论工作稿](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/structural-theory-value-preservation-llm-systems.zh-CN.md)
 
@@ -208,10 +208,11 @@ provider turn 后，Stage 为 68.8%、Step 为 10.4%。由于所有预注册 pri
 [阅读 v18/v19 报告：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.md)
 
 ### 聚合失配 V1–V25 与后续补充实验
-Tag: 完整实验与证据综合
+Tag: 实验证据截至 2026-08-05
 
-这份双语综合对账完整编号实验，以及 Wave34、MiniMax、T1 和写作 follow-up。它把
-GF(2)/Agent 严格端点与自然写作质量分开，记录每一版的权威来源与 claim ceiling，并把证据转化为 runtime、交付、冲突治理、Ladder 与 Stage Repair 决策。核心结论是条件性的：外部化与 runtime ownership 是稳健工程方向；Patch、Ladder 和 Stage 必须经路由启用，不能作为普遍默认。
+总览分别报告 GF(2) 与 Agent 的严格成功率、自然写作质量和成本。Patch、Ladder 与 Stage Repair 的收益随任务和预算而变。部分上游记录需授权访问。
+
+**复核说明（2026-12-13）**　V13b 的计数保留，分析程序与冻结文字对地板、天花板的判据不一致，确认结论待核。Wave34 写作盲包有 12 对，20 次角色评分均为平局。评分只覆盖部分配对，有些截取后的左右文本相同，不能据此认定整篇质量等效。
 
 [阅读 V1–V25 总览：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.md) / [V20–V25 写作/Stage 实验组：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.md) / [Wave34/跨配置实验组：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-wave34-and-cross-configuration-probes.md)
 
@@ -234,7 +235,7 @@ Tag: 通道治理技术报告
 ### LLM 系统中的状态失配与状态治理
 Tag: 状态治理技术报告
 
-这份技术报告把状态失配展开为第二类原始失配：当多个潜在任务状态仍然可行、且行动价值会随状态改变时，系统却像状态已经已知一样行动。它定义状态假设、证据绑定、判别器、信念记录、状态条件化策略、转移护栏、状态回归护栏和与 SGAR 的集成规则。
+在可用证据不变的条件下，如果系统的状态信念偏离证据支持的信念，并因此改变了行动排序或选择，就发生了状态失配。过早排除仍可信的状态、证据已更新却沿用旧状态，都可能导致这种错误。合理保留不确定性本身不算失配。报告介绍信念记录、证据绑定、条件策略与 SGAR 转移护栏。
 
 [阅读状态治理技术报告](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/state-mismatch-state-governance-llm-systems.zh-CN.md)
 
@@ -326,8 +327,7 @@ Tag: 聚合失配研究证据
 Tag: 历史实验总览与工程指南
 
 这份历史双语总览把早期 artifact 映射到已支持、未支持和不可推广的 claim，并明确排除已归档 V13。工程经验文档把证据转化为参考架构、路由策略、telemetry、governed
-commit、冲突治理、最小上下文披露、typed 终态、落地顺序和应用映射。上文 V1–V25
-总览是当前完整入口。
+commit、冲突治理、最小上下文披露、typed 终态、落地顺序和应用映射。后续实验见上文 V1–V25 总览（证据截至 2026-08-05）。
 
 [阅读实验总览：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.md) / [工程经验：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.md)
 
@@ -341,7 +341,7 @@ Tag: 聚合失配研究证据
 ### 聚合失配 Artifact-v5：稳定编辑 Agent 与规划瓶颈
 Tag: 聚合失配研究证据
 
-这份双语报告裁决已完成的 288-arm 原生工具 DeepSeek 实验。正确 oracle plan 给定后，batch Patch 为 46/48，完整对象 Rewrite 为 26/48，交付层优势为 +41.7 个百分点（后续 V5b 受 ceiling 限制、未能重现这一差距，应作为历史结果引用）；推断计划下的端到端比较为 2/96 对 0/96，没有通过门槛。报告解释为什么最终裁决是 `delivery_only`、为什么 crossover 仍未裁决，以及为什么 Agent 必须在写接口路由之前增加 plan verification。
+原 288 臂 DeepSeek 原生工具实验的重建记录显示，给定正确计划时，Patch 为 46/48，Rewrite 为 26/48（差 41.7 个百分点）。`delivery_only` 是当时的裁决。同协议、保留完整事件的复验未再通过优势门槛。另行提高难度的 V5b 接近满分，无法裁决。两次复验都不能证明两种写法等效。原实验自推计划下仅为 2/96 对 0/96，仍提示应分开验证计划和交付。
 
 [阅读 artifact-v5 报告：中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v5-stable-editing-agent.zh-CN.md) / [English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v5-stable-editing-agent.md)
 
@@ -401,7 +401,7 @@ Group: 经济学与定价
 ### 模型最高价格
 Tag: AI 经济学与定价工作稿
 
-这份工作稿建立了 LLM 产品定价的最高价格包络：长期支付意愿同时受可靠性、残余稀缺性、价值捕获份额与总成本约束，并进一步对软件、法律、医疗、金融、客服、内容、教育与科研等行业给出量级估算。
+这份工作稿用可靠性、稀缺性和成本估算相对最佳替代方案的支付意愿，再按议价份额计算厂商可捕获的价格。八个行业的数字是情景估算。市场部分区分 2026 年夏季报价与后续套餐更新。
 
 [阅读定价工作稿](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/maximum-price-of-llms.zh-CN.md)
 :::

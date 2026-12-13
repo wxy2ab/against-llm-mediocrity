@@ -561,11 +561,13 @@ It describes pressures such as local non-decomposability and state ambiguity, no
 
 Our central hypothesis is:
 
-> **Predictive Hypothesis.** A system mismatch profile $`\mathbf{m}_{\mathrm{sys}}`$ estimated on independent calibration probes, together with the task structural doses $`\mathbf{c}_{\mathrm{task}}`$, predicts held-out reachability $r_{\tau,B}$ under a fixed budget. Interactions between task pressure and the quality of system proxies, beliefs, routing, channels, and evaluation, as well as interactions among mismatch components, are often super-additive.
+> **Predictive Hypothesis.** A system mismatch profile $`\mathbf{m}_{\mathrm{sys}}`$ estimated on independent calibration probes, together with the task structural doses $`\mathbf{c}_{\mathrm{task}}`$, predicts held-out reachability $r_{\tau,B}$ under a fixed budget. Test whether prediction on held-out tasks improves by including interactions between task pressure and system component quality or between mismatch components.
 
-To avoid repackaging the failure outcome as its predictor, $`\mathbf{m}_{\mathrm{sys}}`$ should be estimated on independent local forced-choice, belief-calibration, routing-boundary, and channel-ablation probes, while $r_{\tau,B}$ is measured on complete held-out tasks not used for estimation. The hypothesis then asks which task pressures break which system components, rather than using task difficulty or the same failure to predict itself. The super-additivity has a mechanism: specification mismatch corrupts the evaluator; state mismatch corrupts validation; observation-representation mismatch withholds the variables that validation or action would need; aggregation mismatch prevents composition; and fitting-boundary mismatch either over-triggers the wrong repair operator or fails to trigger the right one. One severe mismatch may degrade performance; several together can disable the operators that would repair any one of them.
+Estimate $`\mathbf{m}_{\mathrm{sys}}`$ on independent local forced-choice, belief-calibration, routing-boundary and channel-ablation probes. Measure $r_{\tau,B}$ on complete tasks withheld from estimation to avoid using the same failure to predict itself.
 
-This yields a practical heuristic:
+Specification mismatch can corrupt an evaluator, missing observations may deprive state repair of evidence, and incorrect routing may block support expansion. These repair dependencies can guide the choice of interaction terms. Neither predictive improvement nor repair coupling alone establishes super-additive loss. To test super-additivity, specify the loss scale and task distribution, then estimate the interaction and its interval in a 2×2 comparison varying the presence of each mismatch. See [Section 6 of the structural theory](./structural-theory-value-preservation-llm-systems.md#6-repair-operator-coupling-and-super-additive-failure).
+
+The following troubleshooting heuristics group cases by mismatch count. The count alone cannot establish the sign of an interaction.
 
 - **One dominant mismatch:** stronger prompting, reranking, retrieval, limited search, or additional compute may suffice.
 - **Two substantial mismatches:** ordinary output-space search often begins to plateau.

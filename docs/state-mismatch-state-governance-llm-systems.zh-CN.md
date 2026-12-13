@@ -212,31 +212,11 @@ a ∈ A
 U(a | h, S_world)
 ```
 
-当下面的证据—信念—行动链条发生决策相关偏离时，发生状态失配。
+### 判定状态失配
 
-### 条件 1：证据所支持的信念
+> 固定可用的表征与观测历史 `Z≤t`，如果系统形成、保存或更新的信念 `b_hat_t` 偏离证据所支持的 `b*t`，并因此改变了任务相关的行动排序或选择，就存在状态失配。
 
-`b*t` 是在当前可行信息结构下应当维护的控制对象。它可以集中在一个状态，也可以在多个状态上保留质量：
-
-```text
-H_plausible(Z≤t) = {h : b*t(h) > ε}
-```
-
-多个状态仍然可行只是任务的信息属性，不是系统失败。
-
-### 条件 2：策略敏感性
-
-潜在状态对行动价值有决策影响：不存在对所有可行状态都最优的同一个行动。
-
-```text
-⋂_{h ∈ H_plausible(Z≤t)} Argmax_a U(a | h) = ∅
-```
-
-这是任务的性质，不涉及系统信念；系统信念是否偏离并改变选择，由条件 3 判定。
-
-### 条件 3：信念形成、保存或更新失败
-
-系统的 `b_hat_t` 因无依据塌缩、误排、证据遗忘、陈旧或漏更新而偏离 `b*t`，并据此选择、路由、评价或提交。过早塌缩是常见形式，但不是唯一形式：
+比较时固定行动集、目标、决策规则和并列处理方式，只替换信念。记 `decision(b)` 为该任务所考察的排序或选择。
 
 ```text
 b_hat_t != b*t
@@ -244,15 +224,18 @@ and
 decision(b_hat_t) != decision(b*t)
 ```
 
-合起来：
+例如，新证据已唯一确定当前版本为 B，系统却沿用旧信念，执行了只适用于 A 的操作。即使证据已消除全部歧义，失配仍然成立。反过来，证据仍支持多个版本时，保留相应概率并选择最合适的验证步骤，可以是正确决策。
 
-> 当固定表征与观测历史所支持的信念为 `b*t`，系统实际信念 `b_hat_t` 却因形成、保存或更新失败而产生不同的行动排序时，就存在状态失配。
+### 特例：剩余歧义可能影响决策
 
-紧凑定义：
+用预先声明的阈值 `ε` 筛选可信状态。如果下面的集合非空且这些状态没有共同最优行动，获知具体状态可能影响决策。
 
 ```text
-State mismatch = evidence-belief divergence × decision sensitivity.
+H_plausible(Z≤t) = {h : b*t(h) > ε}
+⋂_{h ∈ H_plausible(Z≤t)} Argmax_a U(a | h) = ∅
 ```
+
+这项检查描述给定信息下的任务歧义。它既非诊断失配的必要条件，也无法单独证明系统的信念有误。
 
 这里有两个不能混用的量。若在预先固定的候选对分布 `ν` 上定义
 
@@ -2085,7 +2068,7 @@ State mismatch occurs when:
 
 1. A fixed representation history Z≤t warrants belief b*t over latent task state;
 2. the system forms or maintains b_hat_t != b*t through collapse, misranking, staleness, forgetting, or failed update; and
-3. acting on b_hat_t changes the decision relative to acting on b*t.
+3. using b_hat_t changes the task-relevant action ranking or choice relative to using b*t.
 
 Irreducible uncertainty is not itself mismatch. If the system preserves b*t and acts optimally under it, no state mismatch exists.
 

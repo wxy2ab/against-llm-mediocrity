@@ -3,7 +3,7 @@
 ## 从 Benchmark 进步走向可累积的 Runtime 机制科学
 
 **状态：** Working Draft v0.1  
-**日期：** 2026-08-12  
+**原稿日期** 2026-08-12 · **资料复核** 2026-12-13
 **配套版本：** [English version](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/why-agent-engineering-needs-controlled-experiments.md)  
 **相关框架：** [Agent Harness Framework](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/agent-harness-framework.zh-CN.md) · [六类原始失配](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/six-primitive-mismatches-pipeline-derived-taxonomy-llm-systems.zh-CN.md)
 
@@ -73,15 +73,15 @@ J(\theta_1,H_1,E_1,D_1,b_1,V_1)
 
 | 研究路线 | 已经建立的认识 | 仍未建立的认识 |
 |---|---|---|
-| [METR 的 Time Horizon 研究](https://metr.org/time-horizons/) | 前沿 Agent 能可靠完成的人类等效任务时长快速增长，能力边界持续移动。 | 增益究竟来自模型、固定评价 Scaffold、任务构成还是交互；也没有证明运行时治理会失去必要性。 |
+| [METR 任务时长研究](https://metr.org/time-horizons/) | 在软件任务上，用人类专家耗时拟合 Agent 成功率，报告预测成功率为 50% 或 80% 对应的任务时长。页面最后更新于 2026-09-08，已停止主动更新。 | 该时长不能当作 Agent 持续运行时间，也不能单独识别模型、评价脚手架与任务构成各自的贡献。 |
 | [SWE-agent](https://arxiv.org/abs/2405.15793) | Agent-computer interface 的设计会显著影响模型导航、编辑和测试软件的能力。 | 软件工程之外的通用接口因果分类。 |
 | [AI Agents That Matter](https://arxiv.org/abs/2407.01502) | 只看准确率会混淆开发者需求、成本、过拟合和可复现性。 | 运行时干预的机制级分解。 |
 | [OpenAI Harness Engineering](https://openai.com/index/harness-engineering/) | 可读环境、反馈回路、机械约束、仓库内知识和可观测性可以在真实工程中产生复利。 | 随机化对照；这是高价值现场证据，不是因果识别。 |
 | [Anthropic Agent Evals 指南](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) | 评价单位是模型—Harness 联合系统；试验需要隔离环境、多次尝试、轨迹与结果状态评价器。 | 哪一种 Harness 机制普遍有效。 |
 | [From Model Scaling to System Scaling](https://arxiv.org/abs/2605.26112) | 上下文、记忆、路由、编排、验证和治理应成为一等设计与评价对象。 | 强跨领域因果证据；主要贡献仍是研究议程和参考架构。 |
-| [统一 LLM Agent 能力评价框架](https://arxiv.org/abs/2605.27898) | 大规模 rollout 显示，Scaffold 选择和环境波动能双向改变 Benchmark 结果。 | 所选统一 ReAct Scaffold 与任务适配本身带来的偏差尚未完全分离。 |
+| [UniACE v3](https://arxiv.org/abs/2605.27898v3) | 15 个模型在 7 个基准上运行超过 40 万次。换成统一执行环境后，分数有升有降，模型排名也会反转。 | 模型能力、所选执行框架和任务适配各自的贡献仍难分离。 |
 | [Agent Harness Evolution Shapes Coding Agent Quality](https://arxiv.org/abs/2607.03691) | 在 35 个连续 Harness 版本间固定模型，能观察到明显质量波动，并把变化关联到具体组件。 | 一个 CLI、一个编码领域和 50 个分层任务之外的外部有效性。 |
-| [Harness Sensitivity Is Non-Monotone](https://arxiv.org/abs/2605.26731) | 432 次受控运行否定了“模型越强越不需要结构”的简单单调论。 | 模型能力层级规律；每个层级只测了一个模型，Benchmark 规模小且为合成任务。 |
+| [HEAT-24](https://arxiv.org/html/2605.26731v1#S3.T2) | 6 个模型、3 种脚手架和 24 个合成任务共 432 次运行。受测模型中，结构需求没有随能力层级单调降低。 | 表 2 列出的四层模型数为 1、1、1、3，与摘要所称的每层一个不一致。样本小且不均衡，不能推出层级规律。 |
 | [Agentic Harness Engineering](https://arxiv.org/abs/2604.25850) | 可观测、可回滚的 Harness 演化能改善编码表现；工具、中间件和长期记忆比 Prompt 修改表现出更好的跨模型迁移。 | 自动演化找到的是普遍机制，还是受 Benchmark 与优化器条件限制的改进。 |
 | [CAFE](https://arxiv.org/abs/2607.10380) | 全因子设计与混合效应模型可以把复合 AI 系统的方差归因到组件及其交互。 | RAG 演示之外的通用性，以及模型评价器的有效性边界。 |
 | [Beyond the Singular](https://aclanthology.org/2026.findings-acl.488/) | 多次生成与分层建模能暴露单次 Benchmark 分数掩盖的采样方差。 | 长 Agent 轨迹中特有的环境、工具和状态相关性。 |
@@ -111,7 +111,7 @@ J(\theta_1,H_1,E_1,D_1,b_1,V_1)
 
 ### 3.3 Benchmark 经常把能力与机会混为一谈
 
-模型无法使用从未观察到的信息，无法提交环境没有暴露的状态转移，也无法满足评价器错误表达的目标。但这些低分经常被记作“模型失败”。反过来，宽松评分器、泄露状态、共享缓存或针对 Benchmark 的 Scaffold 又可能制造虚假成功。最终测到的是“机会 + 能力”，却被报告成了纯能力。
+如果任务要求系统区分从现有信息中无法区分的情形，或者环境没有开放必要的状态转移，换模型也无法保证任务成功。评价器若误述目标，得分就可能偏离实际表现。宽松的评分、泄露的状态、共享缓存或针对 Benchmark 的 Scaffold 还可能制造虚假成功。这些分数混合了机会和能力。
 
 ### 3.4 模型—Harness 交互会击穿单调配方
 
@@ -164,7 +164,7 @@ H_{\mathrm{persist}}:
 \exists D_i\text{ that exhibits mismatch }M_i.
 ```
 
-对于任意有限模型、有限上下文和有限推理预算，开放任务空间中都存在某个区域，使六类失配之一重新出现。更强模型可以降低失配频率、严重程度，或者把失配边界推得更远，却不会消灭产生失配的结构维度。
+这个假设预测，在开放任务空间中，无论采用哪种有限资源配置，都能找到至少一种失配。它比由任务定义推出的信息上限更强。若同一可见历史对应互斥的正确选择，且提交后才揭示外部约束，系统无法保证逐例最优。仅凭这一点，仍然无法断定在哪类任务上会出现可修复的失配。失配的频率、严重程度和干预收益需要随模型与预算重新测量。
 
 六类失配位于世界到提交的不同站点：
 
@@ -376,7 +376,7 @@ Treatment 必须改变其声称的中介变量：更多观测应提高决定性�
 
 ### 阶段 2：估计机制效应与交互效应
 
-进行跨失配全因子实验，例如：观测 × 路由、状态权威 × 提交协议、支持搜索 × 验证器质量、依赖耦合 × 修复接口。复合失败很可能超加性出现，实验设计必须能够检测这种关系。
+用 2×2 对照估计观测与路由、支持搜索与验证质量等因素的交互。预先指定损失尺度，报告四组结果、交互估计与区间。修复效果可能相互依赖，联合损失是否超加仍需单独检验。
 
 ### 阶段 3：在开放任务上测试迁移
 
@@ -436,7 +436,7 @@ Agent 工程不可能通过收集更多不可分解的 Agent 分数变得可累�
 固定 Benchmark 会被解决，模型会变强，一部分外部 Scaffold 会被移入模型原生 Runtime。这些变化不会让受控实验过时。恰恰相反，只有受控实验能告诉 Agent 工程：究竟学到了什么，什么只是移动了边界，什么必须重新测量。
 
 > **训练可以消灭旧问题，却不能消灭产生新问题的六类失配维度。**
-> **模型升级移动失配边界；受控实验识别边界上的治理规律。**
+> **模型升级会改变失配出现的条件。受控实验检验哪些干预仍然有效。**
 
 ---
 
@@ -448,15 +448,15 @@ Agent 工程不可能通过收集更多不可分解的 Agent 分数变得可累�
 
 ## 参考文献
 
-1. METR. [Task-Completion Time Horizons of Frontier AI Models](https://metr.org/time-horizons/). 2026 年更新。
+1. METR. [Task-Completion Time Horizons of Frontier AI Models](https://metr.org/time-horizons/). 最后更新于 2026-09-08，已停止主动更新。
 2. Yang, J., et al. [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793). NeurIPS 2024.
 3. Kapoor, S., et al. [AI Agents That Matter](https://arxiv.org/abs/2407.01502). 2024.
 4. Lopopolo, R. [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/). OpenAI, 2026.
 5. Anthropic. [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents). 2026.
 6. Gu, S. [From Model Scaling to System Scaling: Scaling the Harness in Agentic AI](https://arxiv.org/abs/2605.26112). 2026.
-7. Zhu, P., et al. [A Unified Framework for the Evaluation of LLM Agentic Capabilities](https://arxiv.org/abs/2605.27898). 2026.
+7. Zhu, P., et al. [UniACE: A Unified Framework for Evaluating LLM Agentic Capabilities](https://arxiv.org/abs/2605.27898v3). 2026.
 8. Ben Sghaier, O., et al. [Don't Blame the Large Language Model: How Agent Harness Evolution Shapes Coding Agent Quality](https://arxiv.org/abs/2607.03691). 2026.
-9. Cho, Y. [It's Not the Capability: Harness Sensitivity Is Non-Monotone Across LLM Agent Tiers](https://arxiv.org/abs/2605.26731). 2026.
+9. Cho, Y. [It's Not the Capability: Harness Sensitivity Is Non-Monotone Across LLM Agent Tiers](https://arxiv.org/html/2605.26731v1#S3.T2). 2026.
 10. Lin, J., et al. [Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses](https://arxiv.org/abs/2604.25850). 2026.
 11. Lukassen, F., et al. [CAFE: A Compound-AI Factorial Evaluation Framework](https://arxiv.org/abs/2607.10380). 2026.
 12. Zhang, W., Cai, H., and Chen, W. [Beyond the Singular: Revealing the Value of Multiple Generations in Benchmark Evaluation](https://aclanthology.org/2026.findings-acl.488/). Findings of ACL 2026.

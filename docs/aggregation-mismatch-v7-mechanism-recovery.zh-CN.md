@@ -124,8 +124,7 @@ Patch 缩小模型提交面并保留未修改区域，但依赖稳定地址、ol
 \text{compiler availability},\text{verifier coverage}).
 ```
 
-V7 的 Rewrite−Located 只说明 Rewrite 是当前单次 recovery contract 下更好的模型
-fallback；它不推翻 artifact-v3 和 v5 已建立的条件性 Patch 优势。
+V7 只比较首次交付失败后的单次恢复。Rewrite 比 Located 表现更好，不能据此改写 V3 的稀疏交付结果。V5 原轮给定计划的 Patch 优势在[后续同协议复验](./aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)中未再通过门槛。
 
 ## 2. 冻结实验设计
 

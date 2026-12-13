@@ -161,11 +161,11 @@ The layer-selection rule is:
 Local, reversible, task-specific failure:
   repair at the agent layer.
 
-Recurrent, cross-task, amortizable learned-component failure:
-  promote to training-layer repair.
+Learned-component defect recurring across tasks:
+  assess eligibility for training under Section 6.
 
 Mixed case:
-  use hybrid repair: runtime governance now, training promotion if recurrence persists.
+  retain runtime governance and train only if all promotion criteria pass and no rejection condition applies.
 ```
 
 ---
@@ -182,8 +182,8 @@ surface failure
   → task-specific control object
   → mechanism profile
   → learned-component or system-component split
-  → if learned-component and recurrent:
-       select mechanism-specific training intervention
+  → for recurring learned-component defects, check the criteria in Section 6
+  → if eligible, select a mechanism-specific training intervention
   → run mechanism eval and boundary regression
 ```
 
@@ -644,13 +644,13 @@ The same mechanism failure may have three repair routes:
 |---|---|---|
 | Agent-layer governance | fast, local, reversible, task-specific | GKO, explicit router, tool access, audit loop, execution feedback, control-space search |
 | Training-layer repair | slower, global, persistent, amortized | SFT, preference data, curriculum, grounding traces, reward correction, router training |
-| Hybrid | runtime patch now, training promotion if recurrence persists | defect ledger, mechanism profile, temporary GKO, later training item |
+| Hybrid | runtime patch first, training once the criteria in Section 6 hold | defect ledger, mechanism profile, temporary GKO, later training item |
 
 Given these three routes, the default should be local repair. Mechanism-driven training should not be the first response. The default should be:
 
 ```text
 repair locally when local repair is sufficient
-promote only when recurrence makes runtime repair a treadmill
+assess training under Section 6 when continued patching is costly
 ```
 
 Mechanism-driven training never trains an abstract mechanism name directly. It trains operationalized failure families extracted from governed task objects, defect-ledger evidence, mechanism evals, and boundary regressions.
@@ -684,13 +684,11 @@ agent-layer audit finding
   → repair_layer ∈ agent | training | hybrid
   → if system component:
        repair through agent-layer governance
-  → if learned component and recurrent:
-       record in defect ledger
-       promote to mechanism-labeled training item
-  → train
-  → run mechanism eval + boundary regression
-  → redeploy
-  → retire or weaken corresponding runtime patches when safe
+  → record recurring learned-component defects in the defect ledger
+  → check Sections 6.2 and 6.3, keeping runtime governance if any criterion fails or any rejection condition applies
+  → if eligible, create a mechanism-labeled training item and train
+  → run mechanism evaluation and boundary regression
+  → deploy only after passing evaluation and retire or weaken runtime patches only when safe
 ```
 
 ### 6.2 Promotion Conditions
@@ -708,9 +706,9 @@ A finding should be promoted to training only if all of the following hold:
 3. the failure family is operationalized through a task-specific control object.
 4. recurrence_count exceeds threshold.
 5. recurrence appears across tasks, schemas, users, or environments.
-6. agent-layer patching is repetitive or expensive.
-7. a mechanism-specific held-out eval can be constructed.
-8. boundary regression risk is acceptable.
+6. continued agent-layer patching is costly, and training data or an objective correction can be constructed.
+7. a held-out mechanism evaluation fails when representative defects are reintroduced.
+8. boundary regression tests exist, and the expected benefit of reduced recurrence covers training cost and negative transfer risk.
 ```
 
 ### 6.3 Rejection Conditions
@@ -941,7 +939,7 @@ control deltas
 stateful repair
 ```
 
-These are agent-layer governance mechanisms. When these runtime patches are not enough, the same findings can be promoted to training.
+These are agent-layer governance mechanisms. If runtime patches fall short, first assess training eligibility under Section 6.
 
 | Learned component | Text-to-SQL training intervention | Mechanism eval |
 |---|---|---|
@@ -997,7 +995,7 @@ The core claim of mechanism-driven training can be represented as a governed the
   "id": "gko.mechanism_driven_training.core",
   "type": "theoretical_claim",
   "condition": "A failure is caused by a recurrent learned-component mechanism defect in B_theta, T_hat_theta, pi_theta, r_theta, or R_hat_theta / R_proxy.",
-  "assertion": "Mechanism-localized training can amortize recurrent learned-component failures that would otherwise require repeated agent-layer governance, provided that the training intervention has a teeth-proven mechanism eval and boundary regression.",
+  "assertion": "Mechanism-specific training may reduce the cost of governing recurring learned-component defects. Use held-out mechanism evaluations and boundary regression tests to assess recurrence, negative transfer, and actual costs.",
   "strength": "structural-relative",
   "support_scope": "recurrent, cross-task, learning-component failures with constructible mechanism evals",
   "revocation_trigger": [
@@ -1159,16 +1157,16 @@ R̂_θ / R_proxy reward side
 A defect family can be promoted to training only if the answer to every item is yes:
 
 ```text
-[ ] Is the mechanism axis a learned component?
+[ ] Has the defect been traced to a learned component after ruling out observation, interface, and runtime configuration problems?
 [ ] Is there a governed task object that makes the failure family reproducible and auditable?
-[ ] Is the defect recurrent?
+[ ] Does recurrence exceed the prespecified threshold?
 [ ] Does recurrence appear across tasks, schemas, users, or environments?
-[ ] Is runtime patching becoming a treadmill?
+[ ] Is continued runtime patching costly?
 [ ] Can the defect be represented as training data, boundary data, grounding trace, or reward correction?
 [ ] Is there a teeth-proven mechanism eval?
 [ ] Does representative defect re-injection fail the eval?
 [ ] Is boundary regression available?
-[ ] Is expected recurrence reduction greater than expected negative transfer?
+[ ] Does the expected benefit of reduced recurrence cover training cost and negative transfer risk?
 [ ] Is there a plan for retiring or weakening runtime governance only after training succeeds?
 ```
 

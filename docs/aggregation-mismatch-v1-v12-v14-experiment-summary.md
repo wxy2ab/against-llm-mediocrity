@@ -1,5 +1,7 @@
 # Aggregation Mismatch V1–V12 and V14: Experiment Summary
 
+> **Update (2026-12-13).** This snapshot preserves the original V5 verdict. The [same-protocol repeat](./aggregation-mismatch-v5-stable-editing-agent.md) retained full events and failed to confirm the supplied-plan delivery advantage. A separate, harder V5b study ran near ceiling and cannot establish equivalence.
+
 **Evidence cutoff:** July 29, 2026
 
 **Purpose:** Explain what each artifact tested, its strongest evidence, which

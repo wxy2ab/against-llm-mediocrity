@@ -4,7 +4,7 @@ lang: en
 path: /case-study
 title: Case Studies
 navTitle: Cases
-kicker: See how structural ceilings surface in real systems
+kicker: Distinguish task limits from avoidable errors in practice
 summary: "This page is not here to show that a system is impressive. It shows what a system does when a problem can no longer be fixed by polishing outputs: it rewrites the structural bottleneck into control objects, validation loops, hard state, and governance moves."
 order: 3
 heroPoints:
@@ -15,7 +15,7 @@ heroPoints:
 
 ## How to Read the Cases
 
-If the home page asks which problems have already reached structural ceilings, and "Why It Matters" explains why those failures should not be misread as prompt problems, then this page answers the next question: **what does a real system do once it admits the ceiling and rewrites the problem into something governable?**
+The home page examines limits that follow from the rules of a task. These cases show how real systems handle missing information, mistaken beliefs, and global constraints, and what the evidence in each case supports.
 
 The purpose of a case study is not to show that a particular system is impressive. It is to test this site's framework inside a real task. A useful case must explain:
 
@@ -33,28 +33,28 @@ The case page is therefore an index, not a pile of top-level navigation entries.
 ### Story Insight V4: Control-Space Governance
 Tag: Start here
 
-V4 shows why story generation cannot rely on fluent text sampling alone. It decomposes the story into a `LogicSpace`: characters, events, emotion, theme, rhythm, reader understanding, and conflict architecture become inspectable objects before final prose is rendered.
+V4 represents characters, events, emotion, theme, rhythm, reader understanding, and conflict in an inspectable `LogicSpace` before rendering prose. In the reported run, every scoring dimension passed, but the draft fell short of final acceptance.
 
 [Read the V4 case](/case-study-v4)
 
 ### Story Insight V6: Layered Governance and Plateau Detection
 Tag: Advanced case
 
-V6 shows the next governance problem after control-space design: under a high threshold, the system must distinguish MetaSpace, LogicSpace, text, continuity, and evaluation contracts, then detect a plateau and preserve the best state when further revision no longer helps.
+V6 separates MetaSpace, LogicSpace, text, continuity, and evaluation contracts. In a high-threshold run it stopped at a score plateau and retained the first draft to reach the highest displayed score.
 
 [Read the V6 case](/case-study-v6)
 
 ### Stock Rec V3: Financial Producer Governance
-Tag: Finance / state mismatch
+Tag: Finance / state dependence
 
-Stock Rec V3 shows high state mismatch in a financial strategy system. Factor, base-score, excitation, and holding-processing producers evolve continuously. The LLM may only emit candidates, hints, or explanations, and any new content must pass through shadow, promotion, and active lifecycle stages before it can affect the strategy.
+Stock Rec V3 depends heavily on market and position state, creating a risk of state mismatch. Four producers manage factors, base scores, excitation, and holdings. The LLM can offer candidates, hints, or explanations. New candidates require shadow observation, promotion, and activation before affecting production.
 
 [Read the Stock Rec V3 case](/case-study-stock-rec-v3)
 
 ### FW-Insight V3: Factor-Framework Regeneration and Hard Experience
 Tag: Finance / support mismatch
 
-FW-Insight V3 shows what happens after a factor-framework generator has already produced many versions. Instead of blindly sampling more, the system cuts, recombines, tests, and folds the historical sample distribution to distill a small set of hard experiences for the next regeneration cycle.
+FW-Insight V3 compares historical factor frameworks, groups repeated claims, and checks their direction. It proposes constraints to test in the next generation cycle.
 
 [Read the FW-Insight V3 case](/case-study-fwinsight-v3)
 :::
@@ -66,7 +66,7 @@ The cases are not parallel system demos. They expand the governance argument ste
 ::::cards
 ### What V4 Solves
 
-V4 solves the task-shape problem. Direct story writing too easily stays in fluent but mediocre output space, so the system builds a control space before rendering text.
+V4 builds a control space before rendering prose so that reviewers can trace problems in character development, causality, and theme to editable objects.
 
 ### What V6 Solves
 
@@ -74,11 +74,11 @@ V6 solves the layer-attribution problem. Once a control space exists, the system
 
 ### What Stock Rec V3 Solves
 
-Stock Rec V3 solves the production-authority problem. In a financial strategy system, the LLM cannot directly own decisions; only objects that pass through shadow, promotion, and active lifecycle stages can affect the strategy.
+Stock Rec V3 limits production authority for new candidates. Phase B uses the active spec when available and a predefined baseline otherwise.
 
 ### What FW-Insight V3 Solves
 
-FW-Insight V3 solves the hard-experience problem. Once many factor-framework samples already exist, the scarce asset is no longer more samples. It is a small set of experiences that penetrate the old distribution, correct its directionality, and guide the next regeneration cycle.
+FW-Insight V3 groups repeated claims into candidate rules. Historical differences motivate testing those rules. Whether they improve future output requires an independent comparison.
 
 ### Why They Are Not Top-Level Peers
 

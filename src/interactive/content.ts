@@ -8,7 +8,7 @@ export interface PipelineNode {
 export interface MismatchCopy {
   index: string;
   name: string;
-  station: string; // pipeline station, e.g. "S_world → O → Z"
+  station: string; // pipeline station, e.g. "S_world → Z"
   question: string;
   definition: string;
   symptom: string;
@@ -115,7 +115,7 @@ const zh: LabContent = {
   meta: {
     title: "价值保存实验室",
     description:
-      "用 Three.js 真 3D 交互理解价值保存理论：价值如何穿过观测、表征、路由、支持、聚合、评价六个站点，以及六类原始失配为什么训练也无法自动消除。",
+      "用 Three.js 探索价值如何穿过观测与表征、信念更新、路由、支持、聚合和评价，区分可改善的失配与任务本身的信息上限。",
   },
   header: {
     brand: "Against LLM Mediocrity",
@@ -133,7 +133,7 @@ const zh: LabContent = {
     eyebrow: "价值保存实验室 / VALUE PRESERVATION LAB",
     title: "模型不是一次写出答案。<br><em>价值要活着穿过一整条流水线。</em>",
     copy:
-      "任务价值必须穿过观测、表征、路由、支持、聚合、评价而不被破坏。每一个转换都可能保存、压缩或丢掉它。下面用真 3D 动手验证：你期待的采样、模型实际采样、重复采样、训练能优化的部分，以及训练永远无法优化的部分。",
+      "沿六个环节逐步检查任务价值。试着改变采样次数和训练强度，观察固定输入、目标和搜索方式时还能改善多少。",
     cta: "进入价值流水线",
   },
   legend: { prob: "概率 p_θ", value: "价值 U" },
@@ -144,35 +144,35 @@ const zh: LabContent = {
     eyebrow: "01 / 价值流水线",
     title: "价值是一件易碎的载荷，<br>必须穿过六个站点而不掉出去",
     copy:
-      "LLM 系统不直接作用于世界，而是靠一连串转换来工作：S_world → O → Z → C → K → Y → 评价。高价值系统必须让任务相关的价值结构完整地穿过这条管线。价值恰好有六处可能掉出去，这就是六类原始失配。",
+      "这条前馈管线把观测与编码合为一步。世界状态进入表征 Z，系统据此更新信念 b，再路由能力、生成候选、组合成品并评价。六类失配对应这六次转换。",
     nodes: [
       { sym: "S_world", name: "世界状态" },
-      { sym: "O", name: "观测" },
-      { sym: "Z", name: "表征" },
+      { sym: "Z", name: "可用表征" },
+      { sym: "b", name: "状态信念" },
       { sym: "C", name: "能力" },
       { sym: "K", name: "候选集" },
       { sym: "Y", name: "产物" },
       { sym: "Ũ", name: "评价" },
     ],
-    operators: ["φ 观测", "ψ 表征", "ρ 路由", "p_θ,B 采样", "A 聚合", "Ũ 评价"],
+    operators: ["ψ∘φ 观测与编码", "更新信念", "ρ 路由", "p_θ,B 采样", "A 聚合", "Ũ 评价"],
     release: "放行价值",
     governedOff: "无治理",
     governedOn: "受治理",
     ideal: "理想载荷",
     real: "实际载荷",
     loss: "价值损失",
-    aha: "价值不是在终点产生的——它要活着穿过一整条管线，而恰好有六处会掉出去。",
+    aha: "先看决策信息是否进入表征，再看信念是否跟上了证据。",
   },
   sampling: {
     eyebrow: "02 / 采样剧场",
     title: "模型最容易生成的方向，<br>是否也是价值真正上升的方向？",
     copy:
-      "地面是输出空间，每一点是一个可能的产物；高度是真实价值 U；橙色亮度是模型概率 p_θ。看着采样落在哪里，训练能把概率倒向价值到什么程度，又在哪里撞上一堵永远越不过的墙。",
+      "地面上的点代表可能的产物，高度代表真实价值 U，橙色亮度代表模型概率 p_θ。调整训练强度，观察演示中哪些限制保持不变。",
     expected: "你期待的采样结果 · Y*",
     actual: "LLM 实际采样 · p_θ 峰",
     repeated: "重复采样 · 同一个盆地",
     closeable: "训练可优化的重叠",
-    irreducible: "训练永远无法优化的部分",
+    irreducible: "演示中固定的限制",
     sample: "采样",
     burst: "连采 ×100",
     train: "训练",
@@ -185,7 +185,7 @@ const zh: LabContent = {
     },
     causeExpl: {
       support:
-        "高价值峰 Y* 就在那里，但概率质量为零——训练无法制造它从不采样的质量。零曝光 × 更多训练，仍是零曝光。",
+        "演示将达标区域排除在本轮采样范围外。若放宽限制、引入示例或更换搜索策略，需要重新测量命中率。",
       specification:
         "别处冒出第二座假峰 Ũ（代理目标）。训练高高兴兴爬那一座，越成功离真值峰越远。rank_Ũ ≠ rank_U。",
       observation:
@@ -194,7 +194,7 @@ const zh: LabContent = {
     trueValueMeter: "真实价值",
     closeableMeter: "可优化重叠",
     aha:
-      "训练是真的、有用——你看它把概率倒向价值——但倒到一堵永远越不过、且有名字的墙。",
+      "演示把某些条件固定了。现实中，训练可能改变候选覆盖，新增观测或延迟提交也会改变上限。",
   },
   mismatch: {
     eyebrow: "03 / 六类原始失配",
@@ -210,10 +210,10 @@ const zh: LabContent = {
       observation: {
         index: "01",
         name: "观测-表征失配",
-        station: "S_world → O → Z",
+        station: "S_world → Z",
         question: "决定性变量是否进入了操作表征 Z？",
         definition:
-          "世界中决定任务成败的变量，在进入 Z 之前被丢失、混叠、压缩或变得不可访问。两个真实价值不同的世界状态，在表征里却几乎相同。",
+          "可行的观测或编码本可保留一项有助于决策的区别。现有表征丢失了它，导致本可避免的决策损失。",
         symptom:
           "模型从不完整的输入流畅地推理；补上原始日志、数据库值、schema 细节后失败就消失；系统说不出真正解释错误的那个变量。",
         repair: "通道 / 表征修复：补测量、原始数据、工具访问、schema 抽取、变量进入。",
@@ -225,16 +225,16 @@ const zh: LabContent = {
         station: "Z → 信念 b",
         question: "给定固定表征，系统维护的状态信念是否忠于证据？",
         definition:
-          "正确策略依赖某个潜在状态，而系统在固定表征下形成或更新的信念偏离了证据所支持的信念，并因此选错动作：无依据地塌缩到单一状态、误排、遗忘证据或沿用过期状态。P(h|Z) 有歧义本身不是失配。",
+          "信念偏离已有证据，导致系统改变行动排序或选择。过早认定、误排、遗忘和沿用过期状态都可能造成偏差。",
         symptom:
-          "同一个答案在一种隐藏解释下合理、在另一种下错误；一点点澄清信息就翻转正确策略；多轮对话因状态过期而失败。",
-        repair: "信念校准 / 分支：枚举状态、保留有证据支持的假设、条件策略、状态更新；必须补新证据才能判别时，上游是观测-表征失配。",
-        aha: "同输入同答案，价值随隐藏状态翻转。修的不是更好的答案，而是让信念跟上证据，别提前认定自己在哪个世界。",
+          "记录已确认环境从 A 升级到 B，系统仍按 A 操作。或者证据仍支持两个版本，系统却无依据地认定了其中一个并据此行动。",
+        repair: "固定证据，校准信念并更新状态。若可行的新观测能改善决策，另查观测-表征失配。",
+        aha: "试着切换判别证据。保留两个有依据的可能状态是合理的。新证据已确认一个状态却仍按另一个行动，才是这里要查的偏差。",
       },
       fitting: {
         index: "03",
         name: "拟合边界失配",
-        station: "Z → C",
+        station: "b → C",
         question: "正确的能力是否在正确的领域被激活？",
         definition:
           "已学得能力的实际激活域 M_X 偏离真实适用域 T_X：要么过触发（用在不该用的地方），要么欠触发（该用时没激活）。",
@@ -249,23 +249,23 @@ const zh: LabContent = {
         station: "p_θ,B → K",
         question: "高价值结构能否在当前策略与预算下成为活候选？",
         definition:
-          "高价值结构在模型策略、搜索流程和推断预算下概率质量过低或不可达：P_θ(Y*|Z,B) 很低，或 Y* 根本不在可达候选集里。",
+          "固定模型、搜索方式与预算 B，候选集 K_B 很少包含任何达标解。把至少命中一次的概率与交付成功率分开测量。",
         symptom:
           "大量采样只产出同一种缺陷模式的变体；正确结构只在被显式枚举时出现；看到答案能认出，却几乎从不自己生成。",
         repair: "控制空间搜索：候选枚举、约束解码、检索增强、对中间结构搜索。",
-        aha: "答案存在且可识别，只是直接采样从不去那。不是采样更狠，是给它搭一架梯子。",
+        aha: "先查候选中有没有好答案，再查系统能否选出它。",
       },
       aggregation: {
         index: "05",
         name: "聚合失配",
         station: "K → Y",
-        question: "局部好的 parts 能否组合成全局有价值的产物？",
+        question: "每一部分都合理，合起来还能满足整体要求吗？",
         definition:
-          "局部合理、局部正确的组件无法组合成全局有价值的 artifact。病因不在自回归分解本身，而在部署中的局部代理、有限搜索或不可逆提交没有组合式忠于全局价值。",
+          "在相同可用信息下，局部评分、有限搜索或过早提交使系统选了一个降低整体补全价值的步骤。",
         symptom:
           "每段都合理，整篇论证失败；每条 SQL 子句都说得通，整条查询语义错误；答案越来越流畅却失去结构正确性；跨部件依赖维持不住。",
         repair: "组合治理：依赖图、全局不变量、约束传播、跨部件验证、集成测试。",
-        aha: "每块都完美而整体崩——逐块打磨甚至让全局更糟。全局价值是 parts 之间的关系，不是它们的和。",
+        aha: "后文可规划时，先试着安排结局。若关键条件由外部在提交后才揭示，且不同情形需要互斥的选择，就无法保证每次选对。",
       },
       specification: {
         index: "06",
@@ -292,14 +292,14 @@ const zh: LabContent = {
         name: "LLM 平庸",
         tag: "概率峰偏离价值峰",
         desc:
-          "LLM 给出的答案在某些时候未必是高价值高质量的，可能是很平庸的答复，而非你期望的答案。",
-        insight: "橙色质量远离 mint 峰——更多采样只是更充分地暴露失配。",
+          "当前预算下，候选大多流畅、可信，却很少满足决定成败的条件。",
+        insight: "观察橙色概率和绿色价值峰的距离，再测增加采样能否提高命中率。",
       },
       local: {
         name: "局部对齐",
-        tag: "最常见的实际状态",
+        tag: "常见情形",
         desc:
-          "对于一个复杂问题，LLM 擅长处理其中的一部分，但是另外一部分给出的答案是平庸且无价值的。",
+          "模型能做好压缩、改写和比较等局部操作。整体成功仍取决于目标、长程依赖、隐藏状态或验证。",
         insight: "前半程概率与价值同向，越过对齐边界脊后开始分叉。",
       },
       extraordinary: {
@@ -321,7 +321,7 @@ const zh: LabContent = {
         tag: "支持失配 / 突破局部最优",
         name: "高密度采样、拆分、重组",
         desc:
-          "先海量采样得到候选，挑出局部最有潜力的，拆成片段、结构、转折，跨样本重组，把尾部高价值结构从低支持区域打捞出来，变成新的控制资源。",
+          "与直接采样做等预算比较。将候选拆成片段、结构和转折，跨样本重组，分别核对命中率和最终交付质量。",
       },
       {
         tag: "把平庸任务改写成卓越任务",
@@ -364,7 +364,7 @@ const en: LabContent = {
   meta: {
     title: "Value Preservation Lab",
     description:
-      "A Three.js interactive of the value-preservation theory: how task value must survive observation, representation, routing, support, aggregation and evaluation — and why the six primitive mismatches cannot be trained away.",
+      "Explore how value survives observation and encoding, belief updates, routing, support, aggregation and evaluation. Separate avoidable losses from limits imposed by the task.",
   },
   header: {
     brand: "Against LLM Mediocrity",
@@ -382,7 +382,7 @@ const en: LabContent = {
     eyebrow: "VALUE PRESERVATION LAB",
     title: "A model doesn't write an answer at once.<br><em>Value has to survive a whole pipeline.</em>",
     copy:
-      "Task value must pass through observation, representation, routing, support, aggregation and evaluation without being destroyed. Every transformation can preserve, compress or drop it. Try it in real 3D: what you expect to sample, what the model actually samples, repeated sampling, what training can optimize, and what training can never optimize.",
+      "Trace task value through six transformations. Change the number of samples and training intensity to see how much improves for a fixed input, objective and search method.",
     cta: "Enter the value pipeline",
   },
   legend: { prob: "probability p_θ", value: "value U" },
@@ -393,35 +393,35 @@ const en: LabContent = {
     eyebrow: "01 / VALUE PIPELINE",
     title: "Value is a fragile payload that<br>must survive six stations intact",
     copy:
-      "An LLM system never acts on the world directly; it works through a chain of transformations: S_world → O → Z → C → K → Y → evaluation. A high-value system must carry the task-relevant value structure through this pipeline and preserve it. There are exactly six places it can fall out — the six primitive mismatches.",
+      "In this feed-forward pipeline, observation and encoding produce Z. The system updates its belief b, routes capabilities, generates candidates, assembles the artifact and evaluates it. Each step corresponds to a diagnostic category.",
     nodes: [
       { sym: "S_world", name: "World state" },
-      { sym: "O", name: "Observation" },
       { sym: "Z", name: "Representation" },
+      { sym: "b", name: "State belief" },
       { sym: "C", name: "Capability" },
       { sym: "K", name: "Candidates" },
       { sym: "Y", name: "Artifact" },
       { sym: "Ũ", name: "Evaluation" },
     ],
-    operators: ["φ observe", "ψ represent", "ρ route", "p_θ,B sample", "A aggregate", "Ũ evaluate"],
+    operators: ["ψ∘φ encode", "update belief", "ρ route", "p_θ,B sample", "A aggregate", "Ũ evaluate"],
     release: "Release value",
     governedOff: "Ungoverned",
     governedOn: "Governed",
     ideal: "Ideal payload",
     real: "Actual payload",
     loss: "Value loss",
-    aha: "Value isn't produced at the end — it has to survive a line, and there are exactly six places it can fall out.",
+    aha: "Check what evidence entered the representation, then whether the belief followed that evidence.",
   },
   sampling: {
     eyebrow: "02 / SAMPLING THEATER",
     title: "Is the easiest direction to generate<br>also the direction value rises?",
     copy:
-      "The floor is output space — every point is a possible artifact. Height is true value U. Orange brightness is model probability p_θ. Watch where sampling lands, how far training can pour probability onto value, and where it hits a wall it can never cross.",
+      "Each point on the floor represents a possible artifact. Height is true value U. Orange brightness is model probability p_θ. Vary training intensity and see which constraints the simulation holds fixed.",
     expected: "Expected sample · Y*",
     actual: "Actual p_θ mass",
     repeated: "Repeated → same basin",
     closeable: "Trainable overlap",
-    irreducible: "What training can never optimize",
+    irreducible: "Fixed in this simulation",
     sample: "Sample",
     burst: "Repeat ×100",
     train: "Train",
@@ -434,7 +434,7 @@ const en: LabContent = {
     },
     causeExpl: {
       support:
-        "The high-value peak Y* is right there, but its probability mass is zero — training cannot manufacture mass it never samples. Zero exposure × more training is still zero exposure.",
+        "This simulation excludes the acceptable region from sampling. Measure coverage again after changing the search, adding examples or relaxing that restriction.",
       specification:
         "A second false peak Ũ (the proxy objective) appears elsewhere. Training happily climbs that one, getting further from the true peak the better it does. rank_Ũ ≠ rank_U.",
       observation:
@@ -443,7 +443,7 @@ const en: LabContent = {
     trueValueMeter: "True value",
     closeableMeter: "Closeable overlap",
     aha:
-      "Training is real and it works — you watch it pour probability onto value — but only up to a wall it can never cross, and the wall has a name.",
+      "The simulation holds some constraints fixed. Training can change candidate coverage. New observations or a later commitment can change the bound itself.",
   },
   mismatch: {
     eyebrow: "03 / SIX PRIMITIVE MISMATCHES",
@@ -459,10 +459,10 @@ const en: LabContent = {
       observation: {
         index: "01",
         name: "Observation–Representation",
-        station: "S_world → O → Z",
+        station: "S_world → Z",
         question: "Did the decisive variable enter the operational representation Z?",
         definition:
-          "A variable that decides task success in the world is lost, aliased, compressed or made inaccessible before entering Z. Two world states with different true value look nearly identical in the representation.",
+          "A feasible observation or encoding could preserve a distinction that improves the decision. Losing it in the current representation causes avoidable loss.",
         symptom:
           "The model reasons fluently from incomplete inputs; failures vanish when raw logs, database values or schema details are supplied; the system cannot name the variable that actually explains the error.",
         repair: "Channel / representation repair: measurement, raw data, tool access, schema extraction, variable introduction.",
@@ -474,16 +474,16 @@ const en: LabContent = {
         station: "Z → belief b",
         question: "Given the fixed representation, is the maintained state belief faithful to the evidence?",
         definition:
-          "The correct policy depends on a latent state, and the belief the system forms or updates from the fixed representation diverges from the evidence-warranted belief, so it picks the wrong action: unsupported collapse to one state, misranking, forgotten evidence, or a stale state. Ambiguity in P(h|Z) alone is not a mismatch.",
+          "A belief that departs from the available evidence changes the ranking or choice of actions. Premature certainty, misranking, forgetting and stale state can all cause this error.",
         symptom:
-          "The same answer is reasonable under one hidden interpretation and wrong under another; small clarifying info flips the correct policy; multi-turn settings fail on stale state.",
-        repair: "Belief calibration / branching: enumerate states, keep the hypotheses the evidence supports, conditional policies, state updates; when telling states apart needs new evidence, the upstream problem is observation-representation mismatch.",
-        aha: "Same input, same answer — yet its value flips with a hidden state. The fix isn't a better answer, it's keeping the belief in step with the evidence instead of assuming which world you're in.",
+          "The environment is confirmed to have moved from A to B, yet the system acts on A. Or the evidence still supports both versions and the system acts on unwarranted certainty.",
+        repair: "Hold evidence fixed and recalibrate beliefs. If a feasible new observation improves the decision, also check observation and representation.",
+        aha: "Toggle the evidence. Keeping two plausible states is reasonable. Look for a decision that still assumes the wrong state after new evidence settles the question.",
       },
       fitting: {
         index: "03",
         name: "Fitting-Boundary",
-        station: "Z → C",
+        station: "b → C",
         question: "Is the right capability being activated under the right conditions?",
         definition:
           "A learned capability's actual activation domain M_X differs from its true applicability domain T_X: it either over-triggers (fires where it shouldn't) or under-triggers (fails to fire when needed).",
@@ -498,11 +498,11 @@ const en: LabContent = {
         station: "p_θ,B → K",
         question: "Can the high-value structure become a live candidate under the current policy and budget?",
         definition:
-          "High-value structure has too little probability mass or reachability under the policy, search procedure and budget: P_θ(Y*|Z,B) is low, or Y* is simply not in the reachable candidate set.",
+          "For the given model, search method and budget B, K_B rarely contains any acceptable solution. Measure at least one hit separately from success at delivery.",
         symptom:
           "Many samples produce variations of the same flawed pattern; the correct structure appears only when explicitly enumerated; the model recognizes a correct answer but rarely generates it.",
         repair: "Control-space search: candidate enumeration, constraint-guided decoding, retrieval, search over intermediate structures.",
-        aha: "The answer exists and is recognizable — direct sampling just never goes there. Don't sample harder; build a ladder.",
+        aha: "First check for any acceptable candidate, then check whether the system selects one.",
       },
       aggregation: {
         index: "05",
@@ -510,11 +510,11 @@ const en: LabContent = {
         station: "K → Y",
         question: "Do the locally good parts compose into a globally valuable whole?",
         definition:
-          "Locally plausible, locally correct components fail to compose into a globally valuable artifact. The cause is not autoregressive factorization itself: deployed local proxies, bounded search, or irreversible commitments are not compositionally faithful to global value.",
+          "Given the same evidence, a local score, limited search or early commitment leads to a choice that lowers the attainable value of the completed result.",
         symptom:
           "Every section looks reasonable but the whole argument fails; every SQL clause is plausible but the query is semantically wrong; fluency rises while structural correctness is lost; cross-part dependencies break.",
         repair: "Composition governance: dependency graphs, global invariants, constraint propagation, cross-part validators, integration tests.",
-        aha: "Every part is perfect and the whole is broken — polishing parts makes it worse. Global value is a relationship between parts, not their sum.",
+        aha: "Plan the ending if you control it. If external facts arrive only after commitment and require mutually exclusive choices, no method can guarantee the right choice every time.",
       },
       specification: {
         index: "06",
@@ -541,12 +541,12 @@ const en: LabContent = {
         name: "LLM mediocrity",
         tag: "probability peak misses value peak",
         desc:
-          "Candidates reachable within budget cluster in a region that is fluent, plausible and locally improvable, yet far from the high-value solution. More sampling or polishing raises average quality but never reaches the decisive structure.",
-        insight: "Orange mass pooled far from the mint peak — more sampling just exposes the mismatch.",
+          "Most candidates within budget are fluent and plausible but rarely meet the decisive requirements.",
+        insight: "Compare orange probability mass with the mint value peak and test how extra samples change the hit rate.",
       },
       local: {
         name: "Local alignment",
-        tag: "the most common real state",
+        tag: "a common case",
         desc:
           "The model's local continuation tendency aligns with part of task value: it can compress, rewrite, enumerate, compare, outline. But global success still depends on hidden state, long-range dependency, the true objective or verification.",
         insight: "Probability and value rise together early, then diverge past the alignment-boundary ridge.",
@@ -570,7 +570,7 @@ const en: LabContent = {
         tag: "Support mismatch / escape local optima",
         name: "Dense-sample, split, recombine",
         desc:
-          "Mass-sample to get candidates, pick the locally most promising, split them into fragments, structures and turns, recombine across samples — dredging tail high-value structure out of the low-support region into a new control resource.",
+          "Recombine fragments, structures and turning points across candidates. Compare with direct sampling on the same budget, measuring both coverage and delivered quality.",
       },
       {
         tag: "Rewrite a mediocre task into excellent ones",

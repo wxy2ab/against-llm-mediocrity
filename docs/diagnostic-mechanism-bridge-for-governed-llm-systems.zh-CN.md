@@ -341,28 +341,9 @@ representation-focused fine-tuning
 
 ### 6.3 修复层选择规则
 
-修复层选择规则是：
+**复发触发评估。** 先排查观测缺失、动作接口不可用、运行时搜索配置和验证器错误。这些问题即使跨任务反复出现，也应先在 Agent 层修复。例如，多个项目都无法调用缺失的数据库接口，首先要修复接口接入。
 
-```text
-对局部、可逆、任务特定的失败，使用 Agent 层修复。
-对反复出现、跨任务、可摊销的学习组件失败，使用训练层修复。
-当 Agent 层治理需要立即提供安全或性能保障，而训练可以长期摊销缺陷时，使用混合修复。
-```
-
-更操作化地说：
-
-```text
-如果缺陷是一次性的、特定上下文的、可逆的，或与工具 / 接口相关：
-  在 Agent 层修。
-
-如果缺陷是反复出现的、跨任务的、能力层的、表征层的、世界模型层的、奖励层的，或路由层的：
-  提升到训练层。
-
-如果缺陷既紧急又反复：
-  先在 Agent 层打补丁，再提升到训练。
-```
-
-这条规则把机制层连接到治理成本模型。Agent 层治理便宜、局部、可逆。训练修复昂贵，但可摊销。应落在哪一层，取决于复发性、作用域、成本、可逆性和预期未来价值。
+若补齐运行条件后，仍能在不同任务上复现同一个学习组件缺陷，再按第 15.2 节评估训练。紧急问题先用可逆补丁降低风险。只有训练条件全部满足，才在保留补丁的同时开展训练，并在验证有效后评估是否撤下补丁。
 
 ---
 
@@ -1021,7 +1002,7 @@ S':
 
 令 `S` 为世界状态，`O` 为观测，`Z = ψ(O)` 为操作表征。令 `Π_X` 表示只能访问 `X` 的策略类，并令 `V_X = \max_{\pi \in \Pi_X}\mathbb{E}[\text{utility} \mid \pi]`。
 
-则有：
+保持行动集和效用不变，并允许信息更丰富的策略模拟信息更少的策略。由于 `S → O → Z`，有
 
 ```text
 V_S ≥ V_O ≥ V_Z
@@ -1029,19 +1010,15 @@ V_S ≥ V_O ≥ V_Z
 
 也就是说，只能访问 `Z` 的最优策略，不可能优于只能访问 `O` 的最优策略；而只能访问 `O` 的最优策略，也不可能优于能直接访问 `S` 的最优策略。
 
-如果存在两个与效用相关的状态 `s1` 和 `s2`，它们产生相同的操作表征：
+在有限行动集下，若两种状态各有正概率，决策时可见的完整历史相同，且没有共同最优行动，即
 
 ```text
-Z(s1) = Z(s2)
+Argmax_a U(a | s1) ∩ Argmax_a U(a | s2) = ∅
 ```
 
-并且：
+则 `V_S > V_Z`。两种状态下只能采用相同的行动分布，至少在一种状态下有损失。最优集合仅仅不同还不够，`{a,b}` 与 `{b,c}` 仍可共选 `b`。
 
-```text
-argmax_a U(a | s1) ≠ argmax_a U(a | s2)
-```
-
-且这一情况以正概率发生，那么对于受影响的策略类，这个不等式就是严格的。
+这个条件只保证首尾严格不等。判定损失可由通道修复，还须在给定授权、成本和时延下有 `V_feas > V_Z`。`V_feas` 是[可行通道的最优期望效用](./observation-representation-mismatch-channel-governance-llm-systems.zh-CN.md)，`V_S − V_feas` 属于不可约的信息限制。
 
 ### 14.2 解释
 
@@ -1050,7 +1027,7 @@ argmax_a U(a | s1) ≠ argmax_a U(a | s2)
 它支持三个设计原则：
 
 ```text
-1. 观测-表征修复先于下游推理修复。
+1. 先检查能否通过可行通道恢复关键区分，再选择修复位置。
 2. 状态判别依赖足够的观测与表征。
 3. 对同一个 Z 做更多搜索、更多批判或更多自我反思，都无法消除表征诱导的上限。
 ```
@@ -1076,7 +1053,7 @@ SGAR transition
 
 这些都是 Agent 层对象。它们在运行时修系统。
 
-然而，学习组件中的反复失败，不应永远停留为运行时补丁。它们应被提升为训练侧修复。
+学习组件中的反复失败应进入缺陷账本，再评估训练能否降低长期治理成本。
 
 ### 15.1 从审计到训练的闭环
 
@@ -1090,40 +1067,24 @@ Agent-layer audit finds a failure
   → system component: repair at agent layer
   → learning component: patch at agent layer if needed
   → recurrent learning-component defect enters defect ledger
-  → defect ledger item becomes training curriculum / boundary data / reward correction
-  → model improves
-  → future governance burden decreases
+  → check promotion and rejection criteria
+  → if eligible: construct training data / boundary cases / reward corrections
+  → measure recurrence, boundary regressions, and governance cost after training
 ```
 
 这个闭环把运行时失败转化为模型改进信号。
 
 ### 15.2 提升标准
 
-一个缺陷在以下条件下应被提升到训练层：
+按[机制驱动训练第 6 节及附录 B](./mechanism-driven-training-for-governed-llm-systems.zh-CN.md)，以下条件须同时成立。
 
-```text
-recurrent
-cross-task
-capability-level
-representation-level
-world-model-level
-router-level
-reward/proxy-level
-expensive to patch repeatedly
-amenable to data or objective construction
-```
+1. 已排除缺失观测、接口和运行时配置等系统原因，能在任务对象上复现学习组件缺陷。
+2. 缺陷跨任务、数据结构、用户或环境复发，次数超过预先设定的阈值。
+3. 持续修补的成本高，且能构造针对该机制的训练数据或目标纠偏。
+4. 有独立留出的机制评测，重新注入代表性缺陷时评测会失败。
+5. 有邻近任务的边界回归测试，预期复发减少的收益足以覆盖训练成本与负迁移风险。
 
-一个缺陷在以下条件下应保留在 Agent 层：
-
-```text
-one-off
-task-specific
-tool/interface-related
-reversible
-cheap to patch
-primarily caused by missing observation or workflow design
-not worth amortizing through training
-```
+条件不全时继续在 Agent 层治理，记录尚缺的证据。
 
 ### 15.3 训练提升示例
 
@@ -1316,11 +1277,11 @@ Eight: Which component-level mechanism is implicated?
 
 ### 18.4 以为训练总是正确修法
 
-一个学习组件缺陷往往可以先在 Agent 层打补丁。只有当缺陷反复出现、跨任务且可摊销时，训练才真正有理由。
+即使缺陷来自学习组件，也可以先在 Agent 层做局部修复。是否训练取决于第 15.2 节的全部条件。
 
 ### 18.5 以为 Agent 治理总是足够
 
-如果同一个学习组件缺陷反复出现，Agent 层补丁就会变成跑步机。该缺陷应被提升到训练侧修复。
+如果同一学习组件的缺陷反复出现，维护补丁的成本可能持续增加。此时应比较两条路径的成本与风险，判断是否满足训练条件。
 
 ### 18.6 修症状，不修机制
 

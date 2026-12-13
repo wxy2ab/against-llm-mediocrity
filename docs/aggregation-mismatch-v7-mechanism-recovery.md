@@ -141,9 +141,7 @@ The correct engineering object is therefore a conditional router:
 \text{compiler availability},\text{verifier coverage}).
 ```
 
-V7's Rewrite−Located result says that Rewrite was the better model fallback under
-this one-shot recovery contract. It does not overturn the conditional Patch
-advantages established by artifacts v3 and v5.
+V7 compared one-shot recovery after an initial delivery failure. Rewrite outperformed Located there. The V3 sparse-delivery finding stands on its own. The original V5 supplied-plan Patch advantage failed the gate in a [later same-protocol repeat](./aggregation-mismatch-v5-stable-editing-agent.md).
 
 ## 2. Frozen Experimental Design
 

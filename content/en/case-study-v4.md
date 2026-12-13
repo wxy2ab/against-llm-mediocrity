@@ -168,7 +168,7 @@ The system ran 9 iterations and reached an average score of 8.88. All 10 dimensi
 Although every scoring dimension passed, the final status remained not qualified. This is not simply a failure. It is the important lesson: passing scores do not mean governance is complete.
 :::
 
-This run is especially useful for explaining the core claim of this project. A system can produce a high-scoring story and still be blocked by a higher-level acceptance process. The problem is not sentence fluency; it is that deeper checks — defect attack, continuity audit, and the qualification profile — can expose structural flaws hidden behind locally strong scores.
+This run illustrates layered acceptance. The scores report whether ten criteria passed. Final acceptance also involves defect checks and a continuity audit. Identifying the specific rule that blocked acceptance requires the final decision record.
 
 ## What Remained After Scores Passed
 
@@ -181,11 +181,11 @@ The reported issues were not "bad writing." They were specific structural gaps, 
 - The demonic cultivators work as external pressure, but their symbolic relation to the core theme is comparatively thin.
 - If the ending states the character's insight too directly, it weakens the aftertaste of the open ending.
 
-These are not reliably solved by asking for another polished draft. They point to character ability, event causality, thematic symbol, value transformation, antagonist function, and narrative restraint. They have to be repaired in the control space.
+V4 maps these issues back to control objects such as character abilities, event causality, symbolism, and character arcs, then targets revisions accordingly. This run had no equal-budget prose-only comparison, so the relative reliability of the two approaches remains open.
 
 ## Mapping Back to the Framework
 
-Story Insight V4 maps directly onto this site's framework, where each failure mode is named as a *mismatch* between local quality and global value. The flaws above line up with five of the six mismatch types:
+Five of the six mismatch types suggest diagnostic questions for this run. The reported defects are observations. Their underlying causes still need testing.
 
 ::::cards
 ### Aggregation Mismatch
@@ -202,7 +202,7 @@ High-value structures are often not the default template. The "sword sheath" sho
 
 ### Specification Mismatch
 
-A generic "good story" score is not the same as the qualification profile for a specific genre, length, and structure. Xianxia, linear structure, and short length should change which dimensions must be excellent.
+Generic scores and genre-specific acceptance rules can serve different purposes. Evidence for a misaligned proxy would include a rubric consistently ranking stories rejected by independent readers above those they prefer.
 
 ### Fitting-Boundary Mismatch
 
@@ -213,4 +213,4 @@ The system can over-bind to a polished scene, a symbolic image, or an early revi
 
 Story Insight V4 is not a simple multi-round polishing system. Its value is that it rewrites open-ended story generation into a governed intermediate-object loop: build a logic space, render text, evaluate, attack, diagnose, and revise.
 
-That is why this project emphasizes control spaces. The hard part is not making the model produce more text. The hard part is making it face the right task shape. **For high-mismatch tasks, the final answer should be rendered from a governed state rather than discovered by fluent continuation.**
+**All ten scoring dimensions passed, yet the draft fell short of final acceptance.** Keeping the scores, structural findings, and final decision together makes the remaining work visible.

@@ -35,16 +35,18 @@ This page follows directly from the mechanism page. When local fluency no longer
 
 For full engineering examples, return to "Cases." Story Insight V4 applies this workflow through a narrative logic space, evaluator, and defect attacker. V6 then shows the next layer: once a control space exists, the system must route problems across MetaSpace, LogicSpace, text, continuity, and evaluation contracts.
 
-### From Mechanism to Governance: Four Core Objects
+### What happens after a failed step?
 
-The mechanism layer diagnoses with mismatches; the governance layer acts through objects. The four objects below stitch diagnosis, action, and human governance into one executable chain. They correspond to the [Governed LLM Object Model and Interface Specification](/docs/governed-llm-object-model-interface-specification.md) and [A Structural Theory of Value Preservation](/docs/structural-theory-value-preservation-llm-systems.md):
+Separate task requirements, execution authority, and the decision that needs human input. See the [object model and interface specification](/docs/governed-llm-object-model-interface-specification.md) and [structural theory of value preservation](/docs/structural-theory-value-preservation-llm-systems.md).
 
 - **[Governed Knowledge Object (GKO)](/glossary#gko)**: stores task-specific control knowledge (verified claims, conditions, priorities, lifecycle, revocation rules).
+- **[Governed Execution Objects (GExOs)](/glossary#gexo)** track tasks, dependencies, action permissions, and completion criteria.
 - **[Governed Escalation Object (GEsO)](/glossary#geso)**: stores when to escalate, to whom, what to ask, and what can be done while waiting.
-- **[Minimal Sufficient Human Query (MSHQ)](/glossary#mshq)**: the instantiation of a GEsO in a single interaction; it asks only for the minimal variable needed to restore autonomy.
-- **[State-Governed Agent Regime (SGAR)](/glossary#sgar)**: renders local solving surfaces from globally authoritative state, composes stages through public protocols, and commits verified plans, actions, observations, decisions, and residuals to an external hard-state layer.
+- **[A Minimal Sufficient Human Query (MSHQ)](/glossary#mshq)** asks for the specific input needed to unblock the current decision. It can reference an existing escalation rule.
 
-Together, the four turn governance from "a sense of process" into "objects and protocols."
+**[SGAR](/glossary#sgar) uses residual routing to select the next step.** Suppose a request to write a report times out. The timeout can be verified and recorded separately. The write might still have taken effect. Keep the report open and check before retrying.
+
+Use the request identifier to inspect the actual result. If the report exists, check its contents against the original acceptance criteria. If the write is confirmed absent, apply permissions and retry rules. For a partial write, verify the effects before choosing repair, compensation, or escalation. Each new action needs its own authorization and verification. The original criteria still govern completion.
 
 ### Going Further: Audit Engineering, SGAR, and the Collaboration Drafts
 
@@ -87,7 +89,7 @@ output-space sampling
 ```
 
 :::takeaway
-This works better than asking for "one more version" because each step changes the problem itself instead of merely changing the phrasing.
+Test this seven-step workflow against direct generation under the same budget. Compare how often each method finds a qualifying candidate, how often it delivers one, and what it costs.
 :::
 
 ## The Control Space Should Also Be Searched
@@ -112,30 +114,28 @@ So governance is not "design a control space and stop." It is "search the output
 
 ## First Ask What Is Actually Missing
 
-When a task goes wrong, "the model is not strong enough" is usually too vague to act on. A more useful diagnosis asks whether the bottleneck is **support**, **search**, or **validation**.
+Define the **set of all acceptable answers** from the acceptance criteria. If a million equivalent answers all qualify, a uniform draw gives each a one-in-a-million chance and succeeds 100% of the time. Under a fixed budget, independently check **how often the candidate pool contains at least one acceptable answer** and **how often the delivered answer qualifies**.
 
 ::::cards
 ### Support Deficit
-Tag: no good candidates appear
+Tag: no qualifying candidate within budget
 
-No matter how much you sample, the system never reaches a good region, because it lacks the material, knowledge, or capability to get there. More search alone will not help. You need external knowledge, examples, tools, retrieval, finetuning, or a stronger model.
+A finite run of misses cannot establish zero probability. Check whether the necessary evidence, tools, and candidate types are available. If the generator excludes every acceptable answer, repeated draws cannot help. Change the representation, add evidence, or expand the generator’s options.
 
 ### Search Deficit
 Tag: good samples appear, but not reliably
 
-The good answer exists, but the path to it is weak. This is where control spaces, tree search, recombination, hierarchical search, and local repair become powerful.
+If acceptable candidates appear occasionally, compare additional samples, control-space search, and recombination of existing candidates. Measure the gain in hit rate at equal cost.
 
 ### Validation Deficit
 Tag: good and bad candidates are mixed together
 
-The system can already produce some good candidates, but it cannot reliably identify them. What you need is a stronger judge, pairwise comparison, automatic verification, or reverse attacks.
+If pools often contain good candidates but delivery fails, check for ranking errors first. Then check whether editing or committing the selected candidate damaged it.
 ::::
 
-These three cases must be separated because the intervention changes completely:
+Let `q` be the probability that one draw qualifies. For **independent, identically distributed** draws, the chance of at least one hit in `n` draws is `1 − (1 − q)^n`. At `q = 1%`, the chance rises from about 9.56% in 10 draws to 63.40% in 100. A fixed prompt alone does not guarantee independent draws.
 
-- If the problem is **support**, adding more search does not help.
-- If the problem is **search**, control space is often extremely effective.
-- If the problem is **validation**, more sampling can become dangerous because you get more candidates that merely fool the evaluator.
+Even with more hits, the selector can miss good answers. If delivery quality stays flat, compare selectors on the same candidate pools before increasing the sampling budget.
 
 ## What Goes Into a Control Space
 
@@ -154,7 +154,7 @@ Typical control objects include:
 - role configurations
 - promise-payoff chains
 - transition records
-- governance objects: [Governed Knowledge Objects (GKOs)](/glossary#gko), [Governed Escalation Objects (GEsOs)](/glossary#geso), and [Minimal Sufficient Human Queries (MSHQs)](/glossary#mshq)
+- verified knowledge (GKO), execution tasks (GExO), escalation rules (GEsO), and the current question (MSHQ)
 
 A good control space usually has three properties:
 
@@ -186,7 +186,7 @@ Repairs locally instead of reinventing the whole artifact.
 Makes the final selection using a different context, different prompt, and ideally a different evaluation criterion.
 :::
 
-Even when the underlying model is the same, use separate contexts to simulate role separation. For verifiable tasks, it is even better to add a dedicated verifier or external tool. In many tasks, **verification is easier than generation**, and once the verifier improves, overall quality rises sharply.
+Separate contexts using the same model can still share blind spots. When acceptance criteria are explicit, try a dedicated verifier or an external tool. Better ranking can improve delivery when qualifying candidates are present but often overlooked. Reranking cannot rescue a pool with no qualifying candidate.
 
 ## Do Not Store Only Positive Experience
 

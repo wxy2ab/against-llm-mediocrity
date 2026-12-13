@@ -4,14 +4,14 @@ lang: en
 path: /case-study-fwinsight-v3
 title: "Case Study: FW-Insight V3"
 navTitle: FW-Insight V3
-kicker: Distribution-penetrating hard experience for factor-framework regeneration
-summary: "FW-Insight V3 is a factor-framework regeneration case. Instead of blindly sampling more versions, it treats the large population of already generated factor frameworks as an empirical distribution, then uses cutting, recombination, realization checks, distribution tests, direction correction, and maturity filtering to distill a small set of hard experiences for the next regeneration cycle."
+kicker: Screening candidate rules for factor frameworks with historical backtests
+summary: FW-Insight V3 compares historical backtests and consolidates recurring claims into candidate rules for the next generation experiment. Their effect on future output quality remains untested.
 order: 2.7
 showInNav: false
 heroPoints:
-  - Many factor-framework versions already exist; more sampling remains trapped in the old distribution unless the system finds experiences that change its shape.
-  - "V3 turns 1400+ backtested samples into a statistical laboratory, using φ_c to map each experience's realization onto each sample."
-  - Folding, direction checks, and the maturity filter compress repeated soft knowledge into a small set of regeneration-ready hard experiences.
+  - Closely related versions can repeat the same claim.
+  - V3 reports screening 77 V2 claims against over 1,400 backtested samples, using φ_c to group samples by how closely they match each claim.
+  - Deduplication, direction checks and maturity filtering yield candidate rules for controlled tests on new tasks.
 ---
 
 ## Overview
@@ -20,13 +20,13 @@ FW-Insight V3 (`fwinsight_v3`) is a factor-framework regeneration case. A factor
 
 ## Why This Case Is Worth Studying
 
-This case is worth studying because it covers a governance move that the earlier cases do not: **extracting, from a large population of historical generated samples, the hard experiences that can change the distribution of future generation**.
+This case examines a step before regeneration. **How can a large collection of past versions yield constraints to test in the next round?**
 
-`fwinsight_v3` is not another factor generator, and it does not ask an LLM to simply invent better factor frameworks. It starts from a system that has already generated many framework versions. Sampling more can produce more variants, but most variants still come from the same generation distribution. The valuable question becomes:
+`fwinsight_v3` starts with existing frameworks and their backtests. Even as fresh samples produce new versions, familiar structures can recur.
 
-**Which experiences are not merely plausible explanations, but actually change the sample distribution, correct directionality, and guide the next regeneration cycle?**
+**Which properties correlate with past performance? Do the associations point in the expected direction?**
 
-That makes it a clean financial-engineering case for state mismatch and support mismatch. An LLM can summarize experience, explain code, name patterns, and write locally convincing claims. But if those claims do not change the distribution across many samples, they remain soft knowledge. `fwinsight_v3` puts experience back into the distribution and tests it there.
+An LLM can explain a successful example convincingly. `fwinsight_v3` turns the explanation into a property that can be checked in other samples, then compares historical versions with and without that property.
 
 ## Why the Task Is High Mismatch
 
@@ -35,15 +35,15 @@ Factor-framework regeneration looks like a code-generation task: give the model 
 ::::cards
 ### Support Mismatch
 
-High-value frameworks may sit in low-probability regions of the old sampling distribution. Natural LLM sampling tends to return to common structures, common explanations, and common combinations.
+High-value frameworks may sit in low-probability regions of the old sampling distribution. Reusing the same sampling method can produce familiar structures and combinations.
 
 ### Specification Mismatch
 
-"Sounds like a good lesson" is not the objective. An experience must show up as a mean shift, variance contraction, thicker right tail, thinner left tail, or direction reversal in the sample distribution.
+A proposed lesson needs a testable prediction, such as a difference between groups in the mean, variance or tails.
 
 ### Aggregation Mismatch
 
-Local successes across many versions do not automatically become regeneration rules. Many claims may be repeated expressions of the same signal and must be folded into independent signal groups.
+Similar versions can generate duplicate claims. Consolidation reduces double counting, though the resulting groups may still be correlated.
 
 ### State Mismatch
 
@@ -52,20 +52,20 @@ Experiences have lifecycle state. Claims that were once useful but later decayed
 
 The case is therefore not about whether an LLM can write a factor framework. It is about how the system decides which experiences deserve to guide the next generation step.
 
-## Turning the Sample Distribution Into a Laboratory
+## Comparing Historical Samples by Realization
 
-The core move in `fwinsight_v3` is to treat the existing population of generated factor-framework samples as an empirical laboratory.
+`fwinsight_v3` analyzes existing samples retrospectively.
 
-It reads existing framework versions, performance metrics, and V2 claims. It does not trust the natural-language explanation of any claim. Instead, it converts each claim into a detectable predicate `φ_c` (a "realization" test: a yes/no check for whether a given sample actually exhibits the property the claim describes). It then maps that predicate across the full sample pool, splits the samples into high-realization and low-realization groups, and compares their Sharpe ratios, quantiles, and distribution shape.
+For each V2 claim, the system builds a predicate `φ_c` to check whether a historical version exhibits the specified property. It groups versions by realization of that property and compares Sharpe ratios, quantiles and distribution shapes.
 
-In other words, a claim survives not because it sounds right, but because it actually cuts the sample distribution.
+A version can incorporate several design choices. Differences between groups may reflect other features or shared ancestry.
 
-The pipeline below shows how a candidate experience moves from raw samples to a vetted hard experience. (The distribution tests are standard statistical comparisons: Mann–Whitney U (MWU) and Kolmogorov–Smirnov (KS) check whether two groups differ, Levene checks for a difference in spread, and q90 compares the 90th-percentile tail.)
+The workflow uses the Mann–Whitney U (MWU), Kolmogorov–Smirnov (KS) and Levene tests. It also compares the 90th percentile (q90).
 
 <div class="process-flow" aria-label="FW-Insight V3 hard-experience pipeline">
   <section class="process-phase">
     <h3>Sample pool</h3>
-    <p>Build a full pool from many generated and backtested factor-framework versions.</p>
+    <p>Collect generated framework versions with backtest results.</p>
   </section>
   <section class="process-phase">
     <h3>Realization</h3>
@@ -73,23 +73,23 @@ The pipeline below shows how a candidate experience moves from raw samples to a 
   </section>
   <section class="process-phase">
     <h3>Distribution tests</h3>
-    <p>Compare high-realization and low-realization groups with MWU, KS, Levene, q90, and related tests.</p>
+    <p>Compare high- and low-realization groups using MWU, KS, Levene and q90.</p>
   </section>
   <section class="process-phase">
     <h3>Experience folding</h3>
-    <p>Merge repeated claims into independent signal groups and label them CONFIRMED, REVERSED, SOFT, or UNCLEAR.</p>
+    <p>Merge duplicate claims and apply the labels CONFIRMED, REVERSED, SOFT or UNCLEAR.</p>
   </section>
   <section class="process-phase">
     <h3>Regeneration interface</h3>
-    <p>Pass only a small set of hard experiences, anti-patterns, and direction signals into the next regeneration cycle.</p>
+    <p>Prepare candidate constraints, anti-patterns and directions for the next experiment.</p>
   </section>
 </div>
 
 ## From Soft Knowledge to Hard Experience
 
-`fwinsight_v3` is strict about what counts as experience. A claim can receive a high V2 score and still be downgraded to `SOFT` or `UNCLEAR` if it does not significantly separate the sample distribution. Conversely, a claim with a low V2 score can be promoted to penetrating knowledge if it reliably changes the sample distribution.
+`fwinsight_v3` reassesses claims using historical comparisons. A high-scoring V2 claim can be downgraded to `SOFT` or `UNCLEAR`, while an initially low-scoring claim may qualify as a candidate if its groups differ markedly.
 
-That strictness produces four key operations:
+Screening takes four steps.
 
 ::::cards
 ### Cutting
@@ -98,73 +98,71 @@ Every experience must split the sample pool into high-realization and low-realiz
 
 ### Recombination
 
-Many natural-language claims are folded into a small number of independent signal groups. The system cares about independent experience, not about how many times a claim is restated.
+Claims describing the same property in different words are grouped together.
 
 ### Direction Correction
 
-If the high-realization group performs worse, the experience is not simply discarded. It is labeled `PENETRATING_REVERSED`. Such a result is especially valuable because it exposes a direction the old system may have been systematically wrong to trust.
+If the high-realization group performs worse and meets the reversal criterion, the system marks the claim `PENETRATING_REVERSED` for review.
 
 ### Maturity Filtering
 
-Live, decayed, and refuted claims must be separated. Only currently valid experience should constrain the next regeneration step.
+The system separates live, decayed and refuted claims. Only live claims are considered for the next experiment.
 ::::
 
-That is the definition of hard experience here: not experience that is more eloquent, but experience that changes the distribution across many samples, exposes directionality, and survives the current-state filter.
+The project calls candidate rules that pass these historical screens “hard experience.” The label describes their screening status.
 
 ## The Most Valuable Finding
 
-The most important result from the implemented stages is not that V3 found many experiences. It is the opposite: after statistical governance, many plausible experiences shrink into a small number of independent signals.
+After deduplication, many apparently distinct claims fell into the same group.
 
-Stage 01 ran distribution tests on 77 V2 claims against 1400+ samples and at first found a batch of `PENETRATING` results. But once Stage 02 folded repeated claims, only a few truly independent strong signals remained: for example, market-state awareness was confirmed, while AdaptiveThresholdManager-related claims reversed direction. Stage 03 then added the maturity filter to further separate live experiences from historical pollution.
+The project reports that Stage 01 compared groups across over 1,400 backtested samples for 77 V2 claims. Stage 02 merged duplicates, leaving a small set of candidate rules. The historical difference for market-state awareness had the expected direction, while claims about AdaptiveThresholdManager showed the opposite direction. Stage 03 applied the maturity filter.
 
-So V3's value is not in increasing the number of experiences. It compresses experience entropy:
+The steps below trace the screening process from past versions to candidate rules.
 
 ```text
 many generated versions
 -> candidate experiences and claims
 -> realization cuts
 -> distribution tests
--> independent signal folding
+-> merge duplicate claims
 -> direction correction
 -> maturity filter
--> a small set of hard experiences
+-> a small set of candidate rules
 ```
 
-It does not take many of these hard experiences: adopting just a few may be enough to push the next factor-framework regeneration cycle away from the old sampling distribution. They are not decorative prompt advice. They become generation constraints, anti-patterns, component-combination boundaries, and direction prohibitions.
+The sample count here refers to the reported Stage 01 analysis. Public materials do not give per-claim group sizes, effect sizes or intervals, or explain how correlations between versions and multiple comparisons were handled. Deduplication alone cannot establish statistical independence.
 
-## Boundary: Not the Full Regeneration Loop
+## Evidence Limits and the Next Test
 
-To describe this case accurately, one boundary has to stay clear: `fwinsight_v3` is best described as the hard-experience extraction layer and evidence-specification layer before regeneration, not the full generate-backtest-regenerate loop by itself.
+`fwinsight_v3` covers screening and evidence preparation before regeneration. The available record leaves the full generate–backtest–regenerate cycle untested.
 
-What it has already established is:
+The documented workflow covers these operations.
 
-- how to extract statistically testable experiences from a historical sample pool;
-- how to decide whether a claim truly penetrates the sample distribution;
-- how to fold repeated claims into independent signal groups;
-- how to identify confirmed, reversed, soft, and unclear signals;
-- how to use a maturity filter so historical claims do not pollute current regeneration;
-- how to output anti-patterns, direction signals, and experience interfaces for a later V4 or regeneration engine.
+- Extract testable claims from historical samples.
+- Compare past performance across realization groups.
+- Merge duplicates and label them confirmed, reversed, soft or unclear.
+- Filter by maturity and prepare anti-patterns and directions for a later generator.
 
-So the conclusion should not be "V3 has proven a complete factor-framework regeneration loop." It should be:
+**V3 proposes constraints for the next generation run. Whether they shift the sampling distribution and whether they improve output quality are separate open questions.**
 
-**V3 demonstrates the most critical step before regeneration: how to distill, from the old sampling distribution, a small set of hard experiences that can change the direction of future sampling.**
+Freeze the rules and metrics, then use held-out tasks excluded from screening. Randomly assign runs to use or omit the constraints with the same model and budget. Report between-group differences and intervals for structural coverage, quality and cost separately.
 
 ## Mapping to This Site's Framework
 
 `fwinsight_v3` maps cleanly onto the primitive mismatch framework.
 
 ::::cards
-### Support: Move Beyond the Old Distribution
+### Support Mismatch and Candidate Coverage
 
-Sampling again from the same generator tends to revisit high-probability regions of the old distribution. Hard experience changes the constraints of the next sampling cycle so generation can reach regions outside the old distribution.
+A generator can revisit familiar structures. Test whether using a rule improves coverage of rare structures.
 
 ### Specification: Reject Pretty Explanations
 
-LLM explanations, high V2 utility, and even natural-language claims from successful samples are not accepted as truth. A claim is upgraded only when it changes the statistical distribution.
+Use LLM explanations and V2 utility scores as leads, then examine historical group differences.
 
 ### Aggregation: Fold Repeated Experience
 
-Large sample sets generate many similar claims. V3 merges them into independent signal groups so repetition does not masquerade as evidence volume.
+Merge equivalent claims to avoid counting several descriptions of one property as separate evidence.
 
 ### State: Separate Live From Historical
 
@@ -172,7 +170,7 @@ Experience is not permanent truth. V3 uses a maturity filter to separate Observe
 
 ### Fitting Boundary: Do Not Bind to One Explanation
 
-A repeated claim, high utility score, or elegant factor story can overfit the historical sample. V3 requires evidence groups, maturity states, and distribution-change checks before a claim can guide future generation.
+A rule may overfit historical samples. Its transfer to independent held-out tasks needs testing.
 ::::
 
 ## Relation to the Other Cases
@@ -181,15 +179,9 @@ This case adds an important new type to the case library.
 
 1. **Story Insight V4**: rewrites story generation from final-text sampling into control-space governance.
 2. **Story Insight V6**: handles layered attribution, continuity audit, plateau detection, and rollback above that control space.
-3. **Stock Rec V3**: limits LLM authority in financial-strategy production; only objects passing shadow, promotion, and active lifecycle stages can affect production.
-4. **FW-Insight V3**: extracts distribution-changing hard experiences from historical generated samples before factor-framework regeneration.
-
-If Stock Rec V3's keyword is production-authority governance, FW-Insight V3's keyword is:
-
-**hard experience, not more sampling.**
+3. **Stock Rec V3** limits LLM production authority. It prefers active specifications and falls back to defaults or the registry when none are available.
+4. **FW-Insight V3** screens candidate rules from historical samples for the next regeneration experiment.
 
 ## Case Conclusion
 
-`fwinsight_v3` works well as a new case. It shows a crucial, somewhat counterintuitive point: once a system has already generated many versions, asking the LLM to "generate some better ones" is usually not the most important move. The more important move is to cut, recombine, validate, fold, and direction-correct the old sample distribution, and distill from it a small set of hard experiences that can actually guide regeneration.
-
-This case belongs after Stock Rec V3. Stock Rec V3 shows that financial strategy systems must govern production authority. FW-Insight V3 adds that the knowledge inside financial engineering must also be governed: only distribution-penetrating experience deserves to guide the next factor-framework regeneration cycle.
+Stock Rec V3 asks which configurations can reach production. FW-Insight V3 asks an earlier question about which lessons deserve a trial. Historical comparisons narrow the candidate set. Adoption depends on controlled results on new tasks.

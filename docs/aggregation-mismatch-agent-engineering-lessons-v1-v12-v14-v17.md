@@ -1,5 +1,7 @@
 # From Aggregation Mismatch V1–V12 and V14–V17 to Agent Engineering
 
+> **Update (2026-12-13).** This snapshot preserves the original V5 verdict. The [same-protocol repeat](./aggregation-mismatch-v5-stable-editing-agent.md) retained full events and failed to confirm the supplied-plan delivery advantage. A separate, harder V5b study ran near ceiling and cannot establish equivalence.
+
 > **Historical engineering baseline.** The V1–V25 evidence, writing/Stage
 > boundary, supplementary probes, and updated engineering consequences are in
 > the [current complete synthesis](./aggregation-mismatch-v1-v25-and-supplementary-experiments.md).

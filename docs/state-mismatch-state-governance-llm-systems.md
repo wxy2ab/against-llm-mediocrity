@@ -212,31 +212,11 @@ and let true utility be state-conditioned:
 U(a | h, S_world)
 ```
 
-State mismatch occurs when the following evidence-belief-action chain diverges in a decision-relevant way.
+### Diagnosing State Mismatch
 
-### Condition 1: Evidence-Warranted Belief
+> Hold the available representation and observation history `Z≤t` fixed. State mismatch occurs when the belief `b_hat_t` that the system forms, retains, or updates diverges from the evidence-warranted belief `b*t` and thereby changes the task-relevant action ranking or choice.
 
-`b*t` is the control object warranted under the current feasible information structure. It may concentrate on one state or preserve mass over several:
-
-```text
-H_plausible(Z≤t) = {h : b*t(h) > ε}
-```
-
-Multiple plausible states are an information property of the task, not a system failure.
-
-### Condition 2: Policy sensitivity
-
-Latent state matters to action value: no single action is optimal under every plausible state.
-
-```text
-⋂_{h ∈ H_plausible(Z≤t)} Argmax_a U(a | h) = ∅
-```
-
-This is a property of the task and does not involve the system's belief; whether the system's belief diverges and changes the choice is Condition 3.
-
-### Condition 3: Belief Formation, Preservation, or Update Failure
-
-The system's `b_hat_t` diverges from `b*t` through unsupported collapse, misranking, forgotten evidence, staleness, or failed update, and it selects, routes, evaluates, or commits on that basis. Premature collapse is one common form, not the only form:
+Vary only the belief. Keep the action set, objective, decision rule, and tie-breaking fixed. Let `decision(b)` denote the ranking or choice under evaluation.
 
 ```text
 b_hat_t != b*t
@@ -244,15 +224,18 @@ and
 decision(b_hat_t) != decision(b*t)
 ```
 
-Together:
+For example, new evidence establishes that version B is active. The system retains its old belief and performs an operation valid only for A. This is a mismatch even though the evidence leaves no ambiguity. Conversely, when the evidence still supports several versions, preserving their probabilities and choosing the best verification step can be optimal.
 
-> State mismatch exists when a fixed representation and observation history warrant belief `b*t`, but the system's actual belief `b_hat_t` produces a different action ranking because belief formation, preservation, or update failed.
+### Special Case: Decision-Relevant Residual Ambiguity
 
-A compact definition:
+Use a prespecified threshold `ε` to identify plausible states. If this set is nonempty and its states have no common optimal action, learning the specific state may change the decision.
 
 ```text
-State mismatch = evidence-belief divergence × decision sensitivity.
+H_plausible(Z≤t) = {h : b*t(h) > ε}
+⋂_{h ∈ H_plausible(Z≤t)} Argmax_a U(a | h) = ∅
 ```
+
+This test describes ambiguity under the available information. It is neither necessary for state mismatch nor sufficient to show that the system's belief is wrong.
 
 Two quantities must not be conflated. On a preregistered candidate-pair distribution `ν`, define
 
@@ -2085,7 +2068,7 @@ State mismatch occurs when:
 
 1. A fixed representation history Z≤t warrants belief b*t over latent task state;
 2. the system forms or maintains b_hat_t != b*t through collapse, misranking, staleness, forgetting, or failed update; and
-3. acting on b_hat_t changes the decision relative to acting on b*t.
+3. using b_hat_t changes the task-relevant action ranking or choice relative to using b*t.
 
 Irreducible uncertainty is not itself mismatch. If the system preserves b*t and acts optimally under it, no state mismatch exists.
 

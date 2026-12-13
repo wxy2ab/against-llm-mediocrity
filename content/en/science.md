@@ -4,24 +4,24 @@ lang: en
 path: /science
 title: Why It Matters
 navTitle: Why It Matters
-kicker: Why this is not just a wait-for-the-next-model problem
-summary: "LLM mediocrity does not mean LLMs are useless. It means some failures will not disappear just because training continues; they have already hit a structural ceiling. Once you see that, you know when to keep optimizing and when to redesign the task itself."
+kicker: Distinguishing missing information from a hard search
+summary: Some decisions must be made before critical information arrives. Others allow the model to plan ahead. The distinction helps determine when to delay commitment and when to improve the model, tools, or search.
 order: 1
 heroPoints:
   - A model can improve surface quality while staying inside the same wrong abstraction.
   - Repeated refinement can make a mediocre answer more complete and persuasive without crossing the real bottleneck.
-  - Once you see the structural ceiling, you know when to keep prompting and when to restructure, use tools, or ask a human.
+  - Check what the system can know and revise before it commits, then decide whether to spend more on reasoning.
 ---
 
 ## Why This Matters
 
-This page exists to answer one practical question before you spend more effort on a failing task: *is this a problem that more of the same will eventually fix, or one that no amount of waiting will fix?*
+When a model keeps getting something wrong, ask one question first. **At the moment it must commit, can it see the information needed to tell the right choices apart?**
 
-If a problem will eventually be solved by bigger models, longer training, or better data, then waiting or doing more local prompt optimization may be a reasonable strategy.
+**An external event decides the answer.** Suppose the system must irrevocably emit one token, either `A` or `B`. An independent fair coin is then flipped. Only `A` is accepted for heads and only `B` for tails. The visible history at commitment is identical for both outcomes, and no token is optimal for both. Any plan or randomized choice succeeds with probability 1/2. Allowing the system to wait for the outcome changes that information limit.
 
-But if a failure has already reached a structural ceiling, waiting becomes an expensive misdiagnosis. You think you are giving the model more chances to improve, but you are really polishing the wrong task shape, sampling inside the same basin, and spending time on a door that will not open by itself.
+**The model can plan what comes next.** A writer can decide how a story ends before writing the opening line. The ending can shape that line even though it has yet to appear on the page. A model can likewise use known constraints to plan later text. If the rate of missing setups stops falling across revisions, the observed plateau applies to the model, tools and budget tested. Measure again after changing the planning method, search or training.
 
-That is why this page comes early. Its first job is to help you decide what kind of problem you are facing: is this still a matter of using the model better, or has it become a case where the task must be restructured with external control objects and governance?
+Start by checking information sources and the timing of commitment. Recover evidence that was available but omitted. If no feasible channel can supply it, consider allowing a delay, a conditional answer, or a revision. When the information is already sufficient, compare ways of solving the task.
 
 ## What It Looks Like in Daily Use
 
@@ -31,13 +31,13 @@ That feeling is often not about prose. It is about *task value*. The missing pie
 
 This is why fluent failure is hard to notice. The answer may be useful in several local ways: it compresses context, chooses a reasonable tone, fills in missing transitions, and produces a coherent structure. The failure appears only when those local improvements do not reach the variable that determines the task's real value.
 
-This page does the first step only: it breaks that vague sense of "still wrong" into diagnosable forms. The "Cases" page is the entry point to the case library, spanning Story Insight V4/V6 on control space and layered governance, Stock Rec V3 on financial production authority, and FW-Insight V3 on hard-experience extraction. The "Mechanism" page compresses those cases into more stable theoretical axes: whether probability and value point in the same direction, and which intervention follows from each primitive mismatch.
+This page breaks that sense of “still wrong” into problems you can diagnose. The Cases page shows how Story Insight V4/V6 manages story structure and revision, how Stock Rec V3 controls which rules reach production and how FW-Insight V3 screens candidate rules from historical versions. The Mechanism page connects generation probability to task value and uses six types of mismatch to identify interventions worth testing.
 
 ## Why More Iteration Can Still Fail
 
 Iteration works when the local direction of improvement and the real direction of value are aligned. If the task is summarizing text, changing tone, or organizing a list, local improvement often really is improvement.
 
-**In high-mismatch tasks, the bottleneck is not local polish. It is the structure of the task:**
+**If repeated polishing leaves the problem unresolved, check these aspects of the task.**
 
 :::cards
 ### Wrong Abstraction
@@ -46,7 +46,7 @@ The model answers a related-looking problem that is not the real one. It may tur
 
 ### Missing State
 
-The right answer depends on the current market, user emotion, legal boundary, production environment, time window, or organizational authority. If the model does not keep up with that state, it defaults the answer to the most common situation.
+The right answer can depend on markets, user preferences, the production environment, time constraints or organizational authority. If the evidence changes and the model still acts on an outdated assumption, the decision may suffer.
 
 ### Missing Channel Variable
 
@@ -54,7 +54,7 @@ The decisive variable exists in the world but is not preserved by the current ch
 
 ### Missing Tail Option
 
-The truly valuable answer may be low probability rather than the model's default continuation. Majority voting and repeated sampling can reinforce the conventional answer.
+When few generated options meet the requirements, majority voting may keep choosing a conventional answer. Track how often acceptable candidates appear and which ones get selected.
 
 ### Missing Real Standard
 
@@ -72,17 +72,17 @@ These everyday patterns correspond to the [six primitive mismatches](/glossary#s
 
 The model improves pieces of the answer while missing the global structure or the real objective. A more polished strategy memo may still optimize for rhetorical completeness instead of decision clarity.
 
-### Missing State → State
+### Acting on Stale Beliefs → State
 
-The model answers as if the world were stable and known. But a refund policy, deployment plan, or market recommendation can reverse depending on current state. If the state information never entered the context at all, the upstream problem is the observation-representation mismatch below.
+For example, deployment logs confirm that production has moved to version B, but the model still selects an operation for version A. Its mistaken belief changes the decision given the same evidence. When the evidence is genuinely inconclusive, retaining several possibilities and giving a conditional plan can be appropriate.
 
 ### Missing Channel Variable → Observation-Representation
 
-The model reasons over a visible proxy because the task-sufficient variable never entered its representation. The system needs measurement, raw data, logs, tests, tool feedback, or richer modality before reasoning can close.
+For example, a summary drops the line identifying version B in the original log. If consulting the log improves the decision, repair retrieval or summarization. If no feasible channel can supply the distinguishing information, the remaining limit is informational.
 
 ### Missing Tail Option → Support
 
-The best answer may not be the most statistically natural answer. The system needs retrieval, perturbation, counterexamples, or explicit tail search to bring the rare structure into view.
+If the current budget rarely produces any acceptable answer, try retrieval, perturbation, counterexamples or explicit tail search. When good candidates appear often but go unselected, examine selection first.
 
 ### Missing Real Standard → Specification
 
@@ -146,46 +146,26 @@ If the missing variable is human-governed, the right move is not "please redo th
 After escalating to a human, a long-horizon agent can still do a great deal of reversible preparation: candidate matrices, low-cost experiments, style axes, contrastive examples, query plans, dependency graphs, and rollback paths. This is autonomy while waiting. A [Governed Escalation Object (GEsO)](/glossary#geso) specifies which reversible work is allowed during the wait, and the workflow in [Governed Human-AI Collaboration](/docs/governed-human-ai-collaboration.md) lists "continue reversible work while waiting" as a step of its own.
 :::
 
-## Why This Becomes a Common Foundation for High-Value Work
+## Does Good Model Performance Lead to Rapid Commoditization?
 
-In the near future, most high-value work will be related in one way or another to resisting LLM mediocrity. The reason is not just that "AI matters." The deeper reason is that the logic of information processing itself has changed.
+Delegating a task depends on verification, authority, and cost as well as model performance. Whether the task loses value depends on what makes it valuable.
 
 ::::cards
-### AI Has Become the Default Information Engine
+### Which Steps Can Be Automated?
 
-AI is restructuring the basic way information gets processed: retrieval, compression, comparison, drafting, recombination, analysis, candidate generation, and tool use increasingly pass through AI first. Large classes of work that do not organize information processing around AI will become less important, more marginal, or disappear altogether.
+Suppose a team asks a model to assemble a version inventory from logs. Clear fields, checkable sources, and inexpensive corrections make this step a good candidate for automation. A production deployment still depends on test results, authorization, and rollback options.
 
-So once a workflow starts using AI as its information engine, it will eventually face the same question: how do you stop the model's default continuation path from pulling the work toward fluent but mediocre answers? Put differently, **once AI becomes the engine of information processing, interaction with autoregressive gravity becomes unavoidable.**
+### Which Outputs Might Get Cheaper?
 
-### What Falls Into Positive Probability-Value Alignment Gets Automated Fast
+If buyers can switch easily among suppliers delivering comparable quality, the scarcity premium on a standardized service may fall. Proprietary data, licensing requirements, or expensive verification can slow that process. Generation quality alone cannot predict the size or timing of a price change.
 
-Any task that already sits in a positive probability-value alignment regime is a strong candidate for productization, pipeline automation, and near-complete removal of human labor. In those tasks, local model continuation and task value already point in the same direction, so relatively little additional governance is needed.
+### Which Benefits Remain?
 
-As a result, the parts that still require substantial human involvement are usually not the parts AI can already handle fluently. They are the parts where the model looks locally competent but still fails globally, behaves unstably, or cannot reliably choose the right candidate. In other words, the work that remains valuable, judgment-heavy, and organizationally important tends to cluster around LLM mediocrity.
-
-### High-Value Tasks Naturally Concentrate Near LLM Mediocrity
-
-Research, finance, strategy, creativity, complex product decisions, and organizational governance are valuable precisely because they depend on hidden state, long-range dependency, real constraints, tail opportunities, difficult verification, and value judgment.
-
-Those are also the places where LLMs are most likely to distort the task. The more valuable the task, the less it is just "saying common patterns better." It more often depends on:
-
-- rare but decisive structure
-- global judgment that cannot be replaced by local polish
-- real validation rather than surface fluency
-- human preference, authorization, and responsibility boundaries that default distributions do not capture
-
-This also explains why, once a high-value task reaches stable positive probability-value alignment, it quickly loses some of its scarcity. It becomes cheaper, more standardized, and often less important as a specialized human activity. What remains persistently valuable shifts toward the region where default model generation still cannot reliably win.
+A competitor automating the same inventory does not erase the hours the team saves. A cheaper tool that produces equivalent results may still reduce the premium the team will pay for a particular product. Estimate internal savings and the net gain over the next-best alternative separately.
 ::::
 
-So understanding LLM mediocrity is not a niche prompt-writing trick. It is becoming shared infrastructure for many kinds of work. You may not study models every day, but you increasingly need to know:
-
-- what LLM mediocrity looks like
-- why it appears
-- which tasks naturally fall into it
-- what methods can be used to resist it
-
 :::takeaway
-Because resisting LLM mediocrity is becoming a base capability for high-value work: not a narrow specialist technique, but a common foundation across research, finance, creativity, product work, and governance.
+To decide whether a step is worth automating, run a small comparison. Include verification, rework, and handoff costs, then measure time saved at the same quality level.
 :::
 
 ## What the Framework Offers

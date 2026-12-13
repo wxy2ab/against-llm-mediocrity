@@ -15,7 +15,7 @@ Some claims about aggregation mismatch follow directly from graph structure, inf
 
 The central distinction is:
 
-> Theory can prove that an interface reduces the information that must be committed, preserves unchanged regions, narrows the verification surface, or prevents accepted regressions behind a verifier gate. Theory cannot unconditionally prove that a real LLM will infer a better edit plan, nor can it determine a model's success rate, timeout threshold, or cross-domain transfer effect.
+> Theory can prove that an interface reduces the information that must be committed, preserves unchanged regions, narrows the verification surface, or preserves explicitly checked invariants behind a sound verifier gate. Theory cannot unconditionally prove that a real LLM will infer a better edit plan, nor can it determine a model's success rate, timeout threshold, or cross-domain transfer effect.
 
 Under explicit conditions, the following conclusions are derivable:
 
@@ -23,9 +23,9 @@ Under explicit conditions, the following conclusions are derivable:
 2. **Given a candidate, verification can be rewritten as residual computation; it no longer carries the responsibility of searching for a complete object from scratch.**
 3. **Given sufficient boundary state, cyclic dependency can be cut into deterministic expansion; the minimum sufficient boundary depends on the rank or dependency structure of the particular system.**
 4. **Executing in dependency-topological order avoids unresolved predecessors; reverse dependency order requires additional intermediate state, delayed commitment, or symbolic solving.**
-5. **If a repair loop accepts only strict reductions in a well-founded violation measure, the number of accepted repair steps is bounded and it cannot accept a regressive step; termination of the loop itself still needs an attempt budget, and it may stop at a nonzero local minimum.**
+5. **Strict descent of a natural-number violation count bounds the number of accepted repairs. Termination also needs a finite attempt budget or a stall rule guaranteed to fire.**
 6. **If an executor preserves the required semantics, verifier acceptance is sound, and only verified states may commit, every committed state satisfies the protected invariants.**
-7. **A local change can invalidate only constraints whose dependency sets intersect the change; on a bounded-degree dependency graph, incremental verification grows with edit size rather than total object length.**
+7. **A local write can invalidate only constraints that depend on its write set. Bounded variable degree limits the number of checks in terms of the actual write set.**
 8. **Patches with conflict-free read and write sets commute and may be merged in any order; conflicting patches require serialization, recomputation, or escalation.**
 9. **Authoritative state, deterministic transitions, and idempotent commits provide replay, recovery, and deduplication semantics; the model no longer has to infer current state from conversational history.**
 10. **Constrained decoding or a schema can guarantee syntactic validity, but not semantic correctness.**
@@ -47,12 +47,9 @@ operation changes to audit; full rewrite does not improve. An independent
 natural/reverse comparison is ceiling-limited. Theoretical direction and measured
 model benefit are not substitutes.
 
-Artifact-v5 tests the patch theorem at a native tool boundary. When the same
-authoritative edit plan is supplied, patch beats full rewrite by 41.7 percentage
-points. When the model must infer the plan, both arms remain near floor and the
-difference is only 2.1 points. This is the expected distinction between
-**delivery advantage given a correct plan** and **end-to-end advantage after plan
-inference**. The experiment supports the first, not the second.
+The original artifact-v5 study observed a 41.7-point native Patch lead with an authoritative plan and a 2.1-point lead with inferred plans. Measure plan accuracy and delivery reliability given a correct plan separately.
+
+> **V5 follow-up review (2026-12-13).** The original `delivery_only` verdict came from a log reconstruction after the raw records were lost. A repeat of the same protocol with full event retention failed the delivery-advantage gate. Evidence for a stable advantage is insufficient. The separate, harder [V5b study](./aggregation-mismatch-wave34-and-cross-configuration-probes.md) ran near ceiling. Neither result establishes equivalence. Success remained low in both inferred-plan arms.
 
 Artifacts v6 and v7 test the control plane around that conditional theorem. V6
 supports a scheduler–ledger–renderer package, plan-error routing, and governed
@@ -91,8 +88,9 @@ the correct edit plan is known
 + the change is sparse
 + the patch encoding is shorter than the complete object
 + the executor is correct and deterministic
-+ delivery risk increases monotonically with model-authored commitment surface
-→ patch delivery is more reliable than full-rewrite delivery
++ commitments are comparable in type and Patch requires fewer of them
++ delivery success is non-increasing in commitment count
+→ Patch delivery is at least as reliable as full rewrite
 ```
 
 Theory alone cannot establish:
@@ -115,7 +113,7 @@ Let:
 - $y^\star\in\Sigma^N$ be the target object;
 - $`\Delta=\{i:x_i\neq y^\star_i\}`$ be the true edit set;
 - $k=|\Delta|$ and $`\rho=k/N`$ be the edit density;
-- $p$ be a patch or operation plan submitted by the model;
+- $p$ be a patch or operation plan submitted by the model, with actual write set $\Delta_p$ that may differ from $\Delta$;
 - $E(x,p)$ be the object produced by a deterministic executor;
 - $I(y)$ be the global invariants the object must satisfy;
 - $V(y)\in\mathbb N$ be a violation count or another well-founded violation measure;
@@ -192,9 +190,9 @@ As long as the patch's write set is correct, unchanged regions are not regenerat
 
 Assume:
 
-1. patch and rewrite use the same correct edit plan;
-2. the executor is correct;
-3. $q(m)$ is non-increasing in the number of vulnerable commitments $m$;
+1. patch and rewrite use the same correct edit plan,
+2. the executor is correct,
+3. the two interfaces have comparable commitment types and share a success function $q(m)$ that is non-increasing in the number of vulnerable commitments $m$,
 4. $`m_{\text{patch}}<m_{\text{rewrite}}`$.
 
 Then:
@@ -202,6 +200,8 @@ Then:
 ```math
 q(m_{\text{patch}})\ge q(m_{\text{rewrite}}).
 ```
+
+Strict superiority requires a strict drop in $q$ between the two counts. A flat segment allows equal reliability. Shorter serialization alone need not mean fewer vulnerable commitments, especially when the model must resolve physical addresses (see §8.3).
 
 If the conditional probability of a correct next commitment after any correct prefix is at most $1-\epsilon$, exact delivery probability is at most:
 
@@ -233,16 +233,15 @@ The second row is closest to the theorem-aligned comparison: the plan is fixed a
 
 Artifact-v5 adds a native editing-agent test:
 
-| V5 comparison | Patch | Full rewrite | Difference | Verdict |
+| V5 comparison | Patch | Full rewrite | Difference | Original verdict |
 |---|---:|---:|---:|---|
 | Model infers the shared plan, 300 seconds | 2/96 (2.1%) | 0/96 (0.0%) | +2.1 pp, 95% CI [0.0, 6.3] | End-to-end advantage not established |
-| Same authoritative plan supplied, 300 seconds | 46/48 (95.8%) | 26/48 (54.2%) | +41.7 pp, 95% CI [27.1, 56.3] | Delivery advantage established |
+| Same authoritative plan supplied, 300 seconds | 46/48 (95.8%) | 26/48 (54.2%) | +41.7 pp, 95% CI [27.1, 56.3] | Passed originally, failed on replication |
 
 The paired oracle comparison has 21 positive instances, one negative instance,
 and 26 ties; its exact sign-flip result is $p=1.10\times10^{-5}$. The inferred
 comparison has one positive instance and 47 ties, so its exact sign-flip result is
-$p=1$. V5 therefore identifies a plan-inference bottleneck: a stable patch tool
-can reduce delivery failures without making an incorrect inferred plan correct.
+$p=1$. These statistics describe the reconstructed historical run. The [same-protocol replication](./aggregation-mismatch-v5-stable-editing-agent.md) did not confirm the delivery advantage. Inferred-plan success remained very low, which warrants a separate test of plan quality.
 
 The data do not establish patch superiority for every model, task, and edit
 density. V5 also does not identify a density crossover: five of six inferred-plan
@@ -433,7 +432,7 @@ Let $V(y)\in\mathbb N$ be a violation count. Accept a new state only when:
 V(y_{t+1})< V(y_t).
 ```
 
-The natural numbers contain no infinite strictly descending chain. The loop can therefore accept at most $V(y_0)$ repairs before terminating.
+Each acceptance removes at least one unit of violation, so the loop can accept at most $V(y_0)$ repairs. Rejections do not count toward this bound. If the count stays at one and every proposal is rejected, the loop could retry forever. Guarantee that each attempt finishes or times out, then cap total attempts or stop after a finite number of consecutive stalls.
 
 More generally, use a finite lexicographic measure or another well-founded order:
 
@@ -444,7 +443,7 @@ V(y)=
 \text{soft loss}).
 ```
 
-If acceptance requires strict descent in a well-founded order, the system cannot accept cycles or regressions.
+Strict descent in a well-founded order rules out infinitely many acceptances. A continuous soft loss can follow $1,1/2,1/4,\ldots$ indefinitely with both higher-priority counts fixed. Discretize it into nonnegative integers or require a lower bound and a positive minimum improvement. An aggregate decrease can still hide a regression in one constraint family. Check each protected invariant separately.
 
 ### 7.1 What the Theorem Does Not Guarantee
 
@@ -559,10 +558,10 @@ If all constraints were valid before the change, any $j\notin A(\Delta_p)$ reads
 If each variable participates in at most $d$ constraints:
 
 ```math
-|A(\Delta_p)|\le kd.
+|A(\Delta_p)|\le |\Delta_p|\,d.
 ```
 
-This bounds incremental verification. A local patch need not rerun every local check, although global verification is still required when:
+The bound $kd$ requires an actual write set of size at most $k$. For example, the target may differ in one bit while a faulty candidate writes three, each with a distinct constraint. Three checks exceed $kd=1$. The bound counts constraints. A corresponding time bound also needs a reverse dependency index with enumeration proportional to the number of links and bounded cost per check. Global verification is still required when:
 
 - constraint dependencies are unknown or dynamic;
 - the patch changes the schema, reference graph, or constraints themselves;
@@ -720,11 +719,11 @@ Tool calling solves interface syntax and parsability, not complete semantic corr
 | P0: recovery with more budget | E | Independent v4 300/900/1800-second success is 0.241/0.370/0.463 | Hosted-service mechanism and more lengths/configurations; these are not a survival curve | Treat budget as a routing variable; do not hard-code “waiting recovers” |
 | P0: natural order beats reverse order | T + S; E unresolved | Topological order removes unresolved predecessors; reverse order needs extra state or delayed commitment | v4 is ceiling-limited; test a larger dependency frontier | Dependency-aware scheduler; separate execution from presentation |
 | P1: edit-density crossover | T + E | Address/payload overhead creates a conditional patch–rewrite threshold | V5 scanned six $N,k$ cells but did not identify the threshold because of the inferred-plan floor and missing actual payload telemetry | Three-way patch / region rewrite / full rewrite router |
-| P1: verifier–patch loop | T + E | Strict well-founded descent guarantees termination and prevents accepted regressions | Whether it reaches $V=0$, number of rounds, proxy overfitting | Sandbox, rollback, stall escalation |
+| P1: verifier–patch loop | T + E | Strict well-founded descent rules out infinitely many accepted repairs. Bound retries and protect individual constraints separately | Whether it reaches $V=0$, number of rounds, proxy overfitting | Sandbox, rollback, stall escalation |
 | P1: model scale or reasoning budget | E | Interface theory does not determine it | Effects across models, reasoning modes, and budgets | Make routing configurable and measurable |
 | P2: transfer to real domains | E | Executor and verifier properties can be proved only within each domain | Transfer from XOR to code, documents, and databases | Start with hard-constraint domains; establish verifier contracts per domain |
 | P2: structured output | T + E | A constrained decoder can guarantee syntax/schema | Semantic accuracy, usability, and cost | Typed actions + semantic verifier |
-| Patch > rewrite | T + E | Holds under correct plan, sparse change, and monotone delivery risk; V5 oracle arms support the delivery claim | V5 inferred-plan arms do not establish an end-to-end gain; the real crossover remains unknown | Gate on plan confidence, then prefer patch conditionally; route by density, coupling, and confidence |
+| Patch vs. Rewrite delivery | T + E | With a correct plan, reliable execution, and comparable commitments, non-increasing success implies weak dominance for the smaller count | Strict superiority needs another assumption. V5 did not reliably reproduce the original advantage. Crossover remains unknown | Verify the plan and route by interface, density, and coupling |
 
 ---
 
@@ -734,7 +733,7 @@ Beyond the original P0 / P1 / P2 list, the following claims should be tracked ex
 
 ### 14.1 Local Invalidation Cones
 
-**Theoretical core:** A change can invalidate only dependency-intersecting constraints; with bounded dependency, incremental verification grows at most with $kd$.  
+**Theoretical core:** If each variable participates in at most $d$ constraints, at most $|\Delta_p|d$ checks depend on the candidate’s actual write set.<br>
 **What to measure:** Accuracy and missing-edge rate of dependency extraction in real code, configuration, and document systems.  
 **Engineering value:** Substantially lower test and audit cost per patch.
 
@@ -759,7 +758,7 @@ Beyond the original P0 / P1 / P2 list, the following claims should be tracked ex
 ### 14.5 Separating Discovery from Delivery
 
 **Theoretical core:** End-to-end success is a composite event involving plan correctness, delivery fidelity, execution, and commit.  
-**What to measure:** Conditional success at each layer instead of final exact match alone. V5 directly demonstrates why: oracle-plan patch gains 41.7 points, while inferred-plan patch gains only 2.1 points.<br>
+**What to measure:** Separate planning, delivery, execution, and commit. V5 did not reliably reproduce the original delivery gap, and both inferred-plan arms stayed near floor.<br>
 **Engineering value:** Routes failure to replan, re-emit, executor repair, or verifier repair correctly; a delivery tool must not be mistaken for a planning intervention.
 
 ### 14.6 Replay and Idempotence of Canonical State
@@ -865,7 +864,7 @@ the remaining P0 / P1 / P2 claims still require calibration.
 4. Measure the benefit of structural anchors relative to random information.
 5. Measure verifier–patch-loop stall distributions and repair-radius expansion policy.
 6. Establish transfer evidence separately for code, configuration, databases, and documents.
-7. Replicate the frozen V5 design with durable event retention and interventions that raise plan accuracy without changing the delivery interface.
+7. Build on the completed event-retaining replication by varying plan accuracy while holding the delivery interface fixed.
 
 ---
 
@@ -902,7 +901,7 @@ The following statements remain unjustified:
 - **“Patch always beats full rewrite.”** High edit density, expensive addressing, an incorrect plan, or global structural change can reverse the result.
 - **“Verification is universally easier than generation.”** A specific comparison requires an explicit candidate, verifier, and output contract.
 - **“A verifier makes the system correct.”** A verifier protects only the properties it encodes soundly.
-- **“Local repair necessarily converges to the correct answer.”** Strict descent guarantees termination, not zero violations or high true utility.
+- **“Local repair necessarily converges to the correct answer.”** Strict well-founded descent rules out infinitely many accepted repairs. Loop termination, zero violations, and high true utility each need separate justification.
 - **“More agents reduce aggregation mismatch.”** Without dependency and conflict governance, concurrency can create more integration failures.
 - **“More budget necessarily recovers cyclic construction.”** This is an empirical question about model and service behavior.
 - **“Structured JSON implies semantic reliability.”** A schema protects only the syntactic layer.
@@ -927,13 +926,9 @@ reduce model-authored commitment surface
 → convert local model capability into more reliable system-level state transitions
 ```
 
-Patch superiority over rewrite is **partly a theoretical result**. It follows under a correct plan, sparse changes, a reliable executor, and delivery risk that increases with commitment surface. Outside those conditions, routing and experiments must decide.
+Given a correct plan and reliable executor, if both interfaces share a non-increasing success function, the one with fewer vulnerable commitments is at least as reliable. Strict superiority requires a drop in success between these two counts.
 
-Artifact-v5 supplies the missing native-agent boundary test: it supports the
-conditional delivery theorem under an authoritative plan, while showing that the
-same tool change does not by itself repair plan inference. The engineering
-consequence is concrete: verify the plan first, then optimize the delivery
-interface.
+The same-protocol V5 replication did not confirm a stable native Patch advantage. Verify the plan first, then choose the interface using measured delivery reliability.
 
 Artifact-v7 further sharpens that consequence: if the verified plan can be compiled,
 the preferred path is not model Patch versus model Rewrite. It is deterministic

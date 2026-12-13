@@ -130,7 +130,8 @@ function parseMarkdownFile(raw: string): { frontmatter: PageFrontmatter; body: s
   }
 
   const frontmatter = normalizePageFrontmatter(YAML.parse(match[1]) as RawPageFrontmatter);
-  return { frontmatter, body: match[2] };
+  // Custom blocks split on LF. Keep tag matching consistent on Windows checkouts.
+  return { frontmatter, body: match[2].replace(/\r\n/g, "\n") };
 }
 
 // Keys the three "regime" cards to a color block by their unique Tag copy.
@@ -139,7 +140,7 @@ function parseMarkdownFile(raw: string): { frontmatter: PageFrontmatter; body: s
 function regimeClass(tag: string): string {
   if (/probability-value mismatch|probability peak misses value peak|概率与价值错位|概率峰值偏离价值峰值/i.test(tag))
     return " regime-mediocre";
-  if (/common real-world regime|common practical state|最常见的现实区间|最常见的实际状态/i.test(tag)) return " regime-local";
+  if (/common real-world regime|common practical state|常见的现实情形|常见的实际状态/i.test(tag)) return " regime-local";
   if (/probability and value align|probability and value rise together|概率与价值同向/i.test(tag))
     return " regime-extraordinary";
   return "";

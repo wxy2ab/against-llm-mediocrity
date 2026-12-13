@@ -76,7 +76,7 @@ Group: Core Theory Layer
 ### A Structural Theory of Value Preservation in LLM Systems
 Tag: structural theory working draft
 
-This working draft reframes the framework around value preservation across a world-to-output pipeline: task value must survive observation, representation, state identification, capability routing, candidate support, aggregation, and evaluation. It derives the six primitive mismatches from pipeline stations and explains repair-operator coupling and super-additive compound failure. It then unifies Knowledge Governance, Audit Engineering, and the State-Governed Agent Regime as mechanisms for preserving task value.
+This working draft reframes the framework around value preservation across a world-to-output pipeline: task value must survive observation, representation, state identification, capability routing, candidate support, aggregation, and evaluation. It derives the six primitive mismatches from pipeline stations and distinguishes coupling between repairs from the hypothesis of superadditive loss. It proposes testing interactions on a prespecified loss scale. It then unifies Knowledge Governance, Audit Engineering, and the State-Governed Agent Regime as mechanisms for preserving task value.
 
 [Read the structural theory draft](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/structural-theory-value-preservation-llm-systems.md)
 
@@ -212,16 +212,11 @@ not as a universal default law.
 [Read the v18/v19 report: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.zh-CN.md)
 
 ### Aggregation Mismatch V1–V25 and Supplementary Experiments
-Tag: complete evidence synthesis
+Tag: Evidence through 2026-08-05
 
-This bilingual synthesis reconciles the complete numbered program with the
-Wave34, MiniMax, T1, and writing follow-ups. It keeps strict GF(2)/Agent
-endpoints separate from natural-writing quality, records the authority and
-claim ceiling of every version, and translates the evidence into runtime,
-delivery, conflict-governance, Ladder, and Stage-repair decisions. The headline
-is conditional: externalization and runtime ownership are robust engineering
-directions; Patch, Ladder, and Stage require routing rather than universal
-defaults.
+The synthesis reports strict GF(2) and Agent success, natural writing quality, and cost separately. Gains from Patch, Ladder, and Stage Repair depend on the task and budget. Some upstream records require access permission.
+
+**Review update (2026-12-13)** V13b counts stand. Confirmation remains open because the analysis code and frozen text disagree on floor and ceiling criteria. The Wave34 writing packet contained 12 pairs. All 20 role ratings were ties. They covered only a subset of pairs, and some excerpts were identical on both sides. The ratings cannot establish equivalent quality for complete drafts.
 
 [Read the V1–V25 synthesis: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md) / [V20–V25 writing/Stage group: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.zh-CN.md) / [Wave34/cross-configuration group: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-wave34-and-cross-configuration-probes.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md)
 
@@ -244,7 +239,7 @@ This technical report develops observation-representation mismatch as the first 
 ### State Mismatch and State Governance in LLM Systems
 Tag: state governance technical report
 
-This technical report develops state mismatch as the second primitive mismatch: the system acts as if the relevant latent task state is known when multiple states remain plausible and action value changes across them. It defines state hypotheses, evidence binding, discriminators, belief records, state-conditioned policies, transition guards, state regression guards, and SGAR integration rules.
+State mismatch occurs when, given the same available evidence, the system’s belief diverges from the belief warranted by that evidence and changes its ranking or choice of actions. Prematurely discarding a plausible state or retaining a stale one can cause this error. Warranted uncertainty alone does not qualify. The report covers belief records, evidence binding, conditional policies, and SGAR transition guards.
 
 [Read the state governance report](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/state-mismatch-state-governance-llm-systems.md)
 
@@ -363,7 +358,7 @@ unsupported, and non-generalizable claims, explicitly excluding archived V13.
 Its engineering companion turns that evidence into a reference architecture,
 routing policy, telemetry schema, governed-commit protocol, implementation
 sequence, conflict governor, minimum-context disclosure, typed terminal states,
-and application map. The V1–V25 synthesis above is the current complete entry.
+and application map. For follow-ups, see the V1–V25 synthesis above (evidence through 2026-08-05).
 
 [Read the experiment summary: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.zh-CN.md) / [Engineering lessons: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.zh-CN.md)
 
@@ -377,7 +372,7 @@ This bilingual evidence report adjudicates the completed 756-run DeepSeek matrix
 ### Aggregation Mismatch Artifact-v5: Stable Editing Agents and the Planning Bottleneck
 Tag: aggregation-mismatch research evidence
 
-This bilingual report adjudicates the completed 288-arm native-tool DeepSeek study. With a correct oracle plan, batch Patch succeeds on 46/48 versus 26/48 for full-object Rewrite, a +41.7-point delivery advantage (the later V5b run is ceiling-limited and does not reproduce this gap, so cite it as a historical result). Under inferred plans, the end-to-end comparison is 2/96 versus 0/96 and fails its gate. The report explains why the verdict is `delivery_only`, why the crossover remains unadjudicated, and how plan verification must precede write-interface routing.
+In the reconstructed records from the original 288-arm DeepSeek native-tool study, Patch scored 46/48 and Rewrite 26/48 given a correct plan, a gap of 41.7 percentage points. The original verdict was `delivery_only`. A repeat with the same protocol and full event logging missed the superiority threshold. The separate, harder V5b study hit a ceiling. Neither establishes equivalence. With inferred plans the original study recorded only 2/96 versus 0/96, a reason to evaluate planning and delivery separately.
 
 [Read the artifact-v5 report: English](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v5-stable-editing-agent.md) / [中文](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)
 
@@ -437,7 +432,7 @@ Group: Economics and Pricing
 ### The Maximum Price of Models
 Tag: economics and pricing manuscript
 
-This manuscript develops a pricing envelope for LLM products. It argues that long-run willingness to pay is bounded by reliability, residual scarcity, value capture share, and the full cost stack. It then estimates ceiling price bands across software, law, healthcare, finance, support, content, education, and research.
+The manuscript estimates willingness to pay relative to the best available alternative using reliability, scarcity, and cost. The seller’s bargaining share determines how much of that value it can capture. It treats figures for eight industries as scenarios and separates summer 2026 prices from subsequent plan updates.
 
 [Read the economics manuscript](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/maximum-price-of-llms.md)
 :::

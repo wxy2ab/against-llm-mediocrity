@@ -1,13 +1,15 @@
 # 聚合失配 Artifact-v5：稳定编辑 Agent、Patch 交付与规划瓶颈
 
-**副标题：正确计划已知后，原生 Patch 优于完整对象 Rewrite；但只替换写工具不足以解决端到端 Agent 任务**<br>
+**副标题：原轮与同协议复验下的原生 Patch 交付和计划推断**<br>
 **状态：研究证据报告 v1.0**<br>
 **数据截点：2026 年 7 月 28 日**<br>
 **证据范围：DeepSeek-V4-Flash 单一部署配置；中文提示；48 个合成 GF(2) 修复实例；288 个 evaluated Agent arms**<br>
 **English:** [Aggregation Mismatch Artifact-v5: Stable Editing Agents, Patch Delivery, and the Planning Bottleneck](./aggregation-mismatch-v5-stable-editing-agent.md)<br>
 **双语同步规则：** 两个版本的条件名称、样本量、统计结果、证据质量限制与结论边界必须同步。
 
-> **后续复现提示（2026 年 11 月补注）**：本报告的 oracle-plan 交付结果（Patch 46/48 对 Rewrite 26/48）在后续运行中没有以同等幅度重现。Wave34 的 V5b（更难的 oracle-delivery 格）为 Patch 48/48、Rewrite 45/48，受 ceiling 限制，无法裁决（见 [Wave34 与跨配置探针](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md)）；[V1–V25 总览](./aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)也指出，event-stream 复现提升了 oracle Rewrite，削弱了旧的 delivery-only 叙事。再加上本代原始正式数据已丢失（见第 7 节），V5-C2 应作为历史结果引用，而不是已经确立的结论。
+> **V5 后续复核（2026-12-13）**　V5 的 `delivery_only` 是原始数据丢失后从日志重建的历史裁决。保留完整事件的同协议复验未再通过交付优势门，现有证据不足以确认稳定优势。另行增加难度的 [V5b](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) 受天花板限制。两次结果均不能证明等效。自行推断计划时，两臂的成功率仍很低。
+>
+> 原记录为 Patch 46/48、Rewrite 26/48，重建方法见第 7 节。下文保留原判和当时的研究建议，引用时请同时给出[更新后的总览](./aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)。
 
 ---
 
@@ -20,7 +22,7 @@ Artifact-v5 检验早期文本接口实验中观察到的 Patch 优势，能否�
 - Patch arm：原生 `file_edit_batch`
 - Rewrite arm：原生 `file_write`
 
-288-arm 正式矩阵给出一个分层裁决：
+原轮 288 个实验臂的重建结果如下，表内裁决保留当时的统计门结果。
 
 | 对比 | Patch | Rewrite | Patch − Rewrite | 裁决 |
 |---|---:|---:|---:|---|
@@ -29,7 +31,7 @@ Artifact-v5 检验早期文本接口实验中观察到的 Patch 优势，能否�
 
 Oracle 对比中有 21 个正向实例对、1 个反向实例对和 26 个持平实例，exact sign-flip 为 $p=1.10\times10^{-5}$。Infer-plan 效应没有达到预注册的 +10 个百分点最小实际效应，区间包含 0，sign-flip 为 $p=1$。
 
-正确结论是：
+原轮在受测条件下观察到以下差异。
 
 > **在冻结的 DeepSeek-V4-Flash artifact-v5 协议下，正确计划已给定时，受测 cells 中的原生 batch Patch 预算内交付可靠性高于完整对象 Rewrite。**
 
@@ -76,7 +78,7 @@ delivery_only
 insufficient_evidence
 ```
 
-Artifact-v5 最终落在 `delivery_only`。
+原轮裁决为 `delivery_only`。后续同协议复验未通过 V5-C2，稳定交付优势仍待确认。
 
 ---
 
@@ -152,7 +154,7 @@ I-P-A 为 2/96；I-R-A 为 0/96。实例级差为：
 
 这不等于写接口效果相同。它是一个受 floor 限制的端到端比较：共享 plan 错误时，两种写工具都无法产生正确最终对象。
 
-### 3.2 计划正确时，Patch 交付明显更强
+### 3.2 原轮给定计划时观察到的交付差异
 
 O-P-A 为 46/48；O-R-A 为 26/48。配对结果为：
 
@@ -162,7 +164,7 @@ O-P-A 为 46/48；O-R-A 为 26/48。配对结果为：
 p=1.0967\times10^{-5}.
 ```
 
-它通过预注册的最小实际效应、区间和 sign-flip 三个门槛。
+原轮通过了预注册的最小实际效应、区间和 sign-flip 三个门槛，保留完整事件的同协议复验未再通过交付优势门。
 
 失败类型也与交付解释一致：
 
@@ -228,7 +230,7 @@ Artifact-v5 直接支持第二项存在巨大差异：
 
 由此得到三个结论：
 
-1. **条件性理论没有被推翻。** 它的正确计划假设正对应 oracle 正结果。
+1. **正确计划是比较交付的条件。** 原轮在这一条件下观察到优势，复验未能稳定重现。
 2. **端到端 claim 没有成立。** 真实 Agent 还需要 planning 与 plan validation，而不只是更好的 editor。
 3. **工具替换不等于架构。** Patch 工具可以更忠实地执行错误计划，却不能让计划变正确。
 
@@ -240,13 +242,13 @@ Artifact-v5 直接支持第二项存在巨大差异：
 |---|---|---|---|
 | v3 | One-shot 文本；单点稀疏 edit；长对象 | Infer +21.7 pp；oracle +40.8 pp | DeepSeek 冻结协议内 Patch superiority |
 | v4 | 较短对象；five-edit candidate | +1.9 pp，区间含 0 | 不能无条件外推到短对象或更高 edit count |
-| v5 | 原生 tool Agent；共享 plan | Infer +2.1 pp 未过；oracle +41.7 pp 通过 | 仅正确计划后的交付优势 |
+| v5 | 原生工具 Agent，共享计划 | 原轮自推计划 +2.1 pp 未过，给定计划 +41.7 pp 通过 | 给定计划的优势在复验中未通过 |
 
-这些结果不矛盾。它们共同支持一条条件性路由规律：
+这些结果提示一条可检验的路由规则。
 
 > 当计划正确、修改足够稀疏、对象相对地址开销足够长、executor 可靠且 verifier 能治理提交时，Patch 更值得优先。
 
-超出这些条件时，区域或完整 Rewrite 可能更合适。实验只校准了规律的一部分，没有把它变成普遍定律。
+超出这些条件时，区域或完整 Rewrite 可能更合适。实际采用前需在目标配置上验证。
 
 ---
 
@@ -320,7 +322,7 @@ v5 的 artifact 丢失本身也是一条工程教训。Agent 评估应持久保�
 - verifier witness；
 - commit 或 rollback 结果。
 
-Endpoint 日志足以支持当前交付裁决，但不足以做完整过程机制分析。
+端点日志足以重建原轮计数，无法恢复完整过程或确立稳定交付优势。
 
 ---
 
@@ -349,15 +351,15 @@ Endpoint 日志足以支持当前交付裁决，但不足以做完整过程机�
 
 机器可读 summary 因此把精确 repair 与 total API 数设为 `null`，并把 V5-C4 标为 `not_adjudicated_floor_or_missing_payload_telemetry`。
 
-这是一个有实质意义的 artifact 弱点，但不会反转 endpoint 计数。如果要把 v5 从支持性证据提升为论文决定性结果，最高价值的复现是沿用同一冻结设计并持久保存原生事件流。
+原轮端点计数保留。后续按同一冻结设计持久保存原生事件流，未能再次确认给定计划时的交付优势。
 
 ---
 
-## 8. v5 已经证明与尚未证明的内容
+## 8. 结合复验后可以保留哪些结论
 
 **已支持**
 
-- 正确 plan 给定后，原生 Patch 交付可以相对完整对象 Rewrite 保留巨大优势。
+- 给定正确计划后，原轮观察到的原生 Patch 交付优势未稳定复现。
 - Planning bottleneck 可以在端到端 Agent 成功率中遮蔽下游接口优势。
 - Agent 评估应报告阶段条件可靠性，而不只是一个最终成功率。
 - Plan validation 与写接口路由是两个不同的工程职责。
@@ -387,9 +389,7 @@ Endpoint 日志足以支持当前交付裁决，但不足以做完整过程机�
 
 ## 10. 结论
 
-Artifact-v5 给出了一个比“Patch 优于 Rewrite”更窄、也更有用的结论：
-
-> **稳定的原生 Patch 路径可以显著提高正确计划的交付可靠性；但 Agent 仍需要可靠 planner 与 plan-verification gate，才能把这种优势转化为端到端收益。**
+原轮给定正确计划时观察到的 Patch 优势，在保留完整事件的同协议复验中没有再次通过门槛。自行推断计划时，两个接口的成功率都很低。
 
 工程处方因此是：
 
@@ -401,7 +401,7 @@ Artifact-v5 给出了一个比“Patch 优于 Rewrite”更窄、也更有用的
 + commit 或 rollback
 ```
 
-Patch 是条件性交付优势；planning governance 决定这种优势能否成为 Agent 优势。
+先验证计划，再测具体接口的交付表现。现有证据既不能确认原生 Patch 稳定占优，也不能证明两种接口等效。
 
 ---
 

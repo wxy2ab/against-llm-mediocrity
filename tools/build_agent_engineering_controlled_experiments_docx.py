@@ -187,7 +187,33 @@ def add_hyperlink(paragraph, text: str, url: str, bold=False, italic=False, code
 INLINE_PATTERN = re.compile(r"(\[.+?\]\(https?://[^)]+\)|\*\*.+?\*\*|`.+?`|\*[^*]+?\*)")
 
 
+def linear_math(source: str) -> str:
+    """Typeset the small subset of LaTeX used in this report as editable Word text."""
+    symbols = {
+        r"\theta": "θ", r"\Delta": "Δ", r"\mid": " |", r"\approx": " ≈",
+        r"\forall": "∀", r"\exists": "∃", r"\mathbb{E}": "𝔼", r"\;": " ",
+    }
+    for token, symbol in symbols.items():
+        source = source.replace(token, symbol)
+    return re.sub(r"\\text\{([^{}]*)\}", r"\1", source.strip("`"))
+
+
+def add_equation(paragraph, source: str) -> None:
+    # Keep alphabetic indices such as g, absorb and persist editable as subscripts.
+    for part in re.split(r"(_\{\\mathrm\{\w+\}\}|_\w)", linear_math(source)):
+        if not part:
+            continue
+        subscript = part.startswith("_")
+        if subscript:
+            part = re.sub(r"^_\{\\mathrm\{(\w+)\}\}$", r"\1", part).lstrip("_")
+        run = paragraph.add_run(part)
+        set_run_font(run, size=11, color=NAVY)
+        run.font.name = "Cambria Math"
+        run.font.subscript = subscript
+
+
 def add_inline_markdown(paragraph, text: str, size=11, color=BLACK, bold_default=False) -> None:
+    text = re.sub(r"\$([^$]+)\$", lambda m: linear_math(m.group(1)).replace("h_0", "h₀"), text)
     pos = 0
     for match in INLINE_PATTERN.finditer(text):
         if match.start() > pos:
@@ -324,7 +350,7 @@ def configure_styles(doc: Document) -> None:
     normal.paragraph_format.space_before = Pt(0)
     normal.paragraph_format.space_after = Pt(8)
     normal.paragraph_format.line_spacing = 1.333
-    normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
     normal.paragraph_format.widow_control = True
 
     tokens = {
@@ -393,7 +419,7 @@ def configure_header_footer(section) -> None:
     footer = section.footer
     fp = footer.paragraphs[0]
     fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    run = fp.add_run("against-llm-mediocrity  ·  2026-08-12  ·  ")
+    run = fp.add_run("against-llm-mediocrity  ·  Sources reviewed 2026-12-13  ·  ")
     set_run_font(run, size=8.5, color=MUTED)
     add_page_field(fp)
 
@@ -433,16 +459,16 @@ def add_cover(doc: Document) -> None:
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     paragraph_shading(p, "EEF4FA")
     paragraph_border(p, side="left", color=TEAL, size="18", space="12")
-    r = p.add_run("模型升级移动失配边界；受控实验识别边界上的治理规律。\n")
+    r = p.add_run("模型升级会改变失配出现的条件。受控实验检验哪些干预仍然有效。\n")
     set_run_font(r, size=13, bold=True, color=TEAL)
-    r = p.add_run("Model upgrades move mismatch boundaries; controlled experiments identify the governance laws at those boundaries.")
+    r = p.add_run("Model upgrades can shift where mismatches occur. Controlled experiments test which interventions still help.")
     set_run_font(r, size=11.5, italic=True, color=DARK_BLUE)
 
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(50)
     p.paragraph_format.space_after = Pt(5)
-    r = p.add_run("Working Draft v0.1 · 2026-08-12")
+    r = p.add_run("Working Draft v0.1 · 2026-08-12 · 资料复核 / Sources reviewed 2026-12-13")
     set_run_font(r, size=10.5, bold=True, color=NAVY)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -558,8 +584,8 @@ def add_code_block(doc: Document, code_lines: list[str]) -> None:
     p.paragraph_format.space_before = Pt(4)
     p.paragraph_format.space_after = Pt(10)
     p.paragraph_format.line_spacing = 1.05
+    p.paragraph_format.keep_together = len(code_lines) <= 12
     paragraph_shading(p, LIGHT_GRAY)
-    paragraph_border(p, side="left", color=TEAL, size="14", space="8")
     for idx, line in enumerate(code_lines):
         if idx:
             p.add_run().add_break()
@@ -575,7 +601,6 @@ def add_quote(doc: Document, text: str) -> None:
     p.paragraph_format.space_after = Pt(10)
     p.paragraph_format.line_spacing = 1.25
     paragraph_shading(p, "EEF4FA")
-    paragraph_border(p, side="left", color=BLUE, size="18", space="9")
     add_inline_markdown(p, text, size=11, color=NAVY, bold_default=True)
 
 
@@ -614,6 +639,10 @@ def render_markdown(doc: Document, path: Path, language: str) -> None:
         line = raw.rstrip()
         stripped = line.strip()
 
+        if not in_code and stripped == "```math":
+            stripped = "\\["
+        elif in_math and stripped == "```":
+            stripped = "\\]"
         if stripped.startswith("```"):
             if not in_code:
                 in_code = True
@@ -639,14 +668,14 @@ def render_markdown(doc: Document, path: Path, language: str) -> None:
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(5)
             p.paragraph_format.space_after = Pt(9)
-            for idx, value in enumerate(math_lines):
+            p.paragraph_format.keep_together = True
+            p.paragraph_format.line_spacing = 1.15
+            # Keep named hypotheses on separate lines. Join short arithmetic fragments.
+            rows = math_lines if any(r"\forall" in s for s in math_lines) else [" ".join(math_lines)]
+            for idx, value in enumerate(rows):
                 if idx:
                     p.add_run().add_break()
-                run = p.add_run(value)
-                set_run_font(run, size=10.5, color=NAVY)
-                run.font.name = "Cambria Math"
-                run._element.rPr.rFonts.set(qn("w:ascii"), "Cambria Math")
-                run._element.rPr.rFonts.set(qn("w:hAnsi"), "Cambria Math")
+                add_equation(p, value)
             in_math = False
             math_lines = []
             i += 1

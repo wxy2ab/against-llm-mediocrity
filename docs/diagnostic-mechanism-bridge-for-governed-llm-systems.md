@@ -360,28 +360,9 @@ representation-focused fine-tuning
 
 ### 6.3 Repair-Layer Selection Rule
 
-The repair-layer selection rule is:
+**Recurrence triggers an assessment.** First check for missing observations, unavailable actions, runtime search settings, and faulty verifiers. Repair these at the agent layer even if they recur across tasks. For example, if multiple projects cannot call a missing database interface, restore access to that interface first.
 
-```text
-Use agent-layer repair for local, reversible, task-specific failures.
-Use training-layer repair for recurrent, cross-task, amortizable learning-component failures.
-Use hybrid repair when agent-layer governance supplies immediate safety or performance while training amortizes the defect over time.
-```
-
-A more operational form is:
-
-```text
-If the defect is one-off, context-specific, reversible, or tool/interface-related:
-  repair at the agent layer.
-
-If the defect is recurrent, cross-task, capability-level, representation-level, world-model-level, reward-level, or router-level:
-  promote it to the training layer.
-
-If the defect is urgent but also recurrent:
-  patch at the agent layer now, then promote to training.
-```
-
-This rule connects the mechanism layer to the governance cost model. Agent-layer governance is cheap, local, and reversible. Training repair is expensive but amortizable. The correct layer depends on recurrence, scope, cost, reversibility, and expected future value.
+If the same learned-component defect still reproduces across tasks, assess training under Section 15.2. For an urgent problem, start with a reversible patch. Train alongside the patch only when all criteria pass. Verify the improvement before considering patch retirement.
 
 ---
 
@@ -1037,7 +1018,7 @@ The mechanism layer is also the natural home for a formal information-preservati
 
 Let `S` be a world state, `O` an observation, and `Z = ψ(O)` an operational representation. Let `Π_X` denote the class of policies restricted to information `X`, and let `V_X = \max_{\pi \in \Pi_X}\mathbb{E}[\text{utility} \mid \pi]`.
 
-Then:
+Keep actions and utility fixed. Assume a policy with richer information can simulate any policy with less information. The chain `S → O → Z` then gives
 
 ```text
 V_S ≥ V_O ≥ V_Z
@@ -1045,19 +1026,15 @@ V_S ≥ V_O ≥ V_Z
 
 That is, the best policy with access only to `Z` cannot exceed the best policy with access to `O`, and the best policy with access only to `O` cannot exceed the best policy with access to `S`.
 
-If there exist two utility-relevant states `s1` and `s2` that produce the same operational representation:
+Consider a finite action set and two states that each have positive probability and the same complete visible history at decision time. Suppose they have no common optimal action.
 
 ```text
-Z(s1) = Z(s2)
+Argmax_a U(a | s1) ∩ Argmax_a U(a | s2) = ∅
 ```
 
-and:
+Then `V_S > V_Z`. The policy uses the same action distribution in both states, so it incurs a loss in at least one. Unequal optimal sets alone are insufficient. For example, `{a,b}` and `{b,c}` share `b`.
 
-```text
-argmax_a U(a | s1) ≠ argmax_a U(a | s2)
-```
-
-with positive probability, then the inequality is strict for the affected policy class.
+Only the endpoint inequality must be strict. A remediable channel loss additionally requires `V_feas > V_Z` under the given authority, cost, and latency constraints. Here `V_feas` is the [best feasible channel value](./observation-representation-mismatch-channel-governance-llm-systems.md). The gap `V_S − V_feas` reflects irreducible information limits.
 
 ### 14.2 Interpretation
 
@@ -1066,7 +1043,7 @@ The proposition states that downstream reasoning cannot reliably recover distinc
 This supports three design principles:
 
 ```text
-1. Observation-representation repair precedes downstream reasoning repair.
+1. Check whether a feasible channel can recover the distinction before choosing a repair.
 2. State discrimination requires sufficient observation and representation.
 3. More search, more critique, or more self-reflection over the same Z cannot eliminate a representation-induced ceiling.
 ```
@@ -1092,7 +1069,7 @@ SGAR transition
 
 These are agent-layer objects. They repair systems at runtime.
 
-However, recurrent failures in learning components should not remain permanent runtime patches. They should be promoted into training-side repair.
+Record recurring learned-component failures in the defect ledger, then assess whether training could reduce long-term governance costs.
 
 ### 15.1 Audit-to-Training Loop
 
@@ -1106,40 +1083,24 @@ Agent-layer audit finds a failure
   → system component: repair at agent layer
   → learning component: patch at agent layer if needed
   → recurrent learning-component defect enters defect ledger
-  → defect ledger item becomes training curriculum / boundary data / reward correction
-  → model improves
-  → future governance burden decreases
+  → check promotion and rejection criteria
+  → if eligible: construct training data / boundary cases / reward corrections
+  → measure recurrence, boundary regressions, and governance cost after training
 ```
 
 This loop turns runtime failures into model improvement signals.
 
 ### 15.2 Promotion Criteria
 
-A defect should be promoted to training when it is:
+Apply [Section 6 and Appendix B of Mechanism-Driven Training](./mechanism-driven-training-for-governed-llm-systems.md). All of the following must hold.
 
-```text
-recurrent
-cross-task
-capability-level
-representation-level
-world-model-level
-router-level
-reward/proxy-level
-expensive to patch repeatedly
-amenable to data or objective construction
-```
+1. The learned-component defect reproduces on a task object after ruling out missing observations, unavailable interfaces, and runtime configuration errors.
+2. Recurrence crosses tasks, schemas, users, or environments and exceeds a prespecified threshold.
+3. Continued patching is costly, and the team can construct training data or an objective correction specific to the mechanism.
+4. A held-out mechanism evaluation fails when representative defects are reintroduced.
+5. Boundary regression tests cover neighboring tasks, and the expected benefit of reduced recurrence covers training cost and negative transfer risk.
 
-A defect should remain at the agent layer when it is:
-
-```text
-one-off
-task-specific
-tool/interface-related
-reversible
-cheap to patch
-primarily caused by missing observation or workflow design
-not worth amortizing through training
-```
+If any condition fails, retain agent-layer governance and record the missing evidence.
 
 ### 15.3 Examples of Training Promotion
 
@@ -1332,11 +1293,11 @@ The eight axes should not be called primitive value mismatches. They are mechani
 
 ### 18.4 Assuming Training Is Always the Correct Repair
 
-A learning-component defect can often be patched at the agent layer. Training is justified when the defect is recurrent, cross-task, and amortizable.
+A learned-component defect may admit a local agent-layer repair. Training requires all criteria in Section 15.2.
 
 ### 18.5 Assuming Agent Governance Is Always Enough
 
-If the same learning-component defect keeps recurring, agent-layer patches become a treadmill. The defect should be promoted into training-side repair.
+When the same learned-component defect recurs, maintaining patches can become costly. Compare the costs and risks of both routes and assess whether the training criteria hold.
 
 ### 18.6 Repairing the Symptom Rather Than the Mechanism
 

@@ -30,15 +30,17 @@
 
 它不支持“patch 永远优于 rewrite”、跨模型普遍规律、无限预算结论，或未经验证向真实软件工程任务直接外推。
 
-Artifact-v5 增加了原生工具 Agent 边界。正确 oracle plan 给定后，batch Patch 为
+原轮 Artifact-v5 另测了原生工具 Agent。正确计划给定后，batch Patch 为
 46/48，完整对象 Rewrite 为 26/48，交付优势为 **+41.7 pp
 [+27.1, +56.25]**。但推断计划下的端到端比较只有 2/96 对 0/96，没有通过
-预注册门槛。因此 v5 裁决是 `delivery_only`，不是端到端 Agent superiority。
+预注册门槛。原轮裁决为 `delivery_only`。
+
+> **V5 后续复核（2026-12-13）**　V5 的 `delivery_only` 是原始数据丢失后从日志重建的历史裁决。保留完整事件的同协议复验未再通过交付优势门，现有证据不足以确认稳定优势。另行增加难度的 [V5b](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) 受天花板限制。两次结果均不能证明等效。自行推断计划时，两臂的成功率仍很低。
 
 Artifact-v7 增加了不同的 delivery-error 边界。固定正确 plan 和第一次失败后，一次
 完整 Rewrite fallback 为 26/48，一次字段定位 Patch re-emission 为 13/48，差异为
 **+27.1 pp [+6.2, +47.9]**。该比较没有预注册方向性通过门，而且 failure subtype
-存在异质性，因此不反转 v3/v5 的条件性 Patch 结论。更重要的是，deterministic plan
+存在异质性，因此不反转 v3 的条件性 Patch 结论。更重要的是，deterministic plan
 compiler 在 48/48 个冻结案例上通过，保护项违规为 0。生产首选边界应当是：
 **能编译 verified plan 时先编译；只有 fallback 才路由 Patch 与 Rewrite。**
 
@@ -326,15 +328,12 @@ I-PR 共 120 条：
 Artifact-v5 在共享 candidate、plan、verifier、300 秒 episode budget 和一次
 delivery repair 的前提下，比较原生 `file_edit_batch` 与原生 `file_write`：
 
-| v5 对比 | Patch | Rewrite | 差值 | 裁决 |
+| v5 对比 | Patch | Rewrite | 差值 | 原轮裁决 |
 |---|---:|---:|---:|---|
 | 推断计划 | 2/96 | 0/96 | +2.1 pp [0, 6.25] | V5-C1 未通过 |
 | Oracle 计划 | 46/48 | 26/48 | +41.7 pp [27.1, 56.25] | V5-C2 通过 |
 
-这个结果强化了交付机制，同时收窄了 Agent claim：
-
-> **正确 plan 可以通过原生 batch Patch 得到更可靠的交付；但 planning floor
-> 会阻止这种交付优势转化为端到端 Agent 收益。**
+这张表保留原轮从日志重建的统计量。[保留完整事件的复验](./aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)未再通过 V5-C2。给定计划的交付结果和自推计划的端到端结果须分开报告。
 
 Crossover 仍未裁决，因为 6 个 infer cells 中 5 个双臂均为 0，且正式逐 run
 payload telemetry 未保留。
@@ -354,18 +353,18 @@ L_{\text{patch}}
 =c_0+k(c_p+\lceil\log_2N\rceil).
 ```
 
-当修改稀疏、executor 正确且交付可靠性随提交面单调下降时，可以条件性推出 patch 的交付优势。
+若计划正确、执行器可靠，且两种接口的承诺类型可比，交付成功率随脆弱承诺数单调不增，则承诺较少者的成功率不低。只有两点之间成功率严格下降，才可推出严格优势。长度公式本身不能给出可靠性排序。
 
 artifact-v3 对这条理论链提供了两层经验支持：
 
 | 理论层 | 对应实验 |
 |---|---|
-| 正确 plan 已知，较小提交面应更可靠 | O-P vs. O-R |
+| 正确计划已知，较小提交面是否提高可靠性 | O-P vs. O-R |
 | plan 需要模型自行推断时，接口优势是否仍能保留 | I-P vs. I-R |
 
 因此，结论应写成：
 
-> **patch > rewrite 是有条件成立的接口规律；artifact-v3 证明这些条件在一个冻结 DeepSeek 稀疏修复协议中产生了可观测的端到端优势。**
+> **在受测的 DeepSeek 稀疏修复协议下，artifact-v3 观察到 Patch 的预算内端到端优势。**
 
 实验没有确定真实任务中的 edit-density crossover，也没有证明 plan inference 对 patch 永远更容易。
 
@@ -389,10 +388,7 @@ patch 地址和值的开销相对更高，而且两个条件都受 timeout floor
 
 ### 9.2 Artifact-v5 分离 Planning 与原生交付
 
-Artifact-v5 在原生 tool loop 中复现了 oracle delivery 的量级：v3 的
-O-P−O-R 为 +40.8 个百分点，v5 的 O-P-A−O-R-A 为 +41.7 个百分点；但 v5
-的 infer 端到端比较没有通过。这既支持正确计划下的交付理论，也说明 Agent 为什么
-需要 plan-verification gate。
+给定计划后，V3 的 O-P−O-R 为 +40.8 个百分点，V5 原轮的 O-P-A−O-R-A 为 +41.7 个百分点。两轮的接口不同，且 V5 的同协议复验未再确认交付优势。V5 自推计划的端到端比较也未通过门槛。写入前应独立验证计划。
 
 系统含义是乘法式的：
 
@@ -482,15 +478,19 @@ MiniMax artifact-v3 因成本与长时运行负担在 182 条不完整结果后�
 
 既有 v2 中，MiniMax 无 syndrome 条件的 patch−rewrite 为 +44.4 pp，95% CI [+24.4, +64.4]，可作为方向一致的探索性旁证，但不能替代 v3 confirmatory。
 
-当前 claim ceiling 必须保持为：
+原轮 V3 的结论范围仍为
 
 ```text
 single_configuration
 ```
 
-跨模型复现仍然是独立研究任务，而不是本文已经完成的结论。
-Artifact-v5 同样只有 DeepSeek 配置；它的 `delivery_only` 裁决不会提高跨配置
-claim 上限。
+V5 原轮也只测了 DeepSeek。其历史裁决不提高 V3 的跨配置证据等级。
+
+### 后续对照（2026-12-13 复核）
+
+[MiniMax X2](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) 的自推计划小样本对照观察到零差。另一次给定正确计划的独立对照中，MiniMax 的交付差异与 DeepSeek 同方向。另有配置因协议或传输完整性问题未裁决。这几项不合并，尚未复现整套 V3 矩阵。
+
+比较模型分别生成的 Patch 与全文时，接口、输出内容和执行方式都可能变化。若要隔离范围保护的影响，可对同一份完整响应比较“全部采用”和“只采用授权区域”。两类实验均应按配置分列接口接受率、精确目标匹配或范围外字节保真率、功能测试通过率，并保留超时和协议失败。保护范围外字节的收益不能直接换算成功能正确率。
 
 ---
 
@@ -532,7 +532,7 @@ payload telemetry 不可用。
 | 真实领域迁移 | 决定 GF(2) 是否具有工程外部效度 | 代码、JSON/config、数据库 migration、结构化文档 |
 | Verifier / executor 可靠性 | 决定接口优势能否变成提交安全性 | 正确 plan × executor failure × verifier false accept |
 | 预算与提交面 | 决定优势是预算位移还是更稳定的接口规律 | 独立预分配预算 × 输出长度 × visible/reasoning tokens |
-| v5 事件保留版复现 | 恢复完整原生工具审计链 | 同一冻结 288-arm 设计 + 持久事件 payload |
+| V5 保留事件的同协议复验（已完成） | 补足原生工具审计链 | 原轮的交付优势未再通过门槛 |
 | Planning lift | 检验脱离 floor 后交付优势能否成为端到端优势 | 已验证或更高成功率 plan × 相同原生 delivery arms |
 
 最优先的是：
@@ -563,9 +563,7 @@ payload telemetry 不可用。
 
 在当前证据范围内，这一结论已在 DeepSeek-V4-Flash 的冻结 artifact-v3 协议中得到确认；跨模型、跨编辑密度和跨真实领域的边界仍需继续测量。
 
-Artifact-v5 收紧了 Agent 含义：正确 plan 给定后，原生 Patch 仍有 +41.7 个百分点
-优势，但 infer-plan 端到端 claim 未通过。因此生产规则应是**先验证 plan，再路由
-delivery**，而不是简单“装一个 Patch 工具”。
+V5 原轮给定正确计划的 +41.7 个百分点仅作历史对照。同协议复验未通过交付优势门，自推计划时两个接口都表现很弱。建议**先验证计划，再按接口能力和验收目标选择交付方式**。
 
 Artifact-v7 增加下一层路由：verified plan 能够确定性编译时，应使用 compiler，而
 不是再让模型输出 Patch 或 Rewrite。compiler 不可用时，fallback 仍必须条件化：

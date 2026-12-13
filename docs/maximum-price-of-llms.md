@@ -1,13 +1,13 @@
 # The Maximum Price of Models
 
 **A Mathematical Model of LLM Willingness to Pay, Task Commoditization, and Token Value Extraction**  
-Revised edition (with 2026-08 market update) | 2026-08-17
+Revised 2026-12-13 | Summer market snapshot retained from the 2026-08-17 edition
 
 ---
 
 ## Contents
 
-This is a long working paper. The Core Conclusion and Argument Map below give the one-page version; Chapters 1–4 build the pricing model from a single task up to the four-ceiling envelope; Chapter 5 applies it across eight sectors; Chapters 6–7 unpack the most misread parts of cost; Chapters 8–9 give implications and the conclusion.
+Chapters 1–4 derive willingness to pay and an upper bound on the price a vendor can capture. Chapter 5 explores eight industry scenarios. Chapters 6–7 examine the costs of search, routing and iteration. Chapters 8–9 give implications and conclusions.
 
 - [Core Conclusion](#core-conclusion)
 - [Argument Map](#argument-map)
@@ -25,10 +25,12 @@ This is a long working paper. The Core Conclusion and Argument Map below give th
 
 ## Core Conclusion
 
-Users do not pay for a model's aura of capability, parameter count, reasoning length, or token burn. They pay for **verifiable incremental value**. For any task, an LLM's long-run maximum price is jointly constrained by four ceilings:
+For the same task, compare the AI workflow before the proposed fee with the best feasible alternative. The positive part of the difference in expected net utility is the buyer’s **maximum willingness to pay** `W_i`. The **capturable price** `P_i` assumes a vendor share `theta_i` between 0 and 1. A nonnegative outside option gives the following upper bound.
 
 ```text
-P_i^* <= max[ 0, theta_i * { r_i(C,G,B) * S_i(C,m_i) * V_i^0 - K_i } ], if EU_i^H >= 0
+W_i = max(0, EU_i^AI - EU_i^alt)
+P_i = theta_i * W_i
+P_i <= max(0, theta_i * [r_i(C,G,B) * S_i(C,m_i) * V_i^0 - K_i])    (EU_i^alt >= 0)
 ```
 
 | Constraint | Symbol | Meaning |
@@ -38,7 +40,7 @@ P_i^* <= max[ 0, theta_i * { r_i(C,G,B) * S_i(C,m_i) * V_i^0 - K_i } ], if EU_i^
 | Capture-share ceiling | `theta_i` | Whether value is captured by the tool or by IP, data, organization, or distribution |
 | Cost ceiling | `K_i` | Whether token, integration, supervision, verification, and risk costs eat the gain |
 
-The resulting tension is counterintuitive: **the tasks models do best are often the least valuable, while the most valuable tasks are often the ones models still cannot do well or cannot capture value from**.
+Tasks that are easy to verify may also be easy for competitors to supply. When failure is costly, even small reliability gaps can materially affect willingness to pay. These mechanisms can be tested separately.
 
 ---
 
@@ -47,40 +49,33 @@ The resulting tension is counterintuitive: **the tasks models do best are often 
 ```text
 Chapter 1  Why capability != price
 Chapter 2  Single-task pricing: success rate, mismatch, willingness to pay, saturation
-Chapter 3  Market dynamics: commoditization and the hump curve
+Chapter 3  Market dynamics, changes in the baseline and conditions for a hump
 Chapter 4  Maximum-price envelope: the four-ceiling formula
-Chapter 5  Industry estimates across eight sectors
+Chapter 5  Illustrative estimates for eight sectors
 Chapter 6  Tokens are search budget, not value; router arbitrage
 Chapter 7  State oscillation in self-improving agents
 Chapter 8  Implications for model companies and buyers
 Chapter 9  Conclusion
 ```
 
-Chapter 2 gives micro-pricing for a single transaction. Chapter 3 adds competition. Chapter 4 compresses both into one envelope formula. Chapter 5 applies it to real sectors. Chapters 6 and 7 unpack the most misread parts of `K_i`.
+Chapter 2 holds the alternative fixed. Chapter 3 allows both the alternative and the task value to change. Chapter 4 derives the bound. The later chapters separate sector scenarios from published prices.
 
 ---
 
 ## 1. Why Model Capability Does Not Equal Maximum Price
 
-A common inference is: the stronger the model, the higher the price. That only holds in the **short run, with low diffusion, low competition, or proprietary settings**.
+A capability gain raises willingness to pay only if net utility improves relative to the alternatives. The price a vendor can capture also depends on bargaining power. Two pressures matter.
 
-In the long run, users do not pay for model capability itself. They pay for **verifiable incremental utility relative to the next-best substitute**.
+1. **Commoditization**. More supply can erode scarcity rents. A wider choice of tools can also raise the value of the buyer’s best alternative.
+2. **Reachability**. Hidden state, nonlocal structure and hard-to-verify judgments may limit reliability. Supervision and expected failure losses can absorb much of the benefit of a valuable outcome.
 
-Pricing is squeezed by two opposing forces:
-
-1. **Commoditization pressure**: once a model can fluently perform a task, supply expands quickly. The task moves from scarce capability to infrastructure, and the market price per unit of output drops. More critically, the "next-best substitute" itself changes: as competing tools spread, the customer's baseline shifts from expensive human labor to cheaper competing tools, pushing price toward competitive equilibrium.
-
-2. **Reachability pressure**: tasks that still carry high scarcity rent often depend on hidden state, nonlocal structure, rare judgment, IP, organizational process, taste, and governance. General models often cannot reliably reach the near-optimal solution or capture the full value.
-
-This matches the three-regime split:
-
-| Task type | Model performance | Pricing destiny |
+| Task type | Model performance | Pricing hypothesis to test |
 |---|---|---|
-| Positive probability-value alignment | Direct output is already near-optimal | Commoditizes fastest |
-| Local alignment | Locally correct but globally drifting | Has real value but needs governance |
-| LLM mediocrity | Even brute-force sampling rarely reaches a near-optimal result | Highest rents, but the model cannot capture them |
+| Positive probability-value alignment | Direct output is already near-optimal | Rivals with similar results may compress the premium |
+| Local alignment | Locally correct but globally drifting | Governance may pay for itself |
+| LLM mediocrity | Near-optimal results are rare within budget | If reliability lags, higher failure costs weaken the vendor’s position |
 
-The pricing sweet spot is in the middle: **tasks that have just become reachable, are not yet widespread, and whose validation and delivery can still be bound to the tool vendor**.
+A newly reachable task with limited diffusion and verifiable delivery may command a premium. Chapter 3 describes when a peak can arise.
 
 ---
 
@@ -91,8 +86,8 @@ The pricing sweet spot is in the middle: **tasks that have just become reachable
 ```text
 V_i = value of successfully completing task i
 F_i = loss from failure, rework, or risk
-H_i = cost of the next-best substitute
-r_i^H = success probability of the next-best substitute
+H_i = total cost of the best feasible alternative, including switching
+r_i^H = success probability of that alternative
 ```
 
 Supply-side inputs:
@@ -108,6 +103,8 @@ Unified cost term:
 ```text
 K_i = K_token + K_integration + K_supervision + K_verification + K_risk
 ```
+
+Use one task or one billing period throughout. `K_i` is the buyer’s expected cost excluding the fee being priced. When pricing a bundle, omit token charges covered by that fee. Count in `K_risk` only costs outside the failure loss `F_i`.
 
 ### 2.2 Success Probability and Mismatch
 
@@ -126,6 +123,8 @@ where:
 - `B_i`: fitting-boundary mismatch
 - `R_i`: observation-representation mismatch
 
+The interaction terms allow one mismatch to amplify or attenuate another. Hold other components fixed and increase both from zero to positive values. Positive, zero, and negative `w_jk` give superadditive, additive, and subadditive effects on the difficulty score `L_i`, respectively. Estimate the sign from data. The nonlinear mappings below can change the direction of interaction on success, expected loss, or price. Test compound losses in a four-cell comparison on a prespecified scale. See [Structural Theory, Section 6](./structural-theory-value-preservation-llm-systems.md).
+
 Success probability is capped by effective mismatch:
 
 ```text
@@ -139,29 +138,28 @@ Three implications follow:
 
 1. `r_max` is not 1; under a finite budget, pure direct generation is capped by effective mismatch. This is an assumption of the model rather than a derived result: it takes `L_irreducible` to be independent of model capability `C`. For mismatches that move with the model (support, fitting-boundary, aggregation), the assumption holds only approximately, within one model generation.
 2. Governance `G` works by **moving transformable mismatch out of the model**, not by magically making the model smarter.
-3. Search budget enters through `log(1+B)`, so token returns eventually diminish. `B` is itself budget-constrained, and a task the candidate distribution does not cover does not become covered because `B` grows.
+3. Assume `kappa_i, eta > 0` and `0 <= r_min <= r_max <= 1`. At fixed mismatch and governance, `B` enters through `log(1+B)`. The repeated-sampling analysis in Chapter 6 requires separate assumptions.
 
 ### 2.3 Willingness to Pay
 
-Customers compare two expected utilities:
+Assume a buyer who maximizes expected net utility, with the same nonnegative success value `V_i` and failure loss `F_i` across options. Before the proposed fee,
 
 ```text
 EU_i^AI = r_i * V_i - (1-r_i) * F_i - K_i
 EU_i^H  = r_i^H * V_i - (1-r_i^H) * F_i - H_i
+W_i     = max(0, EU_i^AI - EU_i^alt)
+P_i     = theta_i * W_i
 ```
 
-Maximum willingness to pay is:
+For a required task use `EU_i^alt = EU_i^H`. If doing nothing yields zero, use `EU_i^alt = max(0, EU_i^H)`. A negative difference rules out a positive price and may rule out adoption even at zero. When H is the active outside option, the expression expands to
 
 ```text
-P_i^* = max[ 0, (H_i - K_i) + (r_i - r_i^H) * (V_i + F_i) ]
+W_i = max(0, H_i - K_i + (r_i - r_i^H) * (V_i + F_i))
 ```
 
-It has two parts:
+The first term measures cost savings. The reliability premium is zero at parity and negative below the baseline. Holding other inputs fixed, an increase of **one percentage point** adds `0.01 × (V_i + F_i)` to the difference before clipping at zero.
 
-- **Cost substitution**: `H_i - K_i`
-- **Reliability premium**: `(r_i - r_i^H)(V_i + F_i)`
-
-This is why high-value tasks are brutal. They have both high `V_i` and high `F_i`. If AI does not beat the baseline, the reliability term turns negative and large `F_i` punishes it even harder.
+For example, set `V=900, F=100, H=80, K=30, r_H=0.90`. Raising `r` from 0.90 to 0.91 raises the reliability premium from 0 to 10 and `W` from 50 to 60. At `theta=0.20`, the capturable price rises from 10 to 12.
 
 ### 2.4 Price Saturation
 
@@ -171,158 +169,203 @@ If pure autoregressive performance is capped:
 lim_{C->inf} r_i(C, 0, B) = r_bar_i < 1
 ```
 
-then price is capped too:
+then holding `B`, costs, payoffs, the active baseline H and the capture share fixed gives
 
 ```text
-lim_{C->inf} P_i^* = max[ 0, (H_i - K_i) + (r_bar_i - r_i^H) * (V_i + F_i) ]
+lim_{C->inf} W_i = max(0, H_i - K_i + (r_bar_i - r_i^H) * (V_i + F_i))
+lim_{C->inf} P_i = theta_i * lim_{C->inf} W_i
 ```
 
-Under that assumption, the way out is not a bigger `C`, but stronger `G` that reduces `L_i^eff`. This is the line between selling a model and selling a system.
+This limit depends on the assumed response curve. Any reliability gain from governance must be weighed against its cost. Re-estimate mismatch, costs and alternatives across model generations.
 
 ---
 
 ## 3. Market Dynamics: Commoditization and the Hump Curve
 
-When capability spreads through the market, scarcity rent decays:
+### 3.1 Scarcity decay
+
+Let `a_i(C)` measure reachability, `m_i` market penetration and `lambda_i` the scarcity decay coefficient in this chapter, all nonnegative. Estimate this coefficient separately from the mismatch coefficient in Chapter 2. For output valued for its relative scarcity, assume exponential decay. With H as the active alternative,
 
 ```text
-S_i(C, m_i) = exp[ -lambda_i * a_i(C) * m_i ]
+S_i(C, m_i) = exp[-lambda_i * a_i(C) * m_i]
 V_i(C, m_i) = V_i^0 * S_i(C, m_i)
+W_i = max(0, H_i - K_i + (r_i - r_i^H) * (V_i^0 * S_i + F_i))
+P_i = theta_i * W_i
 ```
 
-This decay applies to tasks whose output value comes from relative scarcity (alpha, content, competitive products). For tasks that purely save internal cost, the value of completing the task does not fall because others can do it too; `lambda_i ≈ 0`, and commoditization acts only through baseline drift.
+Only success value is scaled by `S_i`. For internal savings, `lambda_i ≈ 0` may be appropriate. Competition can still affect the outside option.
 
-Competition also shifts the customer's baseline:
+### 3.2 Baseline drift
+
+Include purchase, switching, operating and supervision costs in `H_ij` for each feasible alternative j.
 
 ```text
-H_i(t) = min( H_i^human, P_competitor(t) + switching_cost )
+EU_ij = r_ij * V_i - (1-r_ij) * F_i - H_ij
+EU_i^H = max_j EU_ij
 ```
 
-So commoditization works through two channels:
+Use the cost and success rate of the **same utility-maximizing alternative** for `H_i` and `r_i^H`. Comparing total costs alone works when success probabilities and payoffs are equal. Include zero if the task is optional. With `V=900, F=100`, an alternative costing 80 at 90% reliability has expected net utility 720, beating one costing 30 at 80% reliability (670).
 
-- scarcity decay destroys premium;
-- baseline drift destroys the substitute-cost anchor.
+### 3.3 Conditions for a hump
 
-For tasks where `r_i > r_i^H` and `lambda_i > 0`, the result is a hump curve:
+Drop the task subscript and fix `V^0` and `F`. On a differentiable interval with `W > 0` and the same alternative H active, take derivatives with respect to `C`. Include any induced change in penetration in `S'`.
 
 ```text
-cannot do it -> just became doable and not yet widespread -> everyone can do it
-price 0      -> price peak                           -> price collapses toward cost
+W' = H' - K' + (r' - r_H') * (V^0 * S + F) + (r - r_H) * V^0 * S'
+P' = theta' * W + theta * W'
 ```
 
-The business problem is therefore simple to state: **how long can a vendor stay near the hump peak, and what non-commoditizable residue remains afterward**.
+If abstention is active and `W > 0`, differentiate `EU^AI` directly. Wherever the raw difference is negative, `W = P = 0`. At clipping points and baseline switches, compare values and one-sided changes. A rising then falling price requires checking for a change from positive to negative slope in `P`. With constant positive `theta`, the sign of `W'` suffices.
+
+Higher reliability than the baseline and falling scarcity alone do not imply a hump. For `C > 0` take
+
+```text
+t = C/(1+C),  r_H = 0.3,  r = r_H + 0.5t,  S = exp(-0.1t)
+V^0 = 1,  F = H = K = 0
+W = 0.5t * exp(-0.1t)
+dW/dt = 0.5 * exp(-0.1t) * (1 - 0.1t) > 0
+```
+
+Since `0 < t < 1` increases with `C`, willingness to pay keeps rising. Price does too for a constant positive capture share.
 
 ---
 
 ## 4. The Maximum-Price Envelope
 
-Introduce `theta_i`, the share of incremental value the tool vendor can actually capture:
+When `EU_i^alt >= 0`, first drop the nonnegative outside option and then the nonnegative expected failure loss to obtain two bounds.
 
 ```text
-P_i^* = max[ 0, theta_i * { (H_i - K_i) + (r_i - r_i^H) * (V_i^0 * S_i + F_i) } ]
-
-If EU_i^H >= 0, then:
-P_i^* <= max[ 0, theta_i * { r_i(C,G,B) * S_i(C,m_i) * V_i^0 - (1-r_i) * F_i - K_i } ]
-      <= max[ 0, theta_i * { r_i(C,G,B) * S_i(C,m_i) * V_i^0 - K_i } ]
+P_i = theta_i * max(0, EU_i^AI - EU_i^alt)
+    <= max(0, theta_i * [r_i * V_i^0 * S_i - (1-r_i) * F_i - K_i])
+    <= max(0, theta_i * [r_i * V_i^0 * S_i - K_i])
 ```
 
-`theta_i` is low when value depends on the customer's IP, proprietary data, organization, license, or distribution. It rises when the tool binds validation pipelines, delivery loops, or proprietary data.
+The first step can fail for a mandatory task whose best alternative has negative expected utility. A zero-value option to abstain guarantees the premise. Apply `theta_i` to the full positive difference, deducting `K_i` once inside the brackets.
 
-The envelope inequalities require the next-best substitute to have nonnegative expected net value, `EU_i^H >= 0`. Without that premise, the substitute can be value-destroying and the incremental willingness to pay can exceed the AI system's own expected net value. The cost term remains inside the `theta_i` scaling because that is the pricing convention used in the willingness-to-pay equation above.
+In the Chapter 2 example, `EU^AI = 780` and `EU^alt = 720`, giving `P = 12`. The bounds are 156 and 157.8 respectively. Using the bound as a price estimate would substantially overstate capture.
 
-All four ceilings matter:
-
-- low `r_i`: nothing reliable to sell;
-- low `S_i`: no scarcity left;
-- low `theta_i`: value exists but does not accrue to the tool;
-- high `K_i`: cost absorbs the gain.
+Reliability, scarcity and cost affect the buyer’s gain. Proprietary data, customer workflows and validation capacity may affect bargaining shares. Estimating the size and direction of that effect requires separate evidence.
 
 ---
 
 ## 5. Industry Estimates
 
-To compare sectors, use:
+### 5.0 Scope and assumptions
+
+These eight **hypothetical scenarios** use US dollars. Apart from the explicit software calculation, the price ranges are illustrative inputs for sensitivity analysis. They have no transaction-level calibration. Different billing units preclude direct ranking, and the scenarios cannot locate sectors on a price curve.
+
+For a seat that substitutes for human labor, let `H_month` be monthly fully loaded labor cost and `rho` the realizable capacity share after rework. If saved capacity converts to equivalent savings and residual costs and reliability differences are negligible,
 
 ```text
-P_seat^* ~= theta * rho * H_month
+W_seat ≈ rho * H_month
+P_seat ≈ theta * rho * H_month
 ```
 
-where `H_month` is monthly human fully loaded cost, `rho` is reliably replaceable or augmentable capacity, and `theta` is the actually capturable share.
+Use Chapter 2 when supervision, verification or failure risks matter. Avoid deducting costs already reflected in `rho`.
 
 ### 5.1 Software Development
 
-- `H_month`: $12k-$25k
-- `rho`: 20%-50%
-- `theta`: 5%-15%
-- Estimated ceiling after compression: **$100-$1,500 / seat / month**
-- Status: completion tools are already past the peak; agent workflows form a smaller second hump
+| Parameter | Assumed range | What to check |
+|---|---|---|
+| `H_month` | $12,000–25,000 | Fully loaded cost of replaceable labor |
+| `rho` | 20%–50% | Time saved after tests and review can be reallocated |
+| `theta` | 5%–15% | In-house options, competition and bargaining power |
 
-The paradox is that strong validators such as compilers and tests both raise `r_max` and accelerate commoditization.
+If the endpoints can occur together, monthly `W_seat` ranges from $2,400 to $12,500 and `P_seat` from $120 to $1,875. The earlier $100–1,500 range was a rough scenario. Compilers and tests may help both the vendor and its rivals. Rapid catch-up could erode the premium on completion tools. Testing for a second peak in multi-file agents would require time series of product prices and outcomes.
+
+**Commercial games.** Approximate output by the weakest of seven normalized inputs. Express incremental benefits as non-overlapping expected amounts against the same alternative.
+
+```text
+Q ≈ min(engineering, art, design, story, IP, distribution, live_ops)
+W_tool = max(0, ΔC_code_saving + ΔR_speed + ΔR_quality
+                - ΔR_crowding - K_integration - K_governance - K_risk)
+P_tool = theta * W_tool
+```
+
+Once engineering capacity exceeds the weakest other input, further improvements leave `Q` unchanged in this approximation. They may still reduce cost or time to release. Deduct only crowding losses outside the scarcity discount in `ΔR_crowding`. Where specification and state mismatch affect design and live operations, verify the tool’s contribution separately.
 
 ### 5.2 Legal Services
 
-- Document review and due diligence: **$10-$100 / batch**
-- Full-process law-firm assistant: **$100-$1,000 / lawyer / month**
-- Litigation strategy and courtroom judgment: **`theta ~= 0`**
+Assume a human alternative at $300–1,000 per hour. Price readily checked documents separately from litigation strategy if hidden state and hard-to-measure persuasion matter.
 
-Regulation, liability, and licensed-human supervision keep `theta` structurally low.
+- Document review, due diligence or contract screening at $10–100 per batch.
+- Workflow assistant at $100–1,000 per lawyer per month.
+- A share `theta` near zero for litigation strategy if professionals retain judgment and responsibility.
+
+Estimate review time and error costs. High `F_i` acts through the reliability gap and cannot determine bargaining share alone.
 
 ### 5.3 Healthcare
 
-- Clinical documentation / scribe tools: **$100-$600 / doctor / month**
-- Assisted diagnosis embedded in devices or workflows: **$1-$20 / case**
-- Independent diagnostic decision-making: **current `theta ~= 0`**
+Assume fully loaded labor cost of $15,000–40,000 per month. Evaluate documentation and diagnosis separately. Missing observations may impair the latter, and the costs of errors differ.
 
-Healthcare shows the strongest gap between high value and low sellable capture share.
+- Documentation tools at $100–600 per clinician per month.
+- Assistance embedded in devices or workflows at $1–20 per case.
+- A share `theta` near zero for independent decisions if the tool’s contribution is difficult to attribute.
+
+These assumptions let us vary oversight and accountability. Actual estimates need workflow-specific validation.
 
 ### 5.4 Finance
 
-- Compliance / risk: **$200-$1,000 / seat / month**
-- Investment copilot: **$50-$300 / seat / month**
-- Proprietary-data-bound systems: **$1,000-$3,000 / seat / month**
+Assume analyst or risk-management labor at $15,000–50,000 per month. Compare three monthly per-seat scenarios to study reliability, data and scarcity.
 
-Alpha is self-destroying: once everyone can mine it, its value collapses.
+- Compliance and risk at $200–1,000.
+- Investment research assistant at $50–300.
+- Systems bundled with proprietary data at $1,000–3,000.
+
+If a signal’s excess return depends on limited use, assume faster scarcity decay. In Chapter 3, `V^0` stays fixed. As `m → 1` with finite `lambda * a(C)`, `S → exp(-lambda * a(C)) > 0`. Complete disappearance of the return requires an additional assumption.
 
 ### 5.5 Customer Support
 
-- Outcome-based pricing: **$0.3-$2 / successful resolution**
-- Long-run trend: toward marginal token cost plus thin margin
+Assume $3–15 per human-handled ticket and $0.30–2 per successful resolution. If payment requires resolution without reopening, multiply the outcome fee by the billable probability and add expected escalation, reopening and review costs to compare cost per incoming ticket.
 
-Support is a textbook right-side-of-the-hump industry.
+Reliable low-cost rivals could compress the premium for common issues. Convergence to marginal token cost does not follow from this scenario.
 
 ### 5.6 Content and Marketing
 
-- General writing tools: **$10-$50 / seat / month**
-- Brand/distribution-data-bound systems: **$500-$5,000 / team / month**
-- Single pieces of content: **$5-$50 / piece**, trending toward zero
+Assume $50–2,000 for a human-produced piece. Consider three billing units.
 
-AI here does not only commoditize production; it also dilutes the market value of the output itself.
+- General writing tools at $10–50 per seat per month.
+- Brand and distribution data systems at $500–5,000 per team per month.
+- Individual pieces at $5–50 each.
+
+If increased supply dilutes attention, reflect that effect in `S_i` once. Keep `V_i^0` fixed for the same shock. Measure production cost, reach and brand outcomes separately.
 
 ### 5.7 Education
 
-- Consumer AI tutoring: **$10-$40 / student / month**
-- Institutional purchase: **$5-$20 / student / month**
-- True tutoring-substitution value is much higher, but hard to monetize because validation is slow and attribution is weak
+Assume tutoring at $30–100 per hour and separately vary the value of replaceable services over $500–2,000 per month. Estimate the actual hours displaced independently.
+
+- Consumer tutoring at $10–40 per student per month.
+- Institutional purchases at $5–20 per student per month.
+
+When long-run effects are hard to attribute, buyers may pay primarily for near-term measurable gains. Track learning outcomes and renewals to test this.
 
 ### 5.8 Research and Drug Discovery
 
-- Tool layer: **$10,000-$100,000 / lab / year**
-- Wet-lab-bound pipeline collaboration: **milestones plus revenue share, up to $10^7-$10^8**
+Suppose shortening development by one year is worth `$10^7–10^8` on success, with long validation cycles and a high opportunity cost of error. Compare two contracts.
 
-This is the limit case: value is enormous, but only verifiable validation pipelines can unlock it.
+- Literature and hypothesis tools at $10,000–100,000 per lab per year.
+- Collaboration tied to experimental validation with milestones and revenue sharing, assuming `$10^7–10^8` in nominal payouts on success.
 
-### 5.9 Cross-Industry Regularities
+Weight each milestone by its probability and discount for timing before comparing expected present values. Even at high `V_i`, the premium depends on a measurable `Δr`.
 
-1. Strong validation raises both reliability and commoditization speed.
-2. High `F_i` can either amplify premium or destroy capture share, depending on liability structure.
-3. Willingness to pay and value creation diverge systematically when validation cycles are long.
-4. Durable high pricing exists only in bundles with proprietary data, IP, validation pipelines, licenses, or organizational lock-in.
+### 5.9 Cross-Industry Hypotheses
+
+| Hypothesis | Evidence to collect |
+|---|---|
+| Common validators may improve reliability and accelerate rival catch-up | Success-rate gaps on matched tasks before and after adoption |
+| High failure losses may amplify the value of reliability and increase review costs | Failure rates, realized losses, review time and liability allocation by option |
+| Longer validation cycles may favor milestone payments | Validation times, contract terms, payments and renewals on comparable projects |
+| Proprietary data, IP and delivery workflows may sustain a premium | Transaction prices, retention and total costs for standalone and bundled tools at matched quality and usage |
+
+The ranges reflect assumptions. Test the hypotheses with independent data and report contrary findings too.
 
 ---
 
 ## 6. Tokens Are Search Budget, Not Value
 
-Public APIs bill per token, so token burn is easy to measure and easy to treat as a proxy for value. It is not. Tokens are a search budget, and search budget belongs on the cost side. Writing task value as a function of token count `T`, and its marginal return on investment (MROI) as the derivative, makes this explicit:
+### 6.1 Marginal net benefit
+
+To decide whether a larger budget pays off, compare incremental benefits and costs under a common acceptance test. Approximate search budget by token count `T`, assume a constant unit price `c_T` and fix the success value and failure loss. `Value` is expected buyer utility after paying the given rates. Here `MROI` denotes marginal net benefit in currency per token.
 
 ```text
 Value(T) = r_i(T) * V_i - [1-r_i(T)] * F_i
@@ -332,7 +375,25 @@ MROI(T) = (V_i + F_i) * dr_i/dT
         - c_T - dK_latency/dT - dK_governance/dT - dK_oscillation/dT
 ```
 
-Because `dr_i/dT` diminishes while latency and governance costs rise, marginal ROI must eventually cross below zero.
+If `c_T > 0`, other marginal costs are nonnegative and `dr_i/dT → 0`, then `MROI` is eventually negative. A continuous curve that starts positive must pass through zero. One that starts negative may never cross. Bounded success probability alone does not imply a vanishing derivative.
+
+For differentiable concave `Value(T)`, a nonpositive marginal benefit rules out gains from a larger budget. A discrete or nonconcave search may pay off only after a threshold. Compare expected net gains across feasible batch sizes in that case.
+
+### 6.2 Repeated sampling
+
+For task j, let `p_j` be the total probability of generating **any acceptable answer**. One specific answer can be rare even if many others qualify. Fix the model, prompt and decoding distribution and assume independent, identically distributed draws. The chance of at least one hit and its task average are
+
+```text
+hit_j(n) = 1 - (1-p_j)^n
+hit(n)   = E_j[hit_j(n)]  ->  1 - pi_0    (n -> inf)
+pi_0     = Pr_j(p_j = 0)
+```
+
+A fixed prompt alone does not guarantee independence. Shared randomness or adaptive sampling requires a separate estimate. At `p_j = 0.01`, the hit rates for 10 and 100 draws are about 9.56% and 63.40%. A tiny positive probability may yield few hits within budget. Only exact zeros contribute to `pi_0`.
+
+Log whether any candidate passes, whether a passing one is selected conditional on a hit, and whether delivery succeeds. When candidates are missing, compare more draws with changing the candidate distribution. When good candidates are routinely overlooked, test whether a better validator improves ranking enough to justify its cost.
+
+### 6.3 Measuring token yield
 
 Useful token-yield metrics are therefore things like:
 
@@ -343,16 +404,16 @@ Useful token-yield metrics are therefore things like:
 
 The common feature is that the numerator is a **verifiable state change**, not more text.
 
-### 6.1 Router Arbitrage and Token Leverage
+### 6.4 Router Arbitrage and Token Leverage
 
-A recent pricing episode makes the cost side visible. A premium frontier model entered the market at a much higher per-token price than adjacent coding agents. Many developers responded with a two-model workflow:
+Consider a two-model workflow to compare with a single-model alternative.
 
 ```text
 premium model:      compress intent, write architecture, produce specifications
 low-price agent:    expand the specification into code, tests, edits, and retries
 ```
 
-This looks like rational arbitrage. The expensive model is used for the scarce, high-density part of the task; the cheaper agent absorbs the long execution tail. But it also reveals why token prices have a hard ceiling. Let:
+For each stage, convert input, output and caching charges to a blended per-token rate based on its actual call mix.
 
 ```text
 T_I = intent tokens: planning, architecture, constraints, review standards
@@ -369,116 +430,80 @@ K_route = p_I * T_I + p_E * T_E + K_handoff + K_verification
         = T_I * (p_I + L * p_E) + K_handoff + K_verification
 ```
 
-If `L` is 50, 100, or higher, most token volume migrates to the cheapest competent execution layer. The premium model can charge more only while its intent tokens create enough additional reliability or compression to offset the entire routed cost. Its ceiling is not:
+Let `G_route` be the expected net gain over the best alternative before the four costs above, with all other costs deducted. For a fixed route and usage with `T_I > 0`, the buyer’s total willingness to pay for planning, implied unit ceiling and vendor’s capturable unit price are
 
 ```text
-premium price ~= model intelligence
+W_I = max(0, G_route - L * p_E * T_I - K_handoff - K_verification)
+p_I_max = W_I / T_I
+p_I_capture = theta_I * p_I_max
 ```
 
-but:
+For example, at `L = 100`, execution accounts for `100/101` of tokens. If `p_I = 100 p_E`, the two stages cost the same in token charges. Savings from cheaper execution depend on how reliability, retries and handoff costs change.
 
-```text
-p_I^* <= [Delta verifiable value - L * p_E * T_I - K_handoff - K_verification] / T_I
-```
-
-This creates a paradox for both sides of the market.
-
-For the premium model, high per-token price suppresses throughput. If users reserve it for rare "oracle" moments and push the execution tail elsewhere, the vendor may win high unit price but lose volume, data about execution, and fixed-asset utilization. The model becomes a planning layer that is too expensive to let run.
-
-For the subsidized execution agent, low price can capture usage and workflow position, but it also imports a large cost burden. If the agent is paid per seat or bundled below marginal cost, token leverage turns adoption into a gross-margin problem. The more successful the arbitrage, the more execution tokens it must absorb.
-
-The deeper point is that value can leak across the router boundary. Architecture documents, task plans, rubrics, and planning trees are portable artifacts. Once a user feeds premium-model intent into a cheaper execution agent, the scarce part of the work is no longer fully enclosed by the premium vendor. Even without assuming any training on customer data, the operational value has moved into the execution workflow. If logs, feedback, or traces are retained under the relevant product terms, the leakage can also become an intent-to-execution data flywheel.
-
-The long-run equilibrium therefore has two stable directions:
-
-```text
-premium layer  -> stop selling naked tokens; sell closed-loop outcomes
-execution layer -> drive marginal execution cost down; sell governed throughput
-```
-
-The premium layer must bundle planning with validation, delivery, and accountability, so that users cannot easily export its highest-value intermediate states. The execution layer must reduce marginal token cost through routing, distillation, caching, local inference, and tighter tool loops, because raw execution volume is economically unforgiving.
-
-The transient two-model stack is useful, but it is not a durable pricing foundation. It is a symptom of mismatch between where task value is created and where tokens are consumed.
+A planning model used for a few decisions may struggle to cover fixed costs. Execution sold per seat may face margin pressure as retries increase. Portable plans and acceptance tests may also change bargaining shares. Test bundling validation and delivery, caching, and shorter tool loops separately. Token leverage alone cannot predict migration or market equilibrium.
 
 ---
 
-### 6.5 Summer 2026 pricing update: frontier premiums hold, execution layers crack first
+### 6.5 Summer 2026 pricing snapshot and subsequent updates
 
-If we place the public pricing moves of summer 2026 back inside this paper's framework, one correction becomes clear: **the market is not simply lifting all top-end models together. It is preserving premium pricing at the frontier while compressing price aggressively in the high-throughput execution layers.**
+API figures below are US dollars per million tokens, with base input first and output second. Caching, special service tiers and tools are separate.
 
-Anthropic's moves look more like a two-level price architecture:
+**Summer snapshot (2026-08-17 edition).** [OpenAI’s July 30, 2026 announcement](https://openai.com/index/advancing-the-price-performance-frontier-with-gpt-5-6/) reported GPT-5.6 Luna down 80% from `1 / 6` to `0.20 / 1.20` and Terra down 20% from `2.50 / 15` to `2 / 12`. Sol prices were unchanged in that update. ChatGPT and Codex subscription prices and quota budgets stayed the same while Terra and Luna consumed fewer credits.
 
-- Fable 5 pushes the frontier tier higher (`$10 / $50` input/output per MTok);
-- Opus 4.8 / Opus 5 stay in the upper-middle band (`$5 / $25`);
-- Sonnet 5 remains in the lower price band (`$2 / $10`) and carries more of the volume.
+The table separates Claude models in the summer draft from later releases, checked against [Anthropic’s standard API rates](https://platform.claude.com/docs/en/about-claude/pricing) on 2026-12-13. Comparing different versions does not identify a price change for a single model.
 
-But there is a subscription-layer detail here that matters even more than the API sticker price. When Fable 5 returned, it was not initially made a permanent included part of every paid plan. Anthropic's June 30 announcement said that `Pro / Max / Team / select Enterprise` users could use `Fable 5` within **up to 50% of their weekly limits only through July 7**; after that, it would move to `usage credits`. Anthropic then extended that promotional inclusion window to **July 12**, and then again to **July 19**. That sequence suggests the company did not begin with a stable premium-subscription equilibrium. It kept stepping back to reduce the gap between frontier pricing ambition and actual willingness to pay.
+| Snapshot | Model | Base input | Output |
+|---|---|---:|---:|
+| Summer | Fable 5 | 10 | 50 |
+| Summer | Opus 4.8, Opus 5 | 5 | 25 |
+| Summer | Sonnet 5 | 2 | 10 |
+| Later | Fable 5.1 | 10 | 50 |
+| Later | Fable 5.2 | 8 | 40 |
+| Later | Opus 5.5 | 4 | 20 |
+| Later | Sonnet 5.5 | 2 | 10 |
 
-And after July 19 the result was not a simple "Fable 5 is now permanently included for everyone." Anthropic's later support documentation is explicit: starting **July 20**, only `Max`, `Team premium`, and `seat-based Enterprise premium` tiers include `Fable 5` as a standard part of the plan, still up to `50%` of weekly limits at no extra charge. `Pro` and `Team standard` do not include Fable 5 anymore; they move directly to `usage credits`, with only a one-time promotional credit to smooth the transition. So the more accurate statement is not "Fable 5 ended up permanently included." It is: **Anthropic converted Fable 5 from a temporary subscription promotion into a permanently included feature only for higher-ARPU tiers, while pushing lower-price tiers toward metered usage.**
+**Plan terms.** [Anthropic’s November 9, 2026 guidance](https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan) says the summer promotion applied only to Fable 5 and ended July 19 Pacific time. Under the standard terms described there, Max, Ultra, Team premium seats and legacy seat-based Enterprise premium seats included Fable 5, 5.1 and 5.2. Together they could consume up to 50% of the regular weekly allowance shared with other models. Pro and Team standard seats used metered usage credits. Standard seats on legacy seat-based Enterprise plans required the organization to enable credits. Usage-based Enterprise plans paid standard API rates. Temporary promotions are separate. Recheck plan terms at purchase.
 
-That also makes the "implicit price cuts" more concrete. Anthropic canceled the planned Sonnet 5 increase to `$3 / $15`, extended the **50% increase in Claude Code weekly limits** through July 19, and repeatedly extended the subscription-side Fable 5 promotion. These moves are not all labeled as price cuts in accounting language, but from the perspective of effective user cost and obtainable throughput, they are all forms of **pricing concession**. In the language of this paper, that is not a simple price hike. It is a segmented response to different `S_i`, `theta_i`, and `K_i` profiles across task layers.
-
-OpenAI's moves make the "execution tail commoditizes first" point even more explicit. GPT-5.6 launched with an approximate ladder of `Sol $5 / $30`, `Terra $2.5 / $15`, and `Luna $1 / $6`; it then cut Terra to `$2 / $12` and Luna to `$0.20 / $1.20` while leaving Sol at the frontier tier. What breaks first, then, is not usually the rare oracle moment. It is the **high-frequency, long-tail, routable execution token**. This is the real-world version of the token leverage ratio from Section 6.1: once `L` is large, users migrate the high-volume portion of the route toward the cheapest acceptable layer.
-
-Section 6.1 therefore needs one more precise sentence:
-
-```text
-What usually loses pricing power first is not the top-end reasoning token,
-but the routable mid- and low-tier execution token.
-```
-
-This market cycle also surfaces a correction that sticker-price comparisons often miss: **posted token prices are not the same thing as effective task cost.** Anthropic's own documentation notes that Claude 4.7 and later models use a newer tokenizer that can produce more tokens for the same text. The relevant comparison is therefore not just:
+**From rates to task cost.** Compare bills on the same task set, acceptance criteria and time horizon. For metered use, apply the rates for each call.
 
 ```text
-nominal price per million tokens
+K_usage = sum_calls[(p_in * x + p_out * y + p_read * c + sum_k p_write_k * w_k) / 10^6
+                    + tool_fees]
+cost_per_accepted_task = (K_usage + K_other) / N_accepted    (N_accepted > 0)
 ```
 
-but:
+Count uncached input `x`, output `y`, cache reads `c` and cache writes `w_k` at each write rate k separately. Include every call, including retries, tool loops and failed tasks. Add tool fees only once. Include integration, handoffs, supervision and verification in `K_other`. For a subscription, use allocated fees plus actual overages without pricing included usage again at API rates. The formula allocates costs across accepted tasks. For `K_i` in Chapter 2, estimate expected cost per task started and exclude the fee being priced. If nothing passes, report total cost and zero deliveries.
 
-```text
-real cost per completed task
-= nominal token price
-× actual tokenizer token count
-× retry / validation / handoff multipliers
-```
-
-That strengthens the paper's original claim: **tokens are a billing unit, not a value unit.** A model that looks cheaper on paper may not be cheaper once tokenizer expansion, tool loops, retries, and validation are included. Conversely, a model that looks more expensive per token may still be cheaper overall if it compresses `L`, reduces rework, or shrinks the handoff burden.
-
-The split between subscription usage and usage credits reinforces the same point. Anthropic's own support docs are direct: once a user moves beyond included limits, `usage credits` are billed at **standard API rates**. For `Fable 5`, that means the frontier API sticker price can pass straight through to out-of-plan usage. What many users experience, then, is not just "what does the subscription cost?" but "how sharply does the marginal cost jump once I leave the included bucket?" That is not identical to an API list-price cut, but it matters just as much to perceived and effective price.
-
-`Opus 5` also fits this pattern. Anthropic's own positioning is that it comes close to Fable 5 frontier intelligence at roughly half the cost, while keeping the same `$5 / $25` pricing as `Opus 4.8`. We should not claim from public evidence alone that this was an emergency response. But structurally, it serves exactly that market function: without directly cutting the Fable 5 sticker price, Anthropic introduced a cheaper, strong-enough everyday alternative for high-frequency use. That too is a response to pricing pressure.
-
-There is also a broader market correction now: closed API vendors are no longer constrained only by each other's price ladders. They are also constrained by steady improvement in open-weight models, which lowers the outside option. In the notation of Chapter 3, this pushes `H_i(t)` lower: the customer's next-best substitute is no longer only another closed API, but potentially a hosted, distilled, or local open-model workflow. Commoditization is therefore happening not only across APIs, but also across the boundary between closed frontier layers and open execution layers.
-
-So the core conclusion of the paper still holds, but the illustrative case now needs to be stated more concretely for the 2026 market structure:
-
-```text
-frontier layer: try to preserve scarcity rents
-middle layer: defend workflow entry and seat position
-execution layer: absorb the fiercest price pressure and collapse fastest toward cost
-open models: keep lowering the outside-option baseline
-```
-
-These new facts make the four-ceiling envelope clearer, not weaker. Price ceilings are not set by leaderboard position alone. They are set by **which layer still has scarcity, which layer has become routable, and which layer has actually driven cost down far enough to survive volume.**
+These observations show that models can follow different pricing paths. They cannot establish reasons for customer migration, marginal costs by layer or the long-run order of price cuts. Evaluate open-weight alternatives by Chapter 3’s net-utility test after deployment and running costs.
 
 ---
 
 ## 7. State Oscillation in Self-Improving Agents
 
-The most hidden form of token waste is the self-improvement loop:
+Thinking spends a finite budget on consequences that could change the next decision. An agent can explore more branches at substantial cost for a small gain. Even a fresh calculation over an existing draft can correct a mistake. Carrying duplicates, stale conclusions, and unverified guesses forward can also undo good decisions.
 
 ```text
 z_{t+1} = A(z_t, critique_t, prompt_t) + epsilon_t
 U_t = U(y_t; z_t, s)
 ```
 
-Without external state and strong validators, the system can oscillate among locally plausible states instead of converging on real value:
+An agent may cycle among plausible states. Check whether changes bring verifiable progress before counting them as waste.
 
 ```text
 z_1 -> z_2 -> z_3 -> z_1 -> ...
 ```
 
-If an iteration does not create reusable and verifiable control objects, it is still just output-space sampling in disguise.
+With fixed tasks and evaluation criteria, one possible proxy for repeated rework is
+
+```text
+K_oscillation(T) = omega * Var(z_t | recent window)
+                 + chi * ReversalRate(t)
+                 + psi * UnvalidatedClaimGrowth(t)
+```
+
+Use variance only for a prespecified numerical state measure. Reversal rate tracks retractions of accepted decisions. Growth in unverified claims tracks extra review work. Calibrate weights against incremental losses, excluding token, latency, and governance costs already counted. Productive exploration can have high variance too.
+
+**Whether to spend another round depends on its expected net contribution to delivery.** Compare a batch of exploration, filtering, and review with delivery now. Count corrections, regressions, and all incremental costs. Preserve constraints, counterexamples, provenance, and unresolved disagreements that can affect the choice. New observations and reusable control objects may help, but counting objects created per round does not measure task value.
 
 ---
 
@@ -486,31 +511,29 @@ If an iteration does not create reusable and verifiable control objects, it is s
 
 ### For Model Companies
 
-- Report value per token, not token burn.
-- Build control-space products such as rubrics, state matrices, validators, and reusable governance objects.
-- Bind deeply to proprietary data, workflows, and validation pipelines.
-- Use pricing structures that match sector validation cycles.
-- Avoid relying on naked premium-token pricing when users can export intent to cheaper execution layers.
+- Report changes in delivery success per million tokens, validation rates and cost per accepted task.
+- Test whether state matrices, external validators and revocable knowledge objects improve net utility on matched tasks.
+- Compare standalone and bundled offerings to see whether the premium covers additional data, validation and delivery costs.
+- Test outcome, seat or milestone fees against acceptance cycles and accountability.
 
 ### For Buyers
 
-- Ask whether the task still has scarcity rent.
-- Measure real `Delta r` with your own validation standards.
-- Put failure cost `F_i` into contracts.
-- Refuse to pay for oscillation and redundant sampling.
-- Include supervision cost in total cost of ownership.
-- Route models by verified marginal value, not by perceived intelligence; track the handoff cost between planning and execution.
+- Use your acceptance criteria to measure the reliability gap against the best alternative. Estimate failure losses, oversight and verification costs separately.
+- Clarify who bears failure and rework costs. Compare cost per accepted task including failed attempts.
+- Compare single-model and routed workflows on the same tasks, tracking handoffs, retries and escalations.
 
 ---
 
 ## 9. Conclusion
 
-The maximum price of LLMs is not set by fluent output, long reasoning traces, or sheer token burn. It is set by whether capability, tokens, and governance can be turned into value that is **verifiable, capturable, and still scarce**.
+**Buyer willingness to pay depends on expected net gains over the best alternative.** When H is active, these split into cost savings and a reliability premium. The price a vendor can capture also depends on bargaining share.
 
 ```text
-long-run maximum price = theta x (verifiable incremental value x residual scarcity) - token / governance / risk cost
+W_i = max(0, EU_i^AI - EU_i^alt)
+    = max(0, H_i - K_i + (r_i - r_i^H) * (V_i^0 * S_i + F_i))    (EU_i^alt = EU_i^H)
+P_i = theta_i * W_i
 ```
 
-Across the eight industries, no durable high-price band is sustained by pure model capability alone. Every durable high-price band sits on validation pipelines, proprietary data, IP, or organizational closed loops. Model companies should not be selling tokens. They should be selling validated state change.
+If buyers can abstain, the outside option is worth at least zero. The scarcity discount applies only to success value. Higher reliability, cheaper supervision or fewer retries can increase willingness to pay. Faster progress by competitors may narrow the advantage.
 
-The same logic applies to multi-model workflows. If one model supplies dense intent and another consumes the execution tail, the price ceiling is set by the whole route, not by either model in isolation. A high-price model must keep its value inside a closed loop of outcome, validation, and accountability; a low-price agent must make execution tokens cheap enough that usage growth does not destroy margin. Otherwise, the market merely converts intelligence theater into token-accounting pressure.
+A price hump, durable premiums for proprietary data and the order of token price cuts each require independent evidence. The eight sector scenarios identify variables to measure. The historical snapshot records specific prices and plans. For procurement, compare the net utility of complete workflows under the same acceptance criteria.

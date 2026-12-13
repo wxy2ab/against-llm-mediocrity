@@ -18,7 +18,7 @@ S_world → O → Z → belief formation / update → capability routing → can
 
 Under this abstraction, the taxonomy has a relative completeness claim: any failure of task-value preservation must occur at one or more of these stations or in their interactions. It also has an independence claim: each mismatch can be perturbed while holding the others fixed, producing failures with distinct repair targets.
 
-The paper then introduces a mechanism for compound failure. Mismatches do not merely accumulate additively or multiplicatively. They often become **super-additive** because repair operators are coupled across pipeline stations. A repair operation for one mismatch may be ineffective when another station has already destroyed the information, state distinction, routing condition, support mass, aggregation invariant, or objective criterion on which the repair depends.
+The paper then considers **repair-operator coupling** in compound failures. A repair can lose effectiveness when another station removes information, state distinctions, routing conditions, candidate support, aggregation invariants or objective criteria that it needs. Whether losses are super-additive, and how frequently, must be tested on a specified scale and task population.
 
 This structural view unifies three system-level interventions.
 
@@ -70,7 +70,7 @@ First, task-value failure in LLM systems can be analyzed as failure of preservat
 
 Second, six primitive mismatches correspond to six structurally distinct stations in that pipeline. Observation-representation mismatch concerns whether decisive variables obtainable under the feasible channel and representation budget enter the model-accessible representation. State mismatch concerns whether the system forms, preserves, and updates the belief state warranted by the available representation. Fitting-boundary mismatch concerns whether learned capabilities are activated in the right domain. Support mismatch concerns whether high-value structures have enough probability mass or reachability under the system policy. Aggregation mismatch concerns whether local improvements compose into global value. Specification mismatch concerns whether the accessible proxy objective represents the true task utility.
 
-Third, compound failures are often super-additive because repair operations are coupled. A specification repair may be useless if the decisive variable never entered the representation. An aggregation repair may be useless if the system is operating under the wrong latent-state hypothesis. A support expansion may be useless if the correct candidate is later routed to the wrong evaluator. These interactions are not incidental. They follow from the pipeline structure.
+Third, a repair can depend on other stations. A specification repair may be useless if the decisive variable never entered the representation. An aggregation repair may be useless if the system is operating under the wrong latent-state hypothesis. A support expansion may be useless if the correct candidate is later routed to the wrong evaluator. These dependencies identify pairs of stations to test together.
 
 Fourth, successful high-value LLM systems should not merely increase output-space search. They should transform the task. The system should preserve locally aligned model operations while converting high-mismatch parts into governed control objects: schemas, constraints, rubrics, state hypotheses, join paths, failure modes, regression guards, routing rules, and transition contracts. This is the principle of **Mediocrity-to-Extraordinary Transformation**: change the form in which the task appears to the model so that more of the work falls into locally aligned or positively aligned regimes.
 
@@ -136,27 +136,21 @@ The six primitive mismatches are derived by asking where task value can be struc
 
 Observation-representation mismatch occurs when a task-relevant distinction that is obtainable under the system's declared authorization, cost, latency, and tool constraints is lost, compressed, aliased, omitted, or made operationally inaccessible before it enters the working representation.
 
-Formally, let `V*` be a set of variables in `S_world` that are necessary for high utility. Let:
+The system maps the world state to its operational representation.
 
 ```text
 Z = ψ(φ(S_world))
 ```
 
-Suppose there are two world states `S1` and `S2` such that:
+Fix the task and a finite action set. If two states with positive probability yield the same visible history `Z≤t` at decision time and have no common optimal action, the optimal expected utility `V_S` under direct state access strictly exceeds `V_Z` under that history. The action condition is
 
 ```text
-U*(S1) ≠ U*(S2)
-but
-ψ(φ(S1)) ≈ ψ(φ(S2))
+Argmax_a U(a, S1) ∩ Argmax_a U(a, S2) = ∅
 ```
 
-for the purposes of the policy or control procedure. The current representation then induces decision-relevant aliasing. To diagnose that aliasing as observation-representation mismatch, there must also be a **feasible channel or representation intervention** `(φ', ψ')` that exposes the distinction at an allowed cost without changing the task objective:
+Comparing optimal values alone can mislead. In two equally likely states with action payoffs `(2,0)` and `(1,0)`, the first action is always optimal. Distinguishing the states has no value. With payoffs `(1,0)` and `(0,1)`, the optimal values are equal, yet distinguishing the states raises expected utility from 0.5 to 1.
 
-```text
-Z'(S1) = ψ'(φ'(S1))  not≈  ψ'(φ'(S2)) = Z'(S2)
-```
-
-If no intervention in the declared feasible channel set can expose the distinction, the gap belongs to the task's information structure or irreducible partial observability, not to a system failure to ingest an available variable. The downstream system should then act on the correct belief state; inability to observe the true state directly is not itself observation-representation mismatch.
+For a remediable mismatch, compare `V_Z` with the best feasible channel value `V_feas` under the same objective, authority, and budget. Only `V_feas > V_Z` establishes a channel loss. The remaining gap `V_S − V_feas` reflects irreducible information limits.
 
 This mismatch is upstream of reasoning. It cannot be reliably repaired by asking the model to think longer over the same representation. If the decisive variable is absent from `Z`, longer reasoning only elaborates an impoverished projection of the task.
 
@@ -194,7 +188,7 @@ b*t(h) = P(h_t = h | Z≤t)
 b_hat_t(h) = Bθ(Z≤t)
 ```
 
-State mismatch exists when their difference changes the action ranking:
+State mismatch occurs when the belief error changes the task-relevant action ranking or choice. A change in the set of optimal actions is one example.
 
 ```text
 argmax_a E_{h ~ b_hat_t}[U(a | h)]
@@ -285,15 +279,15 @@ capability applicability tests
 
 Support mismatch occurs when high-value structures occupy low-probability or low-reachability regions under the system's policy, search procedure, and budget.
 
-Let `K_B` be the set of candidates reachable under budget `B`, and let `Y*` be a high-value output region. Support mismatch exists when:
+Fix the task, model, and search procedure. Let `K_B` contain the candidates actually generated in one run under budget `B`. Let `D` denote the delivered result and count missing deliveries as failures. Use the same acceptance threshold `τ` for candidate coverage and final delivery.
 
 ```text
-Pθ(Y* | Z, B) is low
+Y*τ = {y : U(y) ≥ τ}
+hit_B = P(K_B ∩ Y*τ ≠ ∅)
+delivery_B = P(D ∈ Y*τ)
 ```
 
-or when the search procedure cannot distinguish rare high-value structures from rare noise using probability alone.
-
-Support mismatch is not merely lack of diversity. The system may sample many outputs and still fail if the relevant structure has insufficient probability mass, is pruned early, or is indistinguishable from low-value tail events. More sampling can help only if the high-value region is reachable and recognizable.
+A particular answer may be rare even when many equivalent answers make a hit likely. Low coverage calls for checking generation and search. Frequent hits with few successful deliveries call for tracing where candidates are pruned, misjudged, discarded, or executed incorrectly.
 
 Repair targets include:
 
@@ -311,7 +305,9 @@ explicit enumeration of rare patterns
 
 Aggregation mismatch occurs when local improvements do not compose into global value.
 
-Aggregation mismatch is architecture-independent. It occurs when the proxy used for an irreversible or costly local commitment diverges from whole-completion value. The autoregressive factorization `p(y|x)=∏_t p(y_t|x,y_<t)` can represent any joint distribution exactly, and exact conditionals can encode global constraints; autoregression is therefore neither sufficient nor necessary for aggregation mismatch. The deployed risk comes from conditional approximation error, greedy or truncated decoding, limited search, irreversible commitment order, and disagreement between a local proxy and global completion value.
+Aggregation mismatch can arise across generation architectures when the proxy used for a local commitment diverges from whole-completion value. The autoregressive factorization `p(y|x)=∏_t p(y_t|x,y_<t)` can represent any joint distribution exactly, and its conditionals can encode global constraints. Conditional approximation error, greedy or truncated decoding, limited search, and irreversible commitment order can aggravate the gap in deployment.
+
+An immediate, irrevocable token choice can also face an information limit. Suppose two possible external developments have positive probability, are indistinguishable at commitment, and require incompatible choices with no common optimal token. No policy using the visible information can be optimal in both cases. For example, if a system must emit A or B before an external source independently draws the required label A or B with equal probability, accuracy is at most 50%. The bound does not apply when the model can plan its own continuation and choose a compatible whole sequence.
 
 Task properties and system failure must also be separated here. The ability of a window-limited function class to approximate true utility, `α_k`, measures task local decomposability only. Because it contains no model, deployed proxy, or search process, a low `α_k` cannot by itself imply severe system aggregation mismatch. On a fixed evaluation decision set, a system-relative measure compares the deployed proxy `q_hat_t` with global completion value `Q*t`, using argmax disagreement or regret such as
 
@@ -433,7 +429,7 @@ This regime appears when one or more primitive mismatches make the high-value re
 
 ### 5.2 Local Alignment
 
-Local alignment occurs when model tendencies are genuinely useful on parts of the task but insufficient for global success. This is the common regime of human-facing LLM work.
+Local alignment occurs when model tendencies are genuinely useful on parts of the task but insufficient for global success. This is a common situation in human-facing LLM work.
 
 Examples include:
 
@@ -492,7 +488,7 @@ A crude reachability model would be:
 Reachability ≈ ∏ c_i
 ```
 
-This captures the intuition that multiple weak stations reduce overall success. But it does not explain the stronger phenomenon often seen in LLM systems: several mismatches together can disable the operators that would repair any one of them.
+The product describes success given station fidelities. Predicting the effect of an intervention also requires a model of how repairs change those fidelities.
 
 To capture that phenomenon, define repair operators:
 
@@ -502,25 +498,19 @@ R_obs, R_state, R_route, R_support, R_agg, R_spec
 
 Each `R_i` is a procedure intended to repair station `i`: channel repair, state discrimination, router correction, support expansion, composition constraint, or specification revision.
 
-The key claim is:
+**Repair coupling.** A repair is coupled if its gain in station `i` fidelity varies with `c_j`. Hold tasks, initial fidelity at station `i` and other conditions fixed. Toggle `R_i` at both high and low fidelity of station `j`, then compare the gains using an independent probe of station `i`. A smaller end-to-end gain alone is inconclusive. Even a fixed gain in `c_i` has a smaller effect on the product when `c_j` falls.
 
-> The marginal effectiveness of `R_i` is often gated by the fidelity of other stations.
-
-Formally:
+**Counterexample.** Let `u_i ∈ [0,1]` be the intensity of `R_i` and `a_i` the initial fidelity. Take
 
 ```text
-Effect(R_i) = f_i(c_i; c_j, c_k, ...)
+c_i = a_i + (1 - a_i) * c_j * u_i
+p = c_i * c_j
+∂c_i / ∂u_i = (1 - a_i) * c_j → 0    as c_j → 0
 ```
 
-and in strong coupling cases:
+Station `j` clearly limits repair. Yet before repair, `u_i = 0` and success is exactly `a_i * c_j`. Suppose the two mismatches lower `a_i` from 1 to 0.8 and `c_j` from 1 to 0.5 respectively. Joint success is 0.4. Losses on the negative log success scale add exactly. On the failure probability scale, the joint loss of 0.6 falls below the sum of 0.7.
 
-```text
-∂c_i / ∂R_i → 0 as c_j → 0
-```
-
-This differs from the product model. In the product model the marginal effect of `c_i` on `Reachability` also shrinks with `c_j`, but `c_i` itself can still be repaired independently; coupling says that `c_i` itself cannot be moved. "Superadditive" should therefore be read on the scale of log success or repair cost: the joint loss exceeds what the product model composes from the individual station losses. On the linear scale of success probability, failure probabilities under the product model are in fact subadditive.
-
-Examples:
+The following repair dependencies can be tested.
 
 - Specification repair is weak if the decisive variable never entered the representation.
 - State repair is weak if the observation channel aliases the relevant states.
@@ -529,7 +519,18 @@ Examples:
 - Routing repair is weak if the specification provides no criterion for when the capability should apply.
 - Audit repair is weak if the verifier only sees a proxy objective.
 
-This mechanism explains why compound mismatch is often super-additive. The failure is not merely that several bottlenecks each reduce success. The failure is that one bottleneck can remove the conditions under which another bottleneck can be repaired.
+**Testing super-additivity.** In a separate 2×2 comparison, each switch indicates the presence (1) or absence (0) of one mismatch. Match tasks, budgets, repair policies and acceptance criteria. Write the four success probabilities as `p00, p10, p01, p11`. When all are positive, the interaction in negative log success is
+
+```text
+L_ab = -log(p_ab)
+I_L = L_11 - L_10 - L_01 + L_00
+    = log((p10 * p01) / (p11 * p00))
+I_L > 0  ⇔  p11 * p00 < p10 * p01
+```
+
+Positive, zero and negative values indicate super-additive, additive and subadditive losses on this scale. A true zero success probability precludes this finite log contrast. If a sample has zero successes, report its denominator and uncertainty. The true probability may be positive. For repair costs, define a separate loss such as hours to a common acceptance criterion, prespecify treatment of timeouts and unmet targets, then compute the four-cell contrast in those units.
+
+Run all four conditions on the same tasks. Report successes and trials per cell, the interaction estimate and an interval preserving the within-task pairing. If the interval spans zero, the sign remains unresolved. A frequency claim also needs a defined task population, mismatch pairs and sampling weights. Report the proportion by stratum with uncertainty. A pooled interaction does not identify that proportion.
 
 ---
 
@@ -950,7 +951,7 @@ High-value LLM systems fail not only because models generate imperfect text, but
 
 This paper has argued that these are not merely surface errors. They are six primitive mismatch types corresponding to structurally distinct stations in the world-to-output pipeline. Under this abstraction, they provide a relatively complete and operationally independent map of value-preservation failure.
 
-The theory also explains why compound failures are often super-additive. Repair operators are coupled. A failure at one station can disable the conditions required to repair another. Therefore, simply adding more output-space search, more critique, or more self-reflection may improve local quality while leaving the decisive mismatch untouched.
+A failure at one station can remove conditions needed to repair another. More output-space search, critique or self-reflection may then improve local quality while leaving the decisive mismatch untouched. Repair coupling alone does not imply super-additive loss. Section 6 sets out how to test for that interaction and estimate its frequency.
 
 The constructive response is to transform the task. Preserve the parts where the model is locally aligned or positively aligned, and convert high-mismatch components into governed control objects. Knowledge Governance stores and revises these objects. Audit Engineering writes failures back into the control space. SGAR commits verified progress into hard state. Together, they describe a system architecture for turning local model competence into durable, auditable, and stateful task performance.
 
