@@ -5,7 +5,7 @@ path: /zh/overview
 title: 图版一览
 navTitle: 一览
 kicker: 文章对应图版
-summary: 这里汇总了当前各篇工作稿对应的中文 GPT-image2 infographic 图版。每张卡片展示一篇工作稿的中文图版，并直接链接到对应的中文文章。
+summary: 每张中文图版对应一篇工作稿，点击标题即可阅读原文。六类失配与状态治理图已按 2026-12-13 复核后的定义重新排版。
 order: 99
 showInNav: false
 heroPoints:

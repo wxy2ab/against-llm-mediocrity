@@ -103,9 +103,9 @@ The primary endpoint is not "how many problems were found." It is the proportion
 
 ## Current Evidence Boundary
 
-The reference prototype implements protocol invariants: citations and patches must match the correct version and source text; a model cannot expand the approved write scope by creating its own tickets; a change to one chapter that breaks a cross-chapter rule is rejected; a multi-chapter change that passes checks is committed as one snapshot; stale proposals are rejected; missing, empty, or ambiguous extractions cannot pass; and an unimplemented semantic check returns `UNKNOWN` and blocks commit.
+The reference prototype reportedly has 19 protocol tests. They check whether citations and patches match the source text and version, whether models can exceed the approved write scope and whether commits that break cross-chapter rules are rejected. Other checks cover multi-chapter changes committed as a single snapshot, rejection of stale proposals or missing or ambiguous extractions, and blocking commits when an unimplemented semantic check returns `UNKNOWN`.
 
-These tests prove the corresponding protocol behavior. The prototype does not call a real model, and it has not completed an audit-quality experiment on a 300,000-character manuscript. It provides an execution foundation into which model proposals can be plugged. Passing protocol tests is not evidence of end-to-end effectiveness.
+As of 2026-12-13, this repository lacks the implementation package needed to rerun these tests. Independent reproduction requires a pinned source revision, dependencies, commands and individual test results. The prototype did not call a real model or assess audit quality on a 300,000-character manuscript. Protocol tests alone cannot establish end-to-end effectiveness.
 
 ## Read the Full Article
 

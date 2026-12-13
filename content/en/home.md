@@ -5,12 +5,12 @@ path: /
 title: Against LLM Mediocrity
 navTitle: Home
 kicker: Start with the structural ceiling
-summary: "Models keep improving, but not every important problem will be solved by more training. This project asks which failures belong to the structural ceilings of LLMs and how engineering can route around, constrain, compensate for, or redesign them."
+summary: "Models can keep improving while some limits follow from what a task lets the system observe and when it must commit. Learn to identify those limits and test when changing the workflow helps."
 order: 0
 heroVisual: alignment
 heroPoints:
-  - "Phenomenon: model capability keeps improving, yet some tasks stay stuck in the same failure class no matter how much you iterate or prompt."
-  - "Diagnosis: some of those failures are not temporary capability gaps but structural splits between probability paths and value paths."
+  - "Stronger models can improve many tasks while local gains still fall short of global constraints."
+  - "Check whether the evidence available at commitment distinguishes situations requiring mutually exclusive choices."
   - "Method: identify the ceiling first, then move the repair into control objects, validation, tools, hard state, and human governance."
 alignmentLabels:
   probability: statistical probability
@@ -23,21 +23,21 @@ alignmentLabels:
   partial: some regions align, others diverge
 ---
 
-## Start With the Reverse Question
+## How Can There Be a Ceiling If Models Keep Improving?
 
-Models keep improving, and their capabilities keep expanding. A natural intuition follows: the problems that remain hard today may simply disappear after the next round of training, the next model generation, or the next scaling curve.
+Suppose you have to choose the opening token. **The most probable next token may differ from the one that best serves the completed work.** The latter can depend on the ending. Can you know or choose that ending before you commit?
 
-But the more useful question is the reverse one. **Can training and iteration solve *every* important problem?** If not, then some tasks are not merely "not solved yet." They hit ceilings that come from how large language models (LLMs) are built: their algorithms and their architecture.
+Take a task with explicit rules. Write A or B and make the choice final. An external source then reveals an independent, equally likely A or B. Only a match counts. Success is capped at **50%** for every model generation. The same input calls for two mutually exclusive answers, with no signal to distinguish them.
 
-Daily use keeps exposing this pattern. The same model can feel extremely capable on some tasks and still miss the final decisive step on others. You add context, specify the format, tighten constraints, ask for reflection, and request more versions. The answer becomes more complete, smoother, and better structured — yet the one thing you actually need still does not appear.
+This bound follows from the rules of the task. Allowing the system to wait for the reveal or revise its first token changes those rules.
 
-The cause is not simply that the model is not smart enough, or that the prompt is still wrong. The same model performs well elsewhere: compressing context, rewriting text, generating structure, expanding candidate options, explaining code, calling tools, and assisting validation. The real problem is that **local capability does not automatically become the task value you need.**
+Consider a story whose ending must pay off a clue in the opening. A fluent first sentence may make the ending much harder to write. Compare direct continuation, planning the ending first, and letting the writer revise the opening. Measure how much each helps.
 
-That is what this project calls **[LLM mediocrity](/glossary#llm-mediocrity)**: on some tasks, the language-probability system and the real problem domain are structurally mismatched. The model moves in the direction that is statistically natural, easy to continue, well supported, and broadly acceptable, while the actual value often depends on global structure, hidden state, a sharper specification, or a rare solution in a low-support region. **In other words, more training will not necessarily make these failures disappear. They have already hit a structural ceiling.**
+**Thinking uses a limited number of tokens to explore consequences before choosing.** An agent can spend more on additional branches, which can bring back duplicates and conflicting assumptions. Preserve decisive constraints and counterexamples until commitment, then check whether the result justified the extra cost.
+
+We use **[LLM mediocrity](/glossary#llm-mediocrity)** for the gap between what the model readily generates and what the task rewards. Some limits follow from the task definition. Other gaps need to be measured again as models, tools, and budgets change.
 
 So resisting LLM mediocrity does not mean optimizing prompts forever. It starts with a diagnosis: which parts of the task are already aligned with the model's generative strengths, which parts are only [locally aligned](/glossary#local-alignment), and which parts must be repaired through control spaces, validation, tools, human decisions, or hard-state governance?
-
-Recognizing and resisting this mediocrity may become one of the most common tasks AI users face. The aim is not to suppress the model's generative ability. It is to keep what the model is really good at while preventing local fluency from passing for global value.
 
 The whole site follows one chain. It first explains why some problems cannot be solved just by waiting for stronger models, then why probability and value diverge, and then uses the [six primitive mismatches](/glossary#six-primitive-mismatches) to locate the part that is actually stuck. Next come the governance objects — governed knowledge, execution, and escalation objects ([GKO](/glossary#gko) / [GExO](/glossary#gexo) / [GEsO](/glossary#geso)) and the Minimal Sufficient Human Query ([MSHQ](/glossary#mshq)) — together with the State-Governed Agent Regime ([SGAR](/glossary#sgar)). They turn the problem into engineering objects that can be searched, verified, and reused. Finally, [audit engineering](/glossary#audit-engineering) and experience write-back make the next round more stable than this one. These pages are not a loose set of essays; they trace one path from structural judgment to engineering delivery.
 
@@ -56,7 +56,7 @@ Tag: probability-value mismatch
 The answers that are easy to generate are not the answers that carry the most task value. Iteration may improve surface quality without touching the bottleneck.
 
 ### Local Alignment
-Tag: the common real-world regime
+Tag: a common real-world regime
 
 The model can perform many local operations well, such as compression, rewriting, enumeration, comparison, and structuring. But those local successes do not automatically compose into global success.
 
@@ -66,7 +66,7 @@ Tag: probability and value align
 When local continuation reliably points toward task value, autoregression is not the problem; it is the advantage. Context compression, semantic expansion, structured transformation, and register transfer often live here. The glossary lists this regime as [LLM excellence](/glossary#llm-excellence).
 :::
 
-The middle regime is the most common. A product memo, code review, customer reply, or research synthesis usually contains parts the model handles easily alongside parts that depend on hidden state, global coordination, rare evidence, or a value choice. The real question is not whether to use AI. It is where the alignment boundary lies, and how to turn the misaligned parts into intermediate tasks with lower mismatch.
+Local alignment is common in practice. A product memo, code review, customer reply, or research synthesis usually contains parts the model handles easily alongside parts that depend on hidden state, global coordination, rare evidence, or a value choice. The real question is not whether to use AI. It is where the alignment boundary lies, and how to turn the misaligned parts into intermediate tasks with lower mismatch.
 
 ## From a Fluent Draft to a Valuable Answer
 
@@ -75,7 +75,7 @@ Suppose you ask for a strategic recommendation. The model quickly produces a pol
 The useful move is to leave the final text alone for now and answer a sequence of narrower questions:
 
 1. **What regime are we in?** The model is locally aligned: it can write and compare options well, but direct generation cannot guarantee the right recommendation.
-2. **Why does local quality stop predicting success?** The main causes are observation-representation mismatch and specification mismatch: the budget ceiling, a decisive variable, never entered the representation the model can access, and the dominant tradeoff was never made explicit.
+2. **Why does local quality stop predicting success?** Overlooking an accessible budget sheet is an observation-representation mismatch if reading it would improve the decision. If nobody has set a budget yet, the owner has a choice to make. Check whether the scoring rule reflects that choice.
 3. **What structure must be made explicit before writing again?** Build an option matrix covering cost, speed, risk, and expected return.
 4. **Which variables can the model still not supply by itself?** Verify the factual estimates in the matrix first, then ask the human to confirm the budget limit and the dominant objective.
 5. **What should the model do once those variables are settled?** Write the final memo from the verified option matrix and the confirmed tradeoff.
@@ -85,9 +85,9 @@ Spelled out in full, these questions are the project's chain from diagnosis to d
 ```text
 identify the probability-value regime
 -> diagnose the stuck part with the six primitive mismatches
--> turn the misaligned parts into governance objects (GKO / GExO / GEsO / MSHQ)
--> execute, verify, and commit state transitions in SGAR hard state
--> use audit engineering to write failure signals back as control deltas
+-> record knowledge and execution conditions (GKO / GExO) and ask for human input when needed (GEsO / MSHQ)
+-> verify and commit progress under SGAR or route unresolved residuals
+-> verify failure records separately and use audits to propose repairs
 -> generate the final answer from the governed state
 ```
 
@@ -104,11 +104,11 @@ Local improvements do not reliably add up to global value. A strategy can read w
 
 ### Support
 
-The valuable answer is hard to reach with the current model, search method, and budget. What is missing may be a rare frame, low-salience evidence, or a non-obvious failure mode.
+With the current model, search method, and budget, candidate sets rarely contain any acceptable solution. If good candidates often appear but rarely get selected, also examine scoring and selection.
 
 ### State
 
-The system's belief about the current state, formed or updated from the evidence it already has, goes wrong and changes the answer or action: it defaults market regime, production environment, user emotion, authority boundary, time window, or policy context to the most common case, or keeps acting on a stale state. State that is merely hard to know is not a mismatch; if judging it requires new information, the upstream problem is observation-representation mismatch.
+The system forms or updates a belief that departs from what the available evidence warrants and changes the ranking or choice of actions. For example, it still deploys for an old version after an upgrade is confirmed. Preserving uncertainty supported by the evidence is appropriate.
 
 ### Specification
 
@@ -120,7 +120,7 @@ The activation boundary of a learned capability does not match where that capabi
 
 ### Observation-Representation
 
-The decisive world variable never enters the representation the model can access. The system needs measurement, raw evidence, tool feedback, a richer modality, logs, tests, or a structured control object before reasoning can close.
+A feasible channel could have supplied or preserved information that would improve a decision. Test the effect of adding raw logs, measurements, or tool feedback. Any remaining gap beyond all feasible channels is an information limit of the task.
 ::::
 
 If you would rather see how these concepts were first forced out of real engineering failures than how they are defined, read [Engineering Origins of the Six Primitive Mismatches](/docs/engineering-origins-of-six-primitive-mismatches.md). It reads like a discovery log: from large-scale quant sampling and the fight against autoregressive gravity to the corrections made along the way in story generation, financial tasks, and everyday hard problems.
@@ -145,7 +145,7 @@ The project does not assume the reader is an AI researcher. It cares more about 
 ### Start With Intuition
 Tag: Why It Matters
 
-If you want to understand why "the model is useful" and "the model fails on consequential tasks" can both be true, start with "Why It Matters." It explains the most common forms of mediocrity in real tasks and maps the everyday sense that "something is off" onto the six primitive mismatches.
+If you want to understand why "the model is useful" and "the model fails on consequential tasks" can both be true, start with "Why It Matters." It explains common forms of mediocrity in real tasks and maps the everyday sense that "something is off" onto the six primitive mismatches.
 
 ### Read the Cases
 Tag: V4 / V6 / Stock Rec / FW-Insight
@@ -188,10 +188,10 @@ For agents that must keep working over a long horizon, plans, tool calls, observ
 In practice, a hard task should usually pass through a set of intermediate objects before it becomes final prose:
 
 ```text
-input -> task model -> control objects (GKO / GEsO / MSHQ) -> hard state (SGAR) -> validation / audit -> final answer
+input -> task model -> knowledge and execution conditions (GKO / GExO) -> human input as needed (GEsO / MSHQ) -> SGAR verification and commit -> final answer
 ```
 
-These objects may be rubrics, state matrices, hard-state ledgers, dependency graphs, option sets, failure-mode lists, validation checklists, [GKOs](/glossary#gko), [Governed Escalation Objects (GEsOs)](/glossary#geso), or [Minimal Sufficient Human Queries (MSHQs)](/glossary#mshq). They are not there to add process for its own sake. They convert a high-mismatch final-output problem into smaller operations where the model's local strengths become useful again. [Audit engineering](/docs/audit-engineering-failure-localization-control-space-writeback.md) then structures each failure signal into a control delta, so the next round of search does not repeat the same mistake. To see this runtime chain inside a quantifiable framework, read the [Agent Harness Framework](/docs/agent-harness-framework.md).
+Intermediate material may include rubrics, dependency graphs, failure records, and checklists. A [Governed Execution Object (GExO)](/glossary#gexo) tracks the task. [Audit engineering](/docs/audit-engineering-failure-localization-control-space-writeback.md) helps locate unmet conditions. Verified failure facts can enter hard state separately. The task still has to meet its own acceptance criteria. See the [Agent Harness Framework](/docs/agent-harness-framework.md) for measurement methods.
 
 ## Where This Is Going
 

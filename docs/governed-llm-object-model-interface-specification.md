@@ -3,19 +3,21 @@
 **Working Draft v0.1**  
 **Companion Specification to _A Structural Theory of Value Preservation in LLM Systems_**  
 
+The fields and enumerations in this draft define the current interface. Backward compatibility is out of scope for now. Object and evidence version references still support verification and audit.
+
 ---
 
 ## Abstract
 
 This document specifies a unified object model for governed LLM systems. It is designed as the implementation-facing companion to a structural theory of value preservation in LLM systems. The theory identifies six primitive mismatch types—observation-representation, state, fitting-boundary, support, aggregation, and specification mismatch—and argues that high-value LLM systems require mechanisms for preserving task value across observation, representation, capability routing, candidate support, aggregation, evaluation, audit, and state transition.
 
-The present specification defines the objects and interfaces required to make that theory operational. It unifies **Governed Knowledge Objects** (GKOs), **Governed Execution Objects** (GExOs), **Audit Findings**, **Control Deltas**, **Regression Guards**, **Defect Ledgers**, **State Records**, **Transition Contracts**, **Verifier Objects**, and **Evidence Objects** into a single lifecycle. The core flow is:
+This specification unifies **Governed Knowledge Objects** (GKOs), **Governed Execution Objects** (GExOs), **Governed Escalation Objects** (GEsOs), **Audit Findings**, **Control Deltas**, **Regression Guards**, **Defect Ledgers**, **State Records**, **Transition Contracts**, **Verifier Objects**, and **Evidence Objects** in the following lifecycle.
 
 ```text
 Candidate Artifact
   → Audit Finding
   → Control Delta
-  → GKO / GExO / Verifier / State Update
+  → GKO / GExO / GEsO / Verifier / State Update
   → Regression Guard
   → Defect Ledger
   → Hard State Commitment
@@ -191,10 +193,10 @@ Runtime Layer
   State Records, Transition Contracts, Verifier Objects, hard-state commitment
 
 Collaboration Layer
-  Governed Execution Objects and human-AI coordination records
+  Governed Execution Objects, Governed Escalation Objects and human-AI coordination records
 ```
 
-These layers are not separate products. They are distinct roles within a single lifecycle. A failure diagnosed at the diagnostic layer should be able to produce an audit finding. An audit finding should produce a control delta. A control delta may update a GKO, a GExO, a verifier, a guard, or a state record. A verified update may become a committed state transition.
+These layers play distinct roles in a single lifecycle. A diagnosed failure can produce an audit finding. The resulting control delta may revise a GKO, a GExO, a GEsO, a verifier, or a guard. Changes to hard state require verification and commitment under a transition contract.
 
 ---
 
@@ -222,7 +224,7 @@ In object form:
 Artifact
   → AuditFinding
   → ControlDelta
-  → {GKO | GExO | VerifierObject | StateRecord | TransitionContract}
+  → {GKO | GExO | GEsO | VerifierObject | StateRecord | TransitionContract}
   → RegressionGuard
   → DefectLedgerEntry
   → StateTransition
@@ -239,7 +241,7 @@ All governed objects share a common envelope.
 ```json
 {
   "id": "object.unique_identifier",
-  "object_kind": "gko | gexo | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
+  "object_kind": "gko | gexo | geso | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
   "version": "0.1.0",
   "status": "draft | proposed | active | suspended | superseded | deprecated | revoked | archived",
   "created_at": "ISO-8601 timestamp or logical clock",
@@ -525,6 +527,37 @@ artifact_request
 }
 ```
 
+### 7.4 Escalation rules and individual questions
+
+A Governed Escalation Object (GEsO) stores a reusable rule. In addition to the common fields in section 5, it must specify the trigger, missing variable, responsible role, safe default, and condition for resuming work. This example submits a rule through section 18.1. The rule applies only after validation and authorized activation.
+
+```json
+{
+  "operation": "propose_object",
+  "input": {
+    "object_kind": "geso",
+    "object_payload": {
+      "scope": "External publication of project reports",
+      "trigger_condition": "No valid approval for this report version and audience",
+      "missing_variable": "publication_approval",
+      "ask_role": "project_owner",
+      "safe_default": "Keep the report private",
+      "resume_condition": "Verify owner approval for the exact version and audience",
+      "evidence_refs": ["evidence.project.publication_policy.v1"],
+      "revocation_trigger": "Publication policy or approval authority changes"
+    },
+    "source_refs": ["evidence.project.publication_policy.v1"]
+  },
+  "output": {
+    "object_id": "geso.project.publication_approval.v1",
+    "status": "proposed",
+    "validation_messages": []
+  }
+}
+```
+
+When the rule fires, a Minimal Sufficient Human Query (MSHQ) asks for the missing variable in this interaction. For example, “Do you approve sharing report v3 with Client A? It will remain private without approval.” For tracking, use `gexo_type = review_request`, reference the rule and report in `inputs`, and put the question in `objective`. Treat the answer as evidence and verify the respondent’s authority, version, and audience. Publication itself still requires verification under the business contract.
+
 ---
 
 ## 8. Evidence Object
@@ -616,7 +649,8 @@ The corrected bridging sequence is not "mismatch type → eight mechanisms → d
   "confidence": "low | medium | high | confirmed",
   "failure_mode": "short failure-mode label",
   "control_object_ref": "object.id",
-  "control_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | other",
+  "control_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | value_binding_table | other",
+  "repair_object": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard | unknown",
   "mechanism_axis": "specification_reward | observation_availability | belief_representation | dynamics_world_model | action_interface | capability_support | capability_routing | search_execution | unknown | not_operationalized",
   "operationalization_status": "direct | derived | partial | not_operationalized",
   "repair_layer": "agent | training | hybrid | unknown",
@@ -664,6 +698,7 @@ The corrected bridging sequence is not "mismatch type → eight mechanisms → d
   "failure_mode": "value_linking_surface_form_not_grounded",
   "control_object_ref": "value_binding_table.status_column",
   "control_object_type": "value_binding_table",
+  "repair_object": "gko",
   "mechanism_axis": "belief_representation",
   "operationalization_status": "direct",
   "repair_layer": "agent",
@@ -724,7 +759,7 @@ change_observation_channel
   "delta_type": "create_object | update_object | weaken_object | strengthen_object | revoke_object | supersede_object | add_evidence | add_counterevidence | change_priority | change_scope | change_router | change_verifier | change_transition_contract | add_regression_guard | change_rendering_policy | change_search_policy | change_representation | change_observation_channel",
   "source_finding_refs": ["finding.id"],
   "target_object_ref": "object.id",
-  "target_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | other",
+  "target_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | value_binding_table | other",
   "mechanism_axis": "specification_reward | observation_availability | belief_representation | dynamics_world_model | action_interface | capability_support | capability_routing | search_execution | unknown | not_operationalized",
   "operationalization_status": "direct | derived | partial | not_operationalized",
   "repair_layer": "agent | training | hybrid | unknown",
@@ -744,6 +779,8 @@ change_observation_channel
   "revocation_trigger": "conditions under which this delta should be rolled back"
 }
 ```
+
+`repair_object` identifies the governed kind to repair. `target_object_type` describes the affected task structure. On creation, `patch.create.object_kind` must match the selected `repair_object`. For an update, include the rule ID in `target_object_refs` and check its kind before writing. Reserve `unknown` for findings awaiting localization.
 
 ### 10.3 Control Delta Example
 
@@ -906,12 +943,14 @@ It is the memory of system failure. Without a defect ledger, the system risks re
 
 ### 12.1 Defect Ledger Entry Schema
 
+Use `propose_object` to create a `defect_ledger_entry` with status `proposed`. Before opening an entry or counting a recurrence, the ledger writer must independently verify the facts and evidence cited by `representative_findings` and check write authority. Under SGAR, an authoritative write requires a separate transition under section 18.8. Recording a failure leaves the repair outstanding.
+
 ```json
 {
   "id": "defect.unique_identifier",
   "object_kind": "defect_ledger_entry",
   "version": "0.1.0",
-  "status": "open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
   "defect_family": "short stable name for the failure family",
   "description": "description of the defect family",
   "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
@@ -1332,13 +1371,13 @@ This section defines implementation-facing operations. It does not prescribe tra
 
 ### 18.1 `propose_object`
 
-Creates a draft or proposed governed object.
+Submits an object proposal. The system supplies common metadata such as IDs and timestamps. `draft` and `proposed` describe staging. Each stored object follows its own status vocabulary. A proposal cannot activate a rule or commit hard state.
 
 ```json
 {
   "operation": "propose_object",
   "input": {
-    "object_kind": "gko | gexo | audit_finding | control_delta | regression_guard | state_record | transition_contract | verifier | evidence",
+    "object_kind": "gko | gexo | geso | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
     "object_payload": {},
     "source_refs": ["object.id"]
   },
@@ -1372,7 +1411,7 @@ Checks schema validity, required fields, dependency status, conflicts, and activ
 
 ### 18.3 `activate_object`
 
-Moves an object from draft/proposed to active status if validation succeeds.
+Activates only kinds that support `active`, after validation and authorization. Defect ledger entries follow section 12. State records require `commit_transition`.
 
 ```json
 {
@@ -1432,7 +1471,7 @@ Produces control deltas from findings.
 
 ### 18.6 `apply_delta`
 
-Applies an approved delta to the object graph.
+Applies an approved delta to the object graph. For hard state, this operation only stages the change. Commitment requires `commit_transition`.
 
 ```json
 {
@@ -1473,7 +1512,9 @@ Activates a regression guard after validating teeth proof.
 
 ### 18.8 `commit_transition`
 
-Commits a state transition if the transition contract passes.
+Commit only when the transition contract passes. On rejection of a business change, return `committed: false`, set `new_state_ref` and `commit_event_ref` to `null`, and supply `rejection_reason`. Rejection alone says nothing about whether an external action took effect.
+
+Residual routing can select evidence collection, repair, compensation, or escalation. Recording a failure, a block, or an observed external effect requires a separate call. Independently verify the current state, action, observations, and verifier results under the applicable contract. Commit only the verified facts and exclude the rejected business change. Compensation requires its own authorization, execution, and readback verification.
 
 ```json
 {
@@ -1511,6 +1552,7 @@ Returns active objects relevant to a task, state, artifact, or capability.
   "output": {
     "gko_refs": ["gko.id"],
     "gexo_refs": ["gexo.id"],
+    "geso_refs": ["geso.id"],
     "guard_refs": ["guard.id"],
     "verifier_refs": ["verifier.id"],
     "state_refs": ["state.id"]
@@ -1945,6 +1987,7 @@ The canonical object kinds are:
 ```text
 gko
 gexo
+geso
 evidence
 audit_finding
 control_delta

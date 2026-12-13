@@ -5,7 +5,7 @@ path: /framework
 title: Mechanism
 navTitle: Mechanism
 kicker: Explaining why structural ceilings appear
-summary: The framework treats LLM generation as a relationship between probability and task value. Its question is not merely whether the model can write, but why some failures recur so persistently that they remain as structural ceilings even while training keeps improving.
+summary: Derive the limits of a task from what is visible, which actions are allowed, and when choices become final. Test where model probability diverges from task value.
 order: 2
 heroPoints:
   - "LLM mediocrity: fluent, plausible outputs remain concentrated away from high-value regions."
@@ -15,7 +15,7 @@ heroPoints:
 
 ## The Core Question: Does Probability Track Value?
 
-Earlier pages made the judgment first: some problems will not disappear simply because models get stronger; they have already hit a structural ceiling. This page explains why those ceilings appear. The recurring symptom is easy to spot: the answer keeps getting smoother and more persuasive, yet the decisive variable never enters the system.
+A crucial error survives several revisions. Would a better model help? Hold the task rules fixed and list what the system can know and do before commitment. If two indistinguishable cases demand mutually exclusive choices, no system can guarantee success in both. A plateau over a few rewrites does not establish such a bound.
 
 To see why, return to how the model actually works. An LLM generates through probability: at each step it selects the next token, reasoning step, structural move, or tool call based on the current context. Training, reinforcement learning from human feedback (RLHF), preference optimization, and inference-time reasoning all reshape this probability distribution. **None of them, however, give the model direct access to the real utility function of the current task.**
 
@@ -38,7 +38,7 @@ Under the available budget, reachable candidates remain concentrated in outputs 
 “Autoregressive mediocrity” is no longer used as a mechanism term. Autoregressive chain factorization can encode global constraints exactly. When a local proxy, finite search, or irreversible commitment diverges from global completion value, the diagnosis is aggregation mismatch. When the current model and decoder concentrate probability mass on common, low-value regions, the diagnosis is primarily support mismatch, which may be nicknamed “autoregressive gravity.”
 
 ### [Local alignment](/glossary#local-alignment)
-Tag: the common practical state
+Tag: a common practical state
 
 The model's local continuation tendencies align with part of the task value. It can compress, rewrite, enumerate, compare, outline, and produce useful fragments. But global success may still depend on hidden state, long-range dependency, the true objective, or validation.
 
@@ -63,17 +63,17 @@ Inference-time reasoning works similarly. Chain-of-thought, search, reflection, 
 
 The consequence is not pessimism. It is calibration. Training and inference-time reasoning expand the region where probability and value are locally aligned, but they do not remove the need to ask whether the current representation actually contains the task's decisive variables.
 
-## Why Multi-Agent Collaboration Does Not Automatically Escape LLM Mediocrity
+## How far ahead can thinking and agents look?
 
-Many people assume that if a single model is prone to mediocrity, multiple agents can escape it by discussing, critiquing, dividing roles, and voting. That works only when multi-agent collaboration actually introduces a new control space, external state, validation mechanism, or genuinely differentiated strategy. Otherwise, it often amounts to repeating the same generative process many times.
+**Thinking uses a limited number of tokens to explore consequences that could change a choice.** Should the opening of a mystery say that the witness “saw” or “heard” something? A quick check of sight lines, testimony, and possible endings may reveal a wall between the witness and the suspect. That constraint helps the model choose an opening. Fully drafting every ending may be both unnecessary and out of budget.
 
-If several agents share roughly the same model, corpus priors, reward shaping, and task representation, their collaboration is mechanistically closer to **repeated sampling**. Even when labeled proposer, critic, judge, and executor, they are still searching on the same probability landscape. This can improve average quality, reduce obvious errors, and make the output more complete or robust, but it does not automatically change the fact that high-value solutions may still lie outside the high-probability region.
+Even without a new observation, reasoning over a draft can reveal a contradiction missed on the first pass. This makes better use of existing material. If an external outcome is hidden until after commitment, exploring the possibilities still cannot reveal which one will occur.
 
-The same limitation applies to multi-persona collaboration. Giving one model identities such as conservative, radical, user advocate, or architect can lengthen the sampling path and create more local perturbations and mutual corrections. But if those personas are not tied to different information sources, state access, control objects, or validation criteria, the apparent dialogue is often just one autoregressive trajectory stretched into several entangled ones. A longer path does not mean escape from autoregressive gravity.
+An agent can explore timelines, spatial relationships, and testimony in separate branches, retrieve documents, or run tests. Wider exploration makes it important to separate evidence from hypotheses. Three roles citing one statement still supply one source. A single timestamp can overturn an assumption shared by ten branches.
 
-The key point is this: **lengthening the sampling path is not the same as changing the search space; increasing the number of roles is not the same as changing the value function.** If the real bottleneck is an aggregation, state, support, specification, or fitting-boundary mismatch, then more agents often expose the mismatch more thoroughly rather than repair it. They may make a mediocre answer more persuasive, or a cluster of middling answers more consistent, while still failing to reach the decisive structure.
+**How should noise be filtered?** List the available actions. Merge duplicates, remove obsolete versions, and keep assumptions tied to the branches in which they apply. A counterexample that rules out a choice can matter even if it appears only once. When two cases demand different decisions, a summary must preserve enough evidence to distinguish them.
 
-Therefore, multi-agent collaboration is not a sufficient condition for escaping LLM mediocrity. It becomes a real governance mechanism only when it genuinely rewrites the task into a different control problem by introducing explicit external state, validation loops, [Governed Knowledge Objects (GKOs)](/glossary#gko), differentiated tool permissions, structured control spaces, or minimal human intervention points such as a [Minimal Sufficient Human Query (MSHQ)](/glossary#mshq).
+Measure what exploration discovered, what survived until commitment, and how the decision changed. First compare filters on the same candidate pool. Then compare direct reasoning and an agent under equal total budgets, charging for reading, filtering, and verification. The cost of a bad decision determines how much a small improvement is worth.
 
 ## The Six Primitive Mismatches
 
@@ -84,9 +84,11 @@ The [six primitive mismatches](/glossary#six-primitive-mismatches) are not an at
 
 Deployed local proxies, finite search, or irreversible commitments do not reliably recover global completion value. Stories, code architecture, strategy, customer communication, and complex reasoning often depend on long-range coordination, delayed payoff, or coupled constraints. The mismatch is architecture-independent; autoregression is only one possible sequential implementation.
 
+This distinction matters for aggregation. **The next token that makes the whole answer work may depend on a continuation that is still hidden.** When the model controls the ending, it can plan ahead, search branches, or revise the opening. When an external constraint can only be learned after an irreversible choice, beating the original bound requires changing what is observable or when the choice becomes final.
+
 ### Support
 
-The high-value answer is hard to reach under the current model, search operator, and budget. It may involve low-salience evidence, a minority frame, a rare structure, a counterintuitive option, or an unusual boundary condition. “Autoregressive gravity” is only an empirical nickname for this concentration of probability mass, not an architectural theorem.
+Under the given model, search method, and budget, candidate sets rarely contain any acceptable solution. Measure the chance of at least one hit separately from success at delivery. If good candidates regularly appear and then get rejected, examine the selection criteria and ranking procedure.
 
 ### State
 
@@ -150,14 +152,14 @@ The same discipline also prevents taxonomy inflation. If a proposed new failure 
 
 ## The Governance Object System: From Diagnosis to Control
 
-The mechanism layer tells us why a task gets stuck. To land that in engineering, we also need a set of objects that translate diagnosis into action. This project uses four core objects. Together they stitch mismatch diagnosis, control action, and human governance into one executable chain:
+After diagnosis, establish which evidence is usable, who has authority to act, and when a person needs to decide. The following records serve different parts of that process.
 
 - **[Governed Knowledge Object (GKO)](/glossary#gko)**: stores task-specific control knowledge, including verified claims, conditions, priorities, strength, lifecycle, conflicts, and revocation rules. The GKO is the smallest storage unit of [Knowledge Governance](/glossary#knowledge-governance) and corresponds to the object model in the [Governed LLM Object Model and Interface Specification](/docs/governed-llm-object-model-interface-specification.md).
+- **[Governed Execution Object (GExO)](/glossary#gexo)** records a task, its dependencies, permissions, and acceptance criteria.
 - **[Governed Escalation Object (GEsO)](/glossary#geso)**: defines when the agent should ask a human, whom to ask, what to ask, and what it can do while waiting. It turns "escalate to a human" from a slogan into a reusable protocol object.
-- **[Minimal Sufficient Human Query (MSHQ)](/glossary#mshq)**: instantiates a GEsO in one concrete interaction and asks only for the minimal variable needed to restore autonomy.
-- **[State-Governed Agent Regime (SGAR)](/glossary#sgar)**: renders a minimally sufficient local solving surface from globally authoritative state, composes stages through public contracts, evidence, decisions, and residuals, and commits only verified public deltas as progress. See the [SGAR working draft](/docs/state-governed-agent-regime-for-governed-llm-systems.md).
+- **[Minimal Sufficient Human Query (MSHQ)](/glossary#mshq)** is the concrete question that asks for just what is needed to unblock the current decision.
 
-One way to read how the four relate: a GKO stores "what should be known," a GEsO stores "when to ask," an MSHQ is one instantiation of a GEsO, and SGAR renders the current local problem from these authoritative objects and commits verified observations, decisions, residuals, and state deltas back to the external hard-state layer.
+**[The State-Governed Agent Regime (SGAR)](/glossary#sgar)** describes how these records guide execution. If a step fails validation, reject its proposed business change. Use the residual between the target and the evidence to select evidence gathering, repair, compensation, or escalation. Verified failure facts and blockers can be committed under their own conditions. The original task remains open. See the [SGAR working draft](/docs/state-governed-agent-regime-for-governed-llm-systems.md).
 
 ## Where Autoregression Is Extraordinary
 
@@ -206,7 +208,7 @@ These methods share one core move: **do not let the model slide through the raw 
 ### Dense Sampling, Decomposition, Recombination, Then Validation
 Tag: support mismatch / escaping local optima
 
-When the high-value answer lives in the low-probability tail, asking directly for the final answer tends to pull the model back toward familiar modes. A better move is to sample heavily under autoregressive generation, collect many candidates, select the locally promising ones, and decompose them into fragments, structures, strategies, or turning points before recombining them across samples.
+When direct generation rarely reaches an acceptable answer, compare two strategies on equal budgets. One draws more samples. The other recombines fragments, structures, or turning points from different candidates. Track the chance of at least one acceptable candidate, delivered success, and total cost for each.
 
 The value of this step is not merely better collage. It is a way to extract hard high-sigma experience that usually remains implicit: rare but effective structures, hidden constraints, non-obvious transitions, unusual failure modes, or high-value expressive moves. Once extracted, those patterns should be validated back against the sample pool and against fresh generations to see whether they actually raise value in a stable way.
 
@@ -219,7 +221,7 @@ Tasks such as stories, long-form writing, course design, or complex proposals of
 
 In practice, this means constructing a control space first: character arcs, conflict gradients, thematic constraints, scene beats, reveal order, forbidden cliches, and evaluation rubrics. Then the model generates the story or artifact under that control space, and a relatively more reliable evaluation task checks whether the result drifts, becomes generic, violates setup, or collapses into cliche.
 
-If the result is weak, do not immediately rewrite the whole output. Modify the control space itself. This exploits the asymmetry between generation and evaluation: producing a truly excellent artifact may be unstable, but spotting defects, detecting cliche, and checking constraint violations is often much easier. A task in the LLM-mediocrity regime is thus rewritten into a sequence of positive-alignment tasks.
+If candidates improve while the delivered result stalls, check whether the evaluator can identify good candidates and whether recombination breaks dependencies. Expand the search or recombine more material only when the gain at delivery warrants the extra cost.
 
 ### Search in Control Space, Not Only in Output Space
 Tag: the most general method

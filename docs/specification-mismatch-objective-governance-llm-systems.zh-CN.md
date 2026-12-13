@@ -722,12 +722,12 @@ Better aggregation → more coherent realization of the wrong plan.
 Better audit → more efficient enforcement of the wrong rubric.
 ```
 
-这是超加性失败的中心机制。
+这些例子说明规格可能影响其他站点的修复收益。修复耦合并不推出损失超加。后者需要在指定的损失尺度上，分别开关两类失配做 2×2 对照，见[结构理论第 6 节](./structural-theory-value-preservation-llm-systems.zh-CN.md#6-修复算子耦合与超加性失败)。
 
-令 `R_i` 是其他站点的修复算子。它的价值取决于输出被什么目标选择：
+令 `R_i` 是其他站点的修复算子。固定任务和预算，在每种代理目标 `Ũ` 下对照启用和停用修复时的真实效用。该差值衡量最终收益。若要定位局部修复耦合，还要测量站点 `i` 的保真度变化。
 
 ```text
-Effect(R_i) = Effect(R_i | Ũ faithful to U)
+Effect(R_i | Ũ) = E[U | R_i on, Ũ] - E[U | R_i off, Ũ]
 ```
 
 当 $\tilde{U}$ 严重偏离时：

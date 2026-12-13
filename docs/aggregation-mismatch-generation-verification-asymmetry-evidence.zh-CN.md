@@ -20,7 +20,7 @@
 3. **失败不能简单归因于不会 XOR 或不能输出长序列。** 纯复制和单位置 XOR 检查均为 45/45；周期任务在小规模上也可以稳定完成。
 4. **生成—验证差异不是无条件能力排序。** 候选审计同时获得额外结构，并使用不同输出接口，因此证据支持的是“候选条件下的审计相对从零构造具有巨大优势”，而不是“验证在所有任务上普遍比生成容易”。
 5. **Artifact-v4 收窄了机制解释。** 足够正确答案 bits 使周期构造近乎恢复，但等量随机位置 bits 不弱于结构 cut-set；候选 full rewrite 没有改善，audit 才大幅恢复；独立 1800 秒预算也只在较短实例上接近恢复。
-6. **Artifact-v5 把 planning 与 delivery 分开。** 给定权威 plan 时，原生 patch 相对 rewrite 高 41.7 个百分点；自行推断 plan 时只高 2.1 个百分点且未建立端到端优势。稳定编辑工具能改善交付，但不能自行修复规划。
+6. **Artifact-v5 把 planning 与 delivery 分开。** 原轮给定权威计划时，原生 Patch 领先 41.7 个百分点，自推计划时领先 2.1 个百分点。后续复验未确认稳定交付优势。
 7. **Artifact-v6 把问题推进到 Agent 控制面。** scheduler–ledger–renderer 组合、plan-error 路由和 governed commit 分项通过；但 delivery-error 的两个模型 re-emit 策略均为 0/24。
 8. **Artifact-v7 收窄了恢复机制。** requested topo order 与 located receipt 都是正向但未过确认门；deterministic plan compiler 在 48/48 个冻结案例上通过采用门，保护项违规为 0。
 9. **Artifact-v8 确认了 runtime ownership 与 semantic addressing。** readiness–ledger–staged-interaction 相对 static 提高 59.4 个百分点，但 token 约 7×；semantic ID 相对物理 index 提高 31.25 个百分点；local verifier 受 ceiling 限制，density crossover 未过门，compiler 双路径 64/64 通过。
@@ -219,19 +219,18 @@ C 不是单位置判断。模型仍需检查整个候选，只是不再负责从
 
 ### Artifact-v5 对原生 Agent 接口的裁决
 
+> **V5 后续复核（2026-12-13）**　V5 的 `delivery_only` 是原始数据丢失后从日志重建的历史裁决。保留完整事件的同协议复验未再通过交付优势门，现有证据不足以确认稳定优势。另行增加难度的 [V5b](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) 受天花板限制。两次结果均不能证明等效。自行推断计划时，两臂的成功率仍很低。
+
 V5 在 48 个预分配实例、$`N\in\{96,384\}`$、$`k\in\{1,10,20\}`$ 上完成
 288/288 个 run，使用稳定原生 patch/rewrite 工具：
 
 | 对照 | Patch | Rewrite | 配对差与 95% interval | 裁决 |
 |---|---:|---:|---:|---|
 | Infer：模型自行推断共享 plan | 2/96 | 0/96 | +0.021 [0.000, 0.063] | 未建立端到端优势 |
-| Oracle：给定同一权威 plan | 46/48 | 26/48 | +0.417 [0.271, 0.563] | 建立条件性交付优势 |
+| Oracle：给定同一权威 plan | 46/48 | 26/48 | +0.417 [0.271, 0.563] | 原轮通过，复验未通过 |
 
 Oracle 对照的精确 sign-flip $p=1.10\times10^{-5}$，infer 对照为 $p=1$。
-因此，数据支持的是“正确 plan 下 patch 减少交付暴露”，而不是“patch 工具普遍提高
-端到端成功”。V5 的原始正式 JSONL 与完整事件 payload 未保留；endpoint 表由完整
-日志按冻结 spec 重建，所以最终成功、失败类和配对 endpoint 效应可引用，精确
-repair-call、latency/token 与实际逐 run payload ratio 不可引用。
+原始正式 JSONL 和完整事件未保留。上述端点与配对统计由完整日志按冻结设计重建，只可用作历史对照，无法据此恢复精确的修复调用次数、延迟、token 及每次运行的实际载荷比。
 
 ---
 
@@ -309,7 +308,7 @@ repair-call、latency/token 与实际逐 run payload ratio 不可引用。
 - 外部化足够正确 bits 或可执行 compact state 是有效干预方向。
 - 候选只有接入 audit/verifier 操作时才出现巨大优势；仅要求 candidate-conditioned full rewrite 没有改善。
 - 更多独立预算会部分恢复，但恢复强烈依赖长度。
-- 给定同一权威 edit plan，稳定原生 patch 接口在 V5 中显著优于完整重写。
+- V5 给定同一权威计划时观察到的原生 Patch 交付优势在同协议复验中未再通过门槛。
 - 更换为稳定 patch 工具并不足以自动改善错误的 plan inference。
 - 依赖调度复合包、plan-error 路由与 governed commit 在 V6 中具有分项工程证据。
 - 正确 plan 已知时，V7 的 deterministic compiler 在冻结 48 个案例上通过采用门。

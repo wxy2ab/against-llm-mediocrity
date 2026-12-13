@@ -287,7 +287,7 @@ C^*-J(\theta,\mathcal H)
 
 ### 5.2 经验前沿与下界
 
-真实的 $C_\theta$ 通常不可知。实验只能在已测试 Harness 集合 $\mathfrak H_{test}$ 上形成经验前沿：
+固定任务分布、模型、外部能力基座和预算 $(D,\theta,X,b)$。从允许的 Harness 设计中选出包含基准配置的有限子集 $\mathcal H_0\in\mathfrak H_{test}\subseteq\mathfrak H$。用各配置的样本估计值计算经验前沿。
 
 ```math
 \widehat C_\theta
@@ -296,16 +296,26 @@ C^*-J(\theta,\mathcal H)
 \widehat J(\theta,\mathcal H)
 ```
 
-于是：
+经验前沿与基准配置的样本估计值之差为
 
 ```math
-\widehat G_H(\theta,\mathcal H)
+\widehat G_H(\theta,\mathcal H_0)
 =
 \widehat C_\theta-
-\widehat J(\theta,\mathcal H)
+\widehat J(\theta,\mathcal H_0)
 ```
 
-是当前已测试空间内的经验 Harness gap。在忽略估计误差时，它只是对真实能力兑现缺口的下界；新的 Harness 可能继续提高经验前沿。
+**下界关系适用于总体期望。** 已测配置都属于允许集合，因此
+
+```math
+0\le
+\max_{\mathcal H\in\mathfrak H_{test}} J(\theta,\mathcal H)-J(\theta,\mathcal H_0)
+\le C_\theta-J(\theta,\mathcal H_0).
+```
+
+有限样本的经验缺口可能超过真实缺口。例如，若仅允许两个配置，真实成功率都为 50%，各测一次可能出现一个成功、基准失败。样本差为 100 个百分点，真实缺口为 0。
+
+实践中可在开发集上选定配置，再在独立留出集上与基准逐任务配对比较，报告差值与不确定性。若要给出统计下界，可按抽样设计计算该差值的单侧置信下限，并注明置信水平。
 
 ### 5.3 Harness leverage、Model leverage 与互补项
 
@@ -1254,11 +1264,11 @@ C^*-J=(C^*-C_\theta)+(C_\theta-J)
 
 **不代表：** $C_\theta$ 已经可观测，或模型与 Harness 的内部贡献天然可加。
 
-### 命题 2：经验前沿只给出 Harness gap 的下界（T）
+### 命题 2：已测子集上的总体期望差给出 Harness gap 的下界（T）
 
-已测试配置的最大值不超过真实可达前沿，因此新的 Harness 仍可能继续提高表现。
+在 §5.2 的固定条件下，已测子集内的最大总体期望减去基准配置的总体期望，不超过全部允许配置上的真实能力兑现缺口。
 
-**撤销条件：** 若把经验最大值误称为真实绝对上限，则该主张失效。
+**适用边界。** 若改用样本估计值，或比较不同预算、任务分布下的结果，上述不等式不再有保证。
 
 ### 命题 3：Bridge 与 ASO 是不同的功能瓶颈（S）
 

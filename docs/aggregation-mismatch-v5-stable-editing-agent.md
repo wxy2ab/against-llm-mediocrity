@@ -1,13 +1,15 @@
 # Aggregation Mismatch Artifact-v5: Stable Editing Agents, Patch Delivery, and the Planning Bottleneck
 
-**Subtitle: Native Patch beats full-object Rewrite after the plan is known, but changing the write tool alone does not solve the end-to-end Agent task**<br>
+**Subtitle: Native Patch delivery and plan inference in the original run and its same-protocol replication**<br>
 **Status: Research evidence report v1.0**<br>
 **Data cutoff: July 28, 2026**<br>
 **Evidence scope: One DeepSeek-V4-Flash deployment configuration; Chinese prompts; 48 synthetic GF(2) repair instances; 288 evaluated Agent arms**<br>
 **中文：** [聚合失配 Artifact-v5：稳定编辑 Agent、Patch 交付与规划瓶颈](./aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)<br>
 **Bilingual synchronization rule:** Keep condition names, sample sizes, statistical results, evidence-quality limits, and claim boundaries aligned across both versions.
 
-> **Later replication note (added November 2026):** The oracle-plan delivery result in this report (Patch 46/48 versus Rewrite 26/48) was not reproduced at the same magnitude in later runs. Wave34's V5b (the harder oracle-delivery grid) gave Patch 48/48 and Rewrite 45/48, which is ceiling-limited and cannot adjudicate (see [Wave34 and cross-configuration probes](./aggregation-mismatch-wave34-and-cross-configuration-probes.md)); the [V1–V25 overview](./aggregation-mismatch-v1-v25-and-supplementary-experiments.md) also notes that the event-stream replication raised oracle Rewrite and weakened the old delivery-only narrative. Together with the loss of this generation's original formal data (see Section 7), V5-C2 should be cited as a historical result rather than an established conclusion.
+> **V5 follow-up review (2026-12-13).** The original `delivery_only` verdict came from a log reconstruction after the raw records were lost. A repeat of the same protocol with full event retention failed the delivery-advantage gate. Evidence for a stable advantage is insufficient. The separate, harder [V5b study](./aggregation-mismatch-wave34-and-cross-configuration-probes.md) ran near ceiling. Neither result establishes equivalence. Success remained low in both inferred-plan arms.
+>
+> The original comparison was Patch 46/48 versus Rewrite 26/48. Section 7 describes the reconstruction. The report below preserves the original verdict and recommendations. Cite them alongside the [updated synthesis](./aggregation-mismatch-v1-v25-and-supplementary-experiments.md).
 
 ---
 
@@ -20,7 +22,7 @@ Every paired condition shares the same candidate, plan, verifier, 300-second epi
 - Patch arm: native `file_edit_batch`
 - Rewrite arm: native `file_write`
 
-The 288-arm confirmatory matrix produces a split verdict:
+The reconstructed 288-arm matrix below preserves the original statistical verdicts.
 
 | Comparison | Patch | Rewrite | Patch − Rewrite | Verdict |
 |---|---:|---:|---:|---|
@@ -29,7 +31,7 @@ The 288-arm confirmatory matrix produces a split verdict:
 
 The oracle comparison has 21 positive instance pairs, one negative pair, and 26 ties. Its exact sign-flip value is $p=1.10\times10^{-5}$. The inferred-plan effect does not meet the preregistered +10-point minimum effect, its interval includes zero, and its sign-flip value is $p=1$.
 
-The correct conclusion is:
+The original run yielded the following observation.
 
 > **Under the frozen DeepSeek-V4-Flash artifact-v5 protocol, once a correct plan is supplied, native batch Patch delivery is more reliable within budget than full-object Rewrite in the tested cells.**
 
@@ -76,7 +78,7 @@ delivery_only
 insufficient_evidence
 ```
 
-Artifact-v5 lands at `delivery_only`.
+The original verdict was `delivery_only`. The same-protocol replication failed V5-C2, leaving a stable delivery advantage unconfirmed.
 
 ---
 
@@ -152,7 +154,7 @@ Only one of the 48 paired instances favors Patch; 47 are ties. The effect fails 
 
 This is not evidence that the write interfaces are equivalent. It is a floor-limited end-to-end comparison: if the shared plan is wrong, neither write tool can produce the correct final object.
 
-### 3.2 Patch Delivery Is Stronger When the Plan Is Correct
+### 3.2 Supplied-plan delivery in the original run
 
 O-P-A succeeds on 46/48 runs; O-R-A succeeds on 26/48. The paired result is:
 
@@ -162,7 +164,7 @@ O-P-A succeeds on 46/48 runs; O-R-A succeeds on 26/48. The paired result is:
 p=1.0967\times10^{-5}.
 ```
 
-This passes the preregistered minimum-effect, interval, and sign-flip gates.
+The original run passed the preregistered minimum-effect, interval, and sign-flip gates. The same-protocol repeat with full event retention failed the delivery-advantage gate.
 
 Failure classes also fit a delivery interpretation:
 
@@ -228,7 +230,7 @@ But the infer conditions require the first factor as well. When planning is almo
 
 Three conclusions follow:
 
-1. **The conditional theory is not contradicted.** Its correct-plan assumption is exactly where the oracle result is positive.
+1. **A correct plan is a condition for comparing delivery.** The advantage observed under this condition in the original run did not replicate reliably.
 2. **The end-to-end claim fails.** A real Agent needs planning and plan validation, not only a better editor.
 3. **Tool substitution is not architecture.** A Patch tool can execute a bad plan more faithfully; it cannot make that plan correct.
 
@@ -240,13 +242,13 @@ Three conclusions follow:
 |---|---|---|---|
 | v3 | One-shot text; one sparse edit; long objects | Infer +21.7 pp; oracle +40.8 pp | DeepSeek-specific Patch superiority under the frozen protocol |
 | v4 | Shorter objects; five-edit candidate | +1.9 pp, interval includes zero | No unconditional transfer to shorter or denser repair |
-| v5 | Native tool Agent; shared plan | Infer +2.1 pp failed; oracle +41.7 pp passed | Correct-plan delivery advantage only |
+| v5 | Native tool Agent with a shared plan | Original inferred-plan +2.1 pp failed, supplied-plan +41.7 pp passed | Supplied-plan advantage failed on replication |
 
-The results are not contradictory. Together they support a conditional routing law:
+These results suggest a testable routing rule.
 
 > Patch is favored when the plan is correct, the change is sparse enough, the object is long enough relative to addressing overhead, the executor is reliable, and the verifier can govern commit.
 
-Outside those conditions, regional or full Rewrite may be appropriate. The experiment calibrates one part of this law; it does not make it universal.
+Outside those conditions, regional or full Rewrite may be appropriate. Validate the rule on the target configuration before adoption.
 
 ---
 
@@ -320,7 +322,7 @@ The v5 artifact loss is itself an engineering lesson. An Agent evaluation should
 - verifier witness;
 - commit or rollback result.
 
-Endpoint logs are enough for the current delivery verdict, but not for complete process-mechanism analysis.
+Endpoint logs recover the original counts. They cannot reconstruct the full process or establish a stable delivery advantage.
 
 ---
 
@@ -349,15 +351,15 @@ Repeat labels within a duplicated infer prompt do not affect the per-instance tw
 
 The machine-readable summary therefore sets exact repair and total API counts to `null`, and marks V5-C4 as `not_adjudicated_floor_or_missing_payload_telemetry`.
 
-This is a meaningful artifact weakness, but it does not reverse the endpoint counts. If v5 is promoted from supporting evidence to a paper-defining result, the highest-value replication is the same frozen design with durable native event retention.
+The original endpoint counts stand. A subsequent repeat of the frozen design retained native events and did not confirm the supplied-plan delivery advantage.
 
 ---
 
-## 8. What v5 Does and Does Not Establish
+## 8. Conclusions after replication
 
 **Supported**
 
-- Native Patch delivery can retain a large advantage over full-object Rewrite after a correct plan is supplied.
+- With a correct plan supplied, the original native Patch delivery advantage did not replicate reliably.
 - A planning bottleneck can mask a downstream interface advantage in end-to-end Agent success.
 - Agent evaluation should report stage-conditional reliability, not only one final success rate.
 - Plan validation and write-interface routing are separate engineering responsibilities.
@@ -387,9 +389,7 @@ This is a meaningful artifact weakness, but it does not reverse the endpoint cou
 
 ## 10. Conclusion
 
-Artifact-v5 gives a narrower and more useful result than “Patch beats Rewrite”:
-
-> **A stable native Patch path can make correct plans substantially more reliable to deliver, but an Agent still needs a reliable planner and a plan-verification gate before that advantage can improve end-to-end outcomes.**
+The supplied-plan Patch advantage observed in the original run did not pass the gate again in the same-protocol repeat with full event retention. Both interfaces had very low success when plans had to be inferred.
 
 The engineering prescription is therefore:
 
@@ -401,7 +401,7 @@ verify the plan
 + commit or roll back
 ```
 
-Patch is a conditional delivery advantage. Planning governance is what allows that advantage to become an Agent advantage.
+Verify plans first, then measure delivery performance for each interface. The evidence establishes neither stable native Patch superiority nor equivalence.
 
 ---
 

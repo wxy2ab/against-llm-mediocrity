@@ -1,7 +1,8 @@
 # The Working Set at Commit Time: From Thinking to Agents
 
 **Status: Working paper v0.1** (draft; not yet listed in the README or the site index)  
-**Date: 2026-11-11**  
+**Original draft** 2026-11-11 · **Revised** 2026-12-13
+
 **Related documents:**
 
 - [中文版](./commit-time-working-set-from-thinking-to-agents.zh-CN.md)
@@ -14,42 +15,42 @@
 
 ## Abstract
 
-How good a generation can be depends on what the system has to go on at the moment it makes a commitment it cannot take back. This paper calls that content the **working set at commit time** and uses it to compare three ways of generating. Direct output can rely only on the task representation and the prefix already written. Thinking (the model's internal reasoning) adds a draft of its own before the commit; what it adds is computation, but only as much as a single context and budget can hold. An agent can spread computation over several contexts and allocate budget as needed, and before the commit it can also bring in external observations, independent checks, and committed intermediate state.
+**Thinking uses a finite budget to work out consequences that could change the next choice.** A model can spend tokens deriving intermediate results, drafting possible continuations, comparing candidates, and looking for counterexamples before it commits. The possible continuations usually outnumber the ones it can inspect. Choosing what to explore is part of the problem.
 
-Four conclusions follow:
+An agent can spend more, explore branches in separate contexts, and obtain feedback from files and tests. The improvement may be small. The same search that uncovers a critical constraint can also produce duplicates, stale assumptions, and conflicting accounts.
 
-1. Thinking cannot raise the task's information-theoretic ceiling. How far it gets below that ceiling is limited by the effective computational capacity of a single context: when the budget can expand only 5 approaches, approaches 6 through 20 are not covered.
-2. An agent's gain over thinking is of two sorts. One is a difference in degree: more computation that can be allocated freely. Thinking with enough budget and suitable training can catch up in principle. The other is a difference in kind: new information. Thinking cannot provide it however long it runs.
-3. An external structure that neither brings new information nor enlarges effective computation is only repeating thinking.
-4. Iteration pays only when each round brings new information, an independent verdict, or a persistent object.
+The **working set at commit time** is the material actually available for the decision. To judge whether extra work paid off, ask three questions. Did exploration find anything that could change the choice? Did filtering preserve it? Did the resulting decision improve enough to justify the additional cost?
 
-Together these conclusions give a division of responsibility. When the decisive information is not in the input, the agent's main job is to obtain observations and feedback. When the information is in the input but exceeds the effective capacity of a single call, the main job is to construct and organize information. When neither holds, an agent can add very little.
-
-This is a draft to be tested. Section 8 gives three experimental designs with falsification conditions, and Section 9 states the current evidence level of each claim.
+Section 3 separates the information bound from performance under limited computation. Section 6 examines filtering and stopping. Section 8 proposes four experiments, and Section 9 records the status of the claims.
 
 ---
 
-## 1. Starting Point: Why Expanding First and Then Writing Helps
+## 1. Which tokens are worth generating in advance?
 
-The current definition of aggregation mismatch is that deployed local proxies, bounded search, or irreversible commitment deviate from global completion value. Autoregressive chain factorization can represent any joint distribution exactly, so it is not the cause. The cause is two things: the conditional distribution the model has learned is only an approximation, and content cannot be taken back once it is written.
+The model’s conditional distribution determines the most likely next token. The best next token for the task depends on how well the whole output can turn out after that choice. Several options may be equally good. Here, making the next token easier to predict means improving the chance of choosing one of them or reducing the loss from a mistake.
 
-In direct output, the conditional distribution used to write token `t` must implicitly account for every way the rest could be written. That is a demanding requirement, and it is where approximation error enters. Thinking does something different: it first writes out one complete version, then generates the final output conditioned on it. The implicit "account for every continuation" is replaced by one concrete draft. The [Audit Engineering](./audit-engineering-failure-localization-control-space-writeback.md) paper calls this the prefix-completion asymmetry: a complete candidate exposes interfaces, contradictions, and dependencies that were not yet visible during first-pass generation.
+Let `h` denote the visible history at commitment and `a` an admissible next token or action. For fixed objectives, information, and permissions, let `Q(h,a)` be the expected task value of the best feasible continuation policy after that choice. Regret measures the value lost by choosing `â` instead of a best feasible action.
 
-To be precise, thinking does not remove the fact that the current choice depends on the full sequence. The draft is itself written token by token with the same local proxy. What thinking changes is the commitment structure:
+```math
+R(h,\hat a)=\max_{a\in\mathcal A(h)} Q(h,a)-Q(h,\hat a).
+```
 
-- choices made in the draft are not delivered and can be overturned;
-- the final output is conditioned on one complete candidate.
+On small tasks with an exact evaluator, compare regret directly across conditions. In open-ended writing, independently judged final quality and regression rates usually serve as proxies. A model can be more confident in a token and still choose poorly.
 
-The cost is anchoring. One draft usually represents one structural basin, and the final output inherits its frame. The [across-scales](./aggregation-mismatch-across-scales-from-single-call-reasoning-to-agent-trajectories.md) paper calls this semantic prefix lock-in.
+Consider whether to open a story with “the witness saw” or “the witness heard.” Thinking can work through sight lines, testimony, and possible endings. Discovering a wall between the two people can change the ranking of openings before the entire story has been drafted. [Audit Engineering](./audit-engineering-failure-localization-control-space-writeback.md) also discusses contradictions that are easier to spot once a complete candidate exists.
+
+There are two sources of unseen continuations. The model can draft material it controls in advance. If an external constraint appears only after an irreversible commitment and no action is optimal in every indistinguishable case, internal reasoning can compare consequences but cannot identify which case will occur. See [Aggregation Mismatch and Compositional Governance, Section 4](./aggregation-mismatch-compositional-governance-llm-systems.md).
+
+Exploration carries a risk too. The first draft can anchor later reasoning to a faulty assumption, a form of [semantic prefix lock-in](./aggregation-mismatch-across-scales-from-single-call-reasoning-to-agent-trajectories.md).
 
 ---
 
 ## 2. The Working Set at Commit Time
 
-A **commit** is the delivery of an output or the execution of a state transition that cannot be taken back. The **working set at commit time** `W_c` is everything the call that makes this commit can rely on. Split it into five parts:
+A **commit** delivers an output or performs a state transition that cannot simply be withdrawn. The five sources below supply material. Let `F_c` select, organize, and retain material for the current decision. It may simply pass through everything available.
 
 ```math
-W_c = Z \cup D \cup O \cup A \cup S
+W_c = F_c(Z,D,O,A,S)
 ```
 
 | Symbol | Content | Source |
@@ -60,63 +61,61 @@ W_c = Z \cup D \cup O \cup A \cup S
 | `A` | Assessments: conclusions from checking a candidate | Another context, or an external verifier |
 | `S` | Committed state: verified decisions, results, and open items | Left by earlier rounds |
 
-The three ways of generating differ in which parts `W_c` contains:
+The following modes have access to different sources. Each commit can draw only on material still available at that point.
 
-| Mode | Composition of `W_c` | Resource added over the previous row |
+| Mode | Material available for `W_c` | Resource added over the previous row |
 |---|---|---|
 | Direct output | `Z` and the prefix already written | None |
 | Thinking | `Z`, `D` from a single context | Computation, limited to a single context and budget |
-| Agent | `Z`, `D` from several contexts, `O`, `A`, `S` | Scalable computation, information, independence, persistence |
+| Agent | `Z`, drafts `D` across contexts, and `O`, `A`, `S` when available | Branching computation, external signals, separate review, persistence |
 
-`W_c` is a task-level concept. It describes what the system can get hold of at commit time, not attention weights inside the model. Being in the working set is not the same as being used; the more content there is, the heavier the dilution. Section 5 handles this.
+`W_c` records what is available at commitment. One branch may discover critical evidence that is discarded during merging. Even retained evidence may fail to influence the final decision. Section 6 distinguishes these failures.
 
 ---
 
 ## 3. The Limits of Thinking
 
-### 3.1 It Adds Computation, Not Information
+### 3.1 Self-generated tokens and the information bound
 
-The draft `D` is generated from the model parameters, `Z`, and sampling randomness, whether it comes from one context or several. Given `Z`, it carries no new information about the world:
+Fix the model parameters and calling policy. Let drafts `D` depend only on `Z`, the fixed parameters, and randomness conditionally independent of the world given `Z`. Exclude tools, external hints, and other side channels during generation. Drafts may span several contexts. Under these conditions,
 
 ```math
 I(D; S_{\text{world}} \mid Z) = 0
 ```
 
-Let `V_X` be the highest expected utility any policy can reach when relying only on `X`. Then:
+Let `V_X` be the highest expected utility obtainable from `X` with unrestricted computation. Fix the objective, actions, and commitment time. Ignore observation costs and allow a policy to disregard extra material. Retaining all of `Z` gives
 
 ```math
 V_{Z \cup D} = V_Z \le V_{Z \cup O}
 ```
 
-The equality says that content the model generates itself cannot raise `V_Z`, however much of it there is. Its role is to bring a computation-bounded model closer to `V_Z`, that is, to make usable what is already in `Z` and the model parameters but cannot be used in a single forward pass. How close it can get is the subject of Section 3.2. The inequality says that only observation can raise the ceiling itself.
+An unrestricted policy with `Z` can simulate drafting. A policy with both `Z` and `D` can ignore `D`, giving equality. A bounded model can still use the draft to derive a relationship it had missed. A new observation strictly raises the ceiling only when it adds decision value. If a long draft displaces a critical part of `Z`, the equality need not hold for the resulting filtered working set.
 
 This agrees with the decomposition in the [channel governance](./observation-representation-mismatch-channel-governance-llm-systems.md) paper: the `V_feas − V_Z` segment is the loss from a feasible channel that was never connected, and no amount of thinking recovers it.
 
 ### 3.2 Below the Ceiling: Effective Computational Capacity
 
-There are two more levels below the information ceiling. Let `V_θ` be the value this model can reach with an unlimited budget and well-organized computation, and `V_θ(B)` the value that thinking in a single context with budget `B` can reach:
+Fix the model, input, and scoring rule. Let `V_θ(B)` be the best expected task value among single-pass thinking policies using at most budget `B`. Let `V_θ` be the supremum over ways to organize computation on the same information, including all single-pass policies.
 
 ```math
 V_\theta(B) \le V_\theta \le V_Z
 ```
 
-The gap in the first inequality comes from budget. Suppose a task needs 20 structurally different approaches to be combined before a good result is reliable, and the budget of one thinking pass can expand only 5. The other 15 are not covered, and `V_θ(B)` is clearly below `V_θ`.
+With two options at every step, twenty steps yield 1,048,576 paths. Real tasks often permit merging paths, pruning them, or ruling out entire groups by a rule. A limited budget favors branches whose consequences could change the current choice. Inspecting five paths might miss the decisive exception or already suffice.
 
-More budget narrows this gap, but a single context has two soft limits that keep effective capacity below the nominal budget: later approaches are conditioned on earlier ones (Section 3.3), and dilution grows with length (Section 3.5).
+Raising a budget cap leaves the original strategy available. The best attainable value cannot fall, but forcing a deployed model to spend every token can hurt performance. Whether a longer single context can match search across contexts depends on the task, training, organization, and budget.
 
-In principle, if the budget is unlimited and training has taught the model to use very long thinking, `V_θ(B)` can approach `V_θ`. The gap at this level is therefore a matter of degree, not of kind. The agent's advantage here is practical: it is not bound by the budget cap of a single call, it can spread computation over several contexts that do not interfere with one another, and it can put budget where the prospects are better.
+### 3.3 Candidate diversity
 
-### 3.3 One Draft, One Basin
+A single context can produce several proposals, yet later ones may inherit the first draft’s assumptions. Check whether separate branches cover distinct consequences before counting them as new approaches.
 
-Thinking usually expands a single route. Later self-revision is conditioned on that route; it changes details and rarely changes structure. Keeping several structurally different directions alive requires saving candidates independently and advancing them separately, which is beyond what a single context can do reliably.
+### 3.4 Self-checks and correlated errors
 
-### 3.4 Self-Checking Is Not Independent
+Self-checking may catch an arithmetic mistake or repeat a faulty premise. A fresh context limits direct copying but may share the same model biases. Compare which mistakes both checks miss to assess the contribution of a second review.
 
-Self-criticism in the same context reads the same draft and the same frame, so its errors are highly correlated with the draft's errors. What the draft did not see, the self-check mostly does not see either.
+### 3.5 Expansion and dilution
 
-### 3.5 Longer Means More Diluted
-
-The longer the thinking, the more content in the working set is irrelevant to the current decision, and earlier constraints are washed out by later text.
+A long derivation can reveal a critical dependency and consume budget for subsequent reading and comparison. Measure constraints discovered, constraints retained, and the action ultimately chosen separately.
 
 ---
 
@@ -128,16 +127,16 @@ Saying that an agent can "expand higher-order content" tends to mix several thin
 |---|---|---|
 | Derivations of derivations, consequences of consequences | Computation | Yes, limited by budget and working-set capacity |
 | More structurally different candidate approaches | Scale of computation | Partly: as many as the budget can expand |
-| File contents, test results, the current real state | Information | No |
-| A check not influenced by the same draft | Independence | Not in practice |
+| External facts absent from the input and impossible to infer from it | Information | Internal reasoning alone cannot supply them |
+| A check performed separately from the original draft | Opportunity to reduce error correlation | A different self-check is possible. Measure error correlation |
 
 Adding the ability to keep verified results across rounds, that is, persistence, what an agent can do is listed below. The first four rows are the usual account; the fifth comes from free allocation of budget; the last two are easy to miss, yet they decide whether the rows above work.
 
 | Agent action | Resource added | Mismatch mainly repaired | Corresponding paper |
 |---|---|---|---|
-| Expand highly relevant hidden context | Information | Observation-representation | [Channel governance](./observation-representation-mismatch-channel-governance-llm-systems.md) |
+| Use available tools to obtain missing external evidence | Information | Observation-representation | [Channel governance](./observation-representation-mismatch-channel-governance-llm-systems.md) |
 | Reorganize context from different angles | Usability: getting existing content used | Aggregation | [Attention governance](./attention-governance.md) |
-| Independent audit: cut irrelevant content, locate defects | Independence | Specification, aggregation | [Audit engineering](./audit-engineering-failure-localization-control-space-writeback.md) |
+| Review in a fresh context, filter irrelevant material, and locate defects | A different perspective | Specification, aggregation | [Audit engineering](./audit-engineering-failure-localization-control-space-writeback.md) |
 | Repeated iteration | Chances to revise | Aggregation | [Step versus Stage experiments](./aggregation-mismatch-v18-v19-step-vs-stage-iteration.md) |
 | Expand candidates across contexts, allocate budget as needed | Scalable computation | Support | [Support mismatch and control-space search](./support-mismatch-control-space-search-llm-systems.md) |
 | Commit verified results | Persistence | State | [SGAR](./state-governed-agent-regime-for-governed-llm-systems.md) |
@@ -145,13 +144,13 @@ Adding the ability to keep verified results across rounds, that is, persistence,
 
 Four remarks.
 
-First, only part of this table is aggregation repair. Expanding hidden context repairs observation-representation mismatch, and connecting an external criterion repairs specification mismatch. An agent's gain spans several mismatches.
+First, deriving implications of existing clues adds computation. Retrieving overlooked evidence through a feasible channel can repair observation-representation mismatch. An independent acceptance criterion may also correct a specification error.
 
-Second, independent audit buys bandwidth, not fidelity. Looking again from another context finds more suspicious spots; whether those findings are real has to be settled by an external criterion. Without one, the audit is only a second opinion from the same model.
+Second, a fresh context can increase review coverage. Check concerns against original evidence, tests, or independent acceptance criteria. If several contexts agree, check whether they relied on a common source.
 
 Third, Section 7 of the across-scales paper lists the conditions under which Plan and Candidate are "not duplicate reasoning", and those conditions map onto the resources here. Being consumed by several stages, being persisted, and serving as a single source of truth belong to persistence. Candidates saved independently, given different evidence, and selected after new evidence appears belong to independence plus information.
 
-Fourth, these resources differ in nature. Information is a difference in kind: what is not in `Z`, thinking cannot provide however long it runs. Scalable computation is a difference in degree: it narrows as the budget cap of a single thinking pass rises and as models learn to use longer thinking. Independence and persistence sit in between: thinking that is long enough and suitably trained can in principle re-derive and keep accounts internally, but in practice it is limited by anchoring and dilution. This agrees with the judgment in the [controlled experiments](./why-agent-engineering-needs-controlled-experiments.md) paper: training can absorb a governance policy, but it cannot create missing observations.
+Fourth, computation can expose consequences implicit in the input, and observations can supply missing facts. Stronger thinking may narrow a computational gap. Compare branch search on equal budgets to see by how much. Even a model that knows when to query needs a channel to obtain an external result. See [Controlled Experiments](./why-agent-engineering-needs-controlled-experiments.md).
 
 ---
 
@@ -163,7 +162,7 @@ The agent's job is therefore decided by two questions: whether the decisive info
 
 | Situation | Condition | The agent's main job | Resource mainly involved |
 |---|---|---|---|
-| Closed and small | The decisive information is in the input and fits in a single call | Very little; expand candidates across contexts when the candidates needed exceed the budget | Scalable computation |
+| Closed and small | The decisive information is available and fits in one call | Start with inexpensive reasoning. Compare branches when needed | Computation and selection |
 | Closed and large | The decisive information is in the input but exceeds the effective capacity of a single call | Construct and organize information | Usability, independence, persistence |
 | Open | The decisive information is not in the input | Obtain observations and feedback through tools | Information |
 
@@ -178,7 +177,7 @@ Without external information, results stall for two different reasons:
 - **Attention capacity**: the input is too large, or cross-part dependencies are too entangled, so the content a judgment needs is not held in the working set together. The remedy is reorganization.
 - **Computational capacity**: there are too many candidates to expand for the budget. The remedy is expanding candidates across contexts (Section 3.2).
 
-The two can be told apart by intervention. If results improve after the input is cut down to the relevant parts, the bottleneck is attention. If results improve with the input unchanged and several independent attempts added, the bottleneck is computation. They correspond to case A and case B in Section 6.3 of the Attention Governance paper, and the open situation corresponds to case D.
+Test input trimming and additional independent attempts separately. Trimming can also change the representation, and extra attempts can create selection opportunities. Control costs and check for omitted evidence before attributing the effect. Compare cases A, B, and D in Section 6.3 of Attention Governance.
 
 ### 5.2 Operations Covered by "Reorganization"
 
@@ -200,114 +199,143 @@ This section was motivated by experience with long manuscripts: a book manuscrip
 
 ---
 
-## 6. When Iteration Pays
+## 6. What to keep after exploration
 
-Iteration by itself creates no value. For a round to pay, it must bring at least one of three things:
+### 6.1 Making the next decision easier
 
-- a new observation;
-- a verdict independent of the previous draft;
-- an object that passed verification and is kept, and that changes the problem the next round has to solve.
+Imagine writing a mystery. The opening must say whether a witness saw the suspect. Exploring two endings reveals that one of them requires the witness to have heard a voice without seeing the speaker. That changes which words fit the opening. If the ending is still open, keep the conditions for “saw” and “heard” attached to their respective branches. Merging both into “the witness saw the suspect” creates a contradiction.
 
-With none of the three, the loop is resampling from the same distribution, and it may swing back and forth among several locally reasonable versions.
+An agent can reason, retrieve, and test across branches. Wider exploration can also bring back repeated passages, incompatible assumptions, and conclusions that have since been overturned. Passing every trace into the next call can obscure the binding constraint. A practical way to prepare the working set follows.
 
-Existing experiments point the same way, though none was designed to test this claim:
+1. **Name the choice about to become final.** List the alternatives, binding constraints, and consequences that could change the ranking.
+2. **Separate evidence from inferences.** Track source, version, and applicable branch. Multiple branches citing one document still have one source. An imagined ending remains a hypothesis.
+3. **Keep distinctions that could change the choice.** Protect hard constraints, counterexamples, unresolved conflicts, and minority evidence strong enough to reverse the ranking. Merge duplicates and move obsolete assumptions out of the active context. Retain the original trace for review.
+4. **Check what filtering removed.** Audit a sample of omissions against the source. If two branches require different actions but compression makes them indistinguishable, restore enough evidence to tell them apart.
+
+A shorter context can save reading costs and still omit the only counterexample. When all the material is short and relevant, retaining it can suffice. Evaluate filtering by the resulting choice and its cost.
+
+### 6.2 Iteration can help without a new observation
+
+A second pass that reads the first draft conditions on `(Z,D)`. It can find a contradiction, recompute a value, or try a different decomposition. Treat attempts as independent draws from the same distribution only when inputs and sampling policy are unchanged, random draws are independent, and no cross-round memory affects the next attempt.
+
+[SCoRe, Sections 3 and 6 and Table 2](https://arxiv.org/html/2409.12917v2#S6.T2) reports both directions on a 500-problem MATH evaluation. At test time, the second attempt received no correctness feedback on the first. The model trained for self-correction improved from 60.0% to 64.4%. The base model declined from 52.6% to 41.4%. A second pass can repair errors or spoil correct answers. Comparing first and second attempts leaves the equal-budget comparison with one longer reasoning pass open.
+
+Fresh observations, independent criteria, and verified persistent records can all help. Their effects require separate tests. The repository experiments below compare particular workflows.
 
 - **V18/V19**: on synthetic tasks with global dependencies and an exact global verifier, completing the whole plan first and then replanning from the complete residual (Stage) is far better than revising step by step while information is still incomplete (Step). In V19, Stage is 33/48 and Step is 5/48, and Stage uses fewer calls. This is secondary evidence in the direction opposite to the preregistration (see [V18/V19](./aggregation-mismatch-v18-v19-step-vs-stage-iteration.md)).
-- **V20R**: on low-load long-form writing, the multi-stage process uses about 1.52 times the tokens of direct generation, with no quality gain.
+- **V20R** used about 1.52 times as many tokens as direct generation in the low-load writing sample, with no observed gain in mean quality.
 - **V25**: on the high-load subset, post-draft stage repair differs from the fixed process by +0.69 in quality, interval [0, 1.62]; the formal verdict is inconclusive, and tokens are about 4.46 times (for both, see [V20–V25](./aggregation-mismatch-v20-v25-writing-and-stage-repair.md)).
 
-More frequent feedback is not the same as more repair information.
+### 6.3 Is another round worth its cost?
+
+Use the best version currently available for delivery as the baseline. Count expected corrections, regressions, and the value of decisions that the round enables later. Subtract additional exploration, reading, filtering, verification, and delay costs. An exploratory step may only rule out a dead end. For interdependent steps, compare the entire sequence of exploration, filtering, and selection with stopping now.
+
+Stop allocating exploration budget when it is exhausted, a sufficient acceptance criterion is met, or every feasible continuation has nonpositive expected net gain. A flat round alone cannot rule out a useful batch. If the missing fact must come from outside, compare obtaining it with keeping branches open or delaying commitment.
 
 ---
 
 ## 7. Where Aggregation Mismatch Sits
 
-The statement "aggregation mismatch is the most important mismatch for producing high-quality results" holds only with a condition: the decisive information has already entered the representation, and the objective has been made clear. When the upstream is unresolved, repairing aggregation does nothing.
+When the evidence is available, the objective is clear, and usable parts can be found, test whether aggregation is the main bottleneck. Fix evidence and candidates, vary planning, filtering, or commitment order, and measure the whole result.
 
-Two experimental results support this ordering:
+Two experiments illustrate why evidence and planning deserve separate checks.
 
 - **V4**: externalizing correct information raises cyclic construction from 13/54 to 53/54; an equal count of correct bits at random positions gives 54/54. What worked was the information coming in; structural position showed no additional advantage (see [V4](./aggregation-mismatch-v4-claims-theory-gap.md)).
-- **V5**: when the model infers the plan itself, Patch versus Rewrite is 2/96 versus 0/96. When the plan layer does not hold, differences in delivery method have nowhere to show (see [V5](./aggregation-mismatch-v5-stable-editing-agent.md)).
+- **V5** originally recorded 2/96 for Patch and 0/96 for Rewrite with inferred plans, both near the floor. Given a correct plan, the reconstructed Patch advantage missed the confirmation gate in a same-protocol rerun. See the [V5 review](./aggregation-mismatch-v5-stable-editing-agent.md).
 
-A steadier statement is: once information and objective are in place, aggregation is the hardest layer left. Thinking handles the part "inside a single output", and an agent handles the part "across observations, across checks, across rounds".
+Neither V4 nor V5 ranked all six mismatches by difficulty. Priorities depend on the loss each intervention can avert on the task and the budget it consumes.
 
 ---
 
 ## 8. Testable Predictions
 
-### 8.1 Design A: Information, Independence, and Persistence
+### 8.1 Design A: Observations, review method, and persistence
 
 With equal-budget thinking as the baseline, run a 2×2×2 factorial over the three resources:
 
 | Factor | Off | On |
 |---|---|---|
 | Observation `O` | No tool calls | May read files and run tests |
-| Independent assessment `A` | Self-check in the same context | Audit in a new context |
+| Review method `A` | Self-check in the same context | Fresh-context review, measuring correlation between errors separately |
 | Persistent state `S` | Each round carries only the previous draft | Carries verified decisions and open items |
 
 Controls:
 
-- All arms use the same model, temperature, and retry rule, with the same total token budget, kept within what a single context can use effectively; the baseline spends all the extra budget on thinking.
+- Match the model, temperature, retry policy, and total token cap. Charge repeated input, generation, review, and synthesis. Report tool costs separately. Use budgets supported by one call so the single-pass baseline can spend the saved overhead on reasoning.
 - Tasks come in two strata: in **closed tasks** the decisive information is all in `Z`; in **open tasks** the decisive information can be obtained only through tools.
 - Add an irrelevant-observation arm: equal-length tool output unrelated to the task, to separate "information" from "a longer context".
-- The primary endpoint is final task value under an external criterion. Secondary measures are defect detection rate, false-positive rate of detections, reversal rate between rounds, tokens, and wall time.
+- Run all eight combinations at two and four rounds under the same total budget cap. Include a single long thinking pass and resampling without access to previous drafts as baselines. Keep the reference answer for offline evaluation only. Use the same selection and delivery rules across arms.
+- The primary endpoint is delivered task value under independent evaluation. Report detection and false-positive rates, wrong-to-right and right-to-wrong transitions, actual tokens, and elapsed time.
 - Calibrate difficulty and run a power analysis before freezing the design, to avoid floor and ceiling.
 
 ### 8.2 Design B: Scale and Allocation of Computation
 
-Using closed tasks only, test "spreading computation over several contexts" in isolation:
+Use closed tasks to compare budget scale and computational organization separately. Fix `k ≥ 2` and a selection or synthesis budget `0 < s < kB` in advance.
 
 | Arm | Procedure |
 |---|---|
 | `T(B)` | One thinking pass with budget `B` |
 | `T(kB)` | One thinking pass with budget `kB`, within what the service allows |
-| `M(k×B)` | `k` contexts that cannot see one another, each with budget `B`, followed by one selection or synthesis step |
+| `M(kB,s)` | Reserve `s` of the total `kB` for model selection or synthesis. Each of `k` mutually isolated contexts uses at most `(kB−s)/k` |
 
 Controls:
 
 - Stratify tasks by "the number of structurally different candidates needed for a reliable hit", with at least one stratum clearly above what a single budget `B` can expand.
-- `T(kB)` and `M(k×B)` use the same total tokens, so the comparison is about organization; `T(B)` against `M(k×B)` is about scale.
-- The selection step comes in two forms: selection by an external criterion, and selection by the model itself. The gap between them shows how much of the gain is held up at selection.
-- Other controls are the same as in Design A.
+- Compare `T(kB)` with `M(kB,s)` for organization under a common budget cap. Compare `T(B)` with `T(kB)` for the effect of scaling a single call. Comparing `T(B)` with `M(kB,s)` changes both scale and organization.
+- Count repeated input, reasoning, output, and retries in every arm. Budget `s` covers reading candidates and producing the final result. Report the cap, actual tokens, wall time, and budget exhaustion counts. If the service cannot run `T(kB)`, omit the equal-budget comparison for that stratum.
+- In the main comparison, the model selects or synthesizes the result. Separately score the best candidate in the same pool offline under an external criterion and report the cost of this reference evaluation. The score gap measures selection loss only if the model must choose an existing candidate. Synthesis can create a new result.
+- Retain Design A's model, temperature, retry rules, endpoints, and difficulty calibration.
 
 ### 8.3 Design C: Reorganization Under Large Inputs
 
-Using closed tasks only, with input size clearly above the effective capacity of a single call:
+Use closed tasks with all decisive information in the input for the main comparison, focusing on large inputs. Include a separate human-assisted comparison.
 
 | Arm | Procedure |
 |---|---|
 | `W` | Whole context: give the model the entire input, allowing paged browsing and several rounds, with the same total budget as the other arms |
 | `R_m` | The model generates the reorganization scheme itself, then selects, re-represents, and splits judgments according to it |
 | `R_f` | Fixed generic views that do not depend on the specific material |
-| `R_h` | A scheme supplied by a person; an upper bound, marked as containing external information |
+| `R_h` | A human supplies a scheme that may introduce external information. Report this comparison separately. Performance may be higher or lower |
 
 Controls:
 
 - Stratify tasks by input size and by density of cross-part dependencies, including a small-input stratum as a negative control.
-- All arms use the same total tokens, and the cost of generating the scheme in `R_m` counts against the budget.
+- Give all arms the same model token cap. Include scheme generation, repeated reading, paging, reorganization, and synthesis. Report actual usage, human time, and external tool costs separately.
 - The endpoint is the same as in Design A, with "the share of decisive material that enters the working set" reported as a mediator.
-- `R_h − R_m` estimates how much the person's scheme brings in, and `R_f − W` estimates how much generic structure alone provides.
+- `R_h − R_m` compares two complete procedures. External information, scheme quality, and resource allocation all contribute, so the difference cannot isolate the amount of information added by the human. `R_f − W` measures the net effect of fixed views under the common budget cap.
 - Tasks and the `W` baseline can reuse the setup in Section 8.2 of the Attention Governance paper; what is new here is treating the source of the reorganization scheme as a factor.
 
-### 8.4 Predictions and Falsification Conditions
+### 8.4 Design D: Exploration and noise filtering
+
+Use tasks with constraints that can be labeled offline. Cross exploration budget (small or large) with the rule for preparing the final context (a prefix in original order or selection by relevance to the current choice). Within each budget, give both rules the same frozen pool of candidates and derivations. Match final context lengths, task instructions, and the committing model. Where the full trace fits, add an untruncated control to catch lost counterexamples.
+
+- Randomly insert equal-length duplicates, obsolete branches, or irrelevant passages into the trace. Keep a clean version as a control. Balance the positions of critical constraints between early and late locations. Reserve labels for offline scoring so that the filter cannot see the answer.
+- Report discovery of critical constraints, retention conditional on discovery, the share of retained material that is distracting, and final accuracy or regret against the best feasible choice. Mark retention as inapplicable when nothing critical was found. Give credit for any tied optimum.
+- The frozen-pool comparison measures selection effects. Separately compare end-to-end workflows under one total budget cap. Charge for filtering, reading, and synthesis. Let the unfiltered arm spend its savings on exploration. Report the change in final value per unit of additional cost between budget levels.
+
+### 8.5 Predictions and falsification criteria
+
+Prespecify the primary outcome, minimum useful effect, equivalence margin, and interval method for each comparison. Leave the result open when its interval crosses a decision boundary.
 
 | ID | Prediction | What result would overturn it |
 |---|---|---|
-| P1 | On closed tasks, when the total budget is within the effective capacity of a single context, a multi-round structure with all three factors off does not beat equal-budget thinking | That structure reliably exceeds the preregistered minimum effect |
-| P2 | On closed tasks, when the number of candidates needed exceeds what a single budget can expand, `M(k×B)` beats `T(B)` and also beats `T(kB)` at equal total budget; the gap grows with the number of candidates needed | `T(kB)` is no worse than `M(k×B)`, or the gap does not change with the number of candidates needed |
+| P1 | On small closed tasks, multiple rounds with all factors off fall within the equivalence margin of a single equal-budget thinking pass | A difference beyond the margin in either direction is supported |
+| P2 | On closed tasks requiring more candidates than one call can expand with budget `B`, `M(kB,s)` beats `T(kB)` under the same total budget cap. The gap grows with the number of candidates needed | At prespecified precision, `T(kB)` is noninferior to `M(kB,s)` or the prespecified growth in the gap is ruled out |
 | P3 | The gain from observation rises with the amount of decisive information missing from `Z` and is near zero on closed tasks; the irrelevant-observation arm shows no gain | The observation arm shows a clear gain on closed tasks, or the irrelevant-observation arm shows an equal gain |
 | P4 | A new-context audit detects defects that a same-context self-check misses; without an external criterion, this advantage converts only partly into final quality | At equal budget, the two detection rates do not differ |
-| P5 | Beyond three rounds, a loop with persistent state keeps improving; a loop without it stalls after the first or second round and has a high reversal rate | The two loops do not differ in final quality or reversal rate |
-| P6 | The return on iteration comes mainly from its interaction with `O` or `A`; the main effect of adding rounds alone is near zero | Adding rounds alone gives a stable gain |
-| P7 | When the budget cap of a single thinking pass is raised, the agent's gain on closed tasks shrinks, while the gain from observation on open tasks does not | The gains on the two kinds of task shrink together, or neither shrinks |
+| P5 | When constraints span rounds, persistent state reduces regressions between rounds two and four | The interval rules out the minimum predicted reduction in regressions |
+| P6 | On closed tasks with correctable contradictions and all three factors off, reasoning over the previous draft beats equal-budget resampling without it | The interval rules out the minimum predicted net correction gain, or regressions cancel corrections |
+| P7 | Raising the single-pass budget shrinks the agent advantage more on closed tasks than on tasks requiring an external observation | The between-group difference in changes falls short of the prespecified size |
 | P8 | On closed and large tasks, `R_m` beats `W`; the gain rises with input size and density of cross-part dependencies and is near zero in the small-input stratum | `R_m` does not beat `W` in the large-input strata, or the small-input stratum shows an equal gain |
+| P9 | With high noise and a large exploration budget, relevance filtering retains more critical constraints than an equal-length prefix and improves final choices | The interval for either primary outcome rules out its minimum predicted gain, or filtering loses more critical evidence |
 
-Four of the predictions need a separate note on what they mean:
+Several limits matter when interpreting the results.
 
-- If P1 is overturned, "organizing the same computation differently" has value even within capacity, and anchoring and dilution matter more than this paper estimates.
-- If P2 is overturned, the effective capacity of a single thinking pass is not below its nominal budget, and "scalable computation" does not stand as a resource.
-- P7 is there to separate a difference in degree from a difference in kind.
-- If P8 is overturned, a strong whole-context baseline is already enough, and the agent's job in the "closed and large" situation is smaller than this paper estimates.
+- P1 tests budget allocation. P6 tests access to a previous draft at a fixed number of rounds. Even if P6 holds, a single long pass might still perform better.
+- Overturning P2 would show that this allocation did not deliver the predicted advantage. Duplicate candidates, selection errors, synthesis losses, or repeated input costs could offset gains. Inspect coverage and selection loss. This comparison alone cannot establish that effective single-call capacity equals the nominal budget.
+- P7 compares realized gains. The information bound holds under its own assumptions regardless of the result.
+- If P8 is overturned, check for lost evidence, excessive reorganization cost, or an already adequate `W` baseline. One comparison cannot distinguish these explanations.
+- Even if P9 holds, account for filtering cost. Extra exploration may discover critical constraints that are then discarded before delivery.
 
 ---
 
@@ -317,24 +345,25 @@ Levels follow the [Aggregation Mismatch: Derivable Claims](./aggregation-mismatc
 
 | Claim | Level | Status |
 |---|---|---|
-| Thinking does not raise the information-theoretic ceiling (Section 3.1) | T | Follows directly from how `D` is generated |
-| Conditioning on a complete candidate changes the commitment structure (Section 1) | S | Consistent with the prefix-completion asymmetry in Audit Engineering |
+| Self-generated drafts leave the information bound unchanged (Section 3.1) | T | Fixed model, conditionally independent randomness, no side channel, original input retained |
+| Exploring relevant consequences before commitment can improve the next decision (Section 1) | S | Measure regret at the final choice. See P6 and P9 |
 | Externalizing correct information greatly raises construction success | E | Supported by V4; one model, synthetic tasks |
 | Materializing fully before revising beats step-by-step revision under incomplete information | E | Secondary evidence from V18/V19, opposite to the preregistered direction |
-| Iteration without new information does not pay | E | Not tested directly; V20R negative, V25 inconclusive |
+| Reasoning over a draft can improve results without a fresh observation | E | Directions differ across models in SCoRe. See P1 and P6 for equal-budget comparisons |
 | The effective computational capacity of a single context is below its nominal budget (Section 3.2) | S | Untested; see P1 and P2 |
 | Errors of a same-context self-check are correlated with the draft (Section 3.4) | S | Untested; see P4 |
-| Gains from computation are absorbed by stronger thinking, gains from information are not (Section 4) | S | Untested; see P7 |
+| A larger single-pass budget can narrow the agent advantage on some tasks | S | Untested, see P7 |
 | The agent's job is decided by "is the information in the input" and "does it fit in a single call" (Section 5) | S | Follows from the divisions in Sections 3 and 4; whether the conditions can be measured independently is untested |
 | When the input exceeds the effective capacity of a single call, reorganization improves results without external information (Section 5) | E | Untested; see P8. The only existing support is one person-led single-case observation |
 | The division into resources and their respective gains (Section 4) | E | Untested; see Section 8 |
+| Filtering after broader exploration preserves key evidence and improves delivery | E | Frozen-pool and total-budget comparisons pending, see P9 |
 
 ---
 
 ## 10. Boundaries
 
 - "The effective capacity of a single call" currently has no measurement that is independent of outcomes; it can only be inferred from the effect of trimming the input or adding independent attempts (Section 5.1). Until an independent measurement is given, telling the three situations apart is partly circular.
-- This paper does not claim that agents always beat thinking. On closed tasks, as long as the exploration needed fits within the capacity of a single context, the prediction is precisely that there is no gain.
-- The resources overlap in implementation: one tool call can bring both information and an independent verdict, and several contexts both enlarge computation and bring independence. Design A relies on task strata and the irrelevant-observation arm to separate them; Design B relies on the equal-total-budget comparison.
-- Cost is not part of the claims. Each agent resource costs tokens and time, and the overhead in existing experiments ranges from about 1.5 times to more than 4 times. Whether it is worth it must be judged separately by the task's risk and value.
+- On small closed tasks, repeated reading and synthesis can absorb the benefit of new contexts. P1 makes this a testable equivalence hypothesis.
+- Resources overlap in practice. A tool may provide both information and an independent check. Separate contexts may broaden exploration while retaining correlated errors. Designs A and B identify only the workflow contrasts they specify.
+- Token ratios in V20R and V25 apply to their respective writing workflows. They cannot set a universal exploration budget. Whether a small gain warrants its cost depends on task value, delay, and risk.
 - "Working set" here is not a description of mechanisms inside the model; it is only bookkeeping for what is available at commit time.

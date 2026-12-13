@@ -44,11 +44,7 @@ RR-v2 decisive round-2 仍没有找到一个可以全局默认开启的“智能
    always-PATCH 与 always-EXACT 都为 0.625，读取 runtime `edit_scope_hint` 的 B2
    adaptive 为 1.000；policy×density interaction=1.500，95% CI [1.167, 1.833]。
    这支持受信 hint 下的条件 PATCH/EXACT 路由，不证明模型能从自然语言推断 density。
-8. **盲态 LLM recovery 没有超过机械签名；默认应保留机械分类与 stop。** C-BLIND
-   在 60 个独立 incidents（40 recoverable、20 unrecovered）上得到 C3 mechanical
-   recovered=0.750、C4 live LLM=0.275，差值 −0.475，95% CI [−0.625, −0.325]；C4
-   correct-stop=0.950。但 C4 同时出现 47/60 infra timeouts，因此该结果足以否决当前
-   配置默认启用 LLM recovery，不足以归因为模型诊断能力的普遍下界。
+8. **在当前配置下，优先采用机械签名和安全停止。** C-BLIND 的 40 个可恢复事件中，C3 恢复 75%，C4 恢复 11/40，差值 −0.475，95% CI [−0.625, −0.325]。C4 在 20 个应停事件中正确停止 19 次，在全部 60 个事件中诊断正确 17 次。47 次基础设施超时触发了回退，正确停止包含回退贡献，不能直接归因于模型判断。
 
 因此，当前最稳健的单路由策略不是“永远 Top-1”或“永远 Rank-Pick”，而是：
 
@@ -356,11 +352,13 @@ unrecovered，operator 不读取 evaluator answer key，恢复由真实 pytest �
 | C1 generic retry | 0.083 | 0.000 | 0.000 | 0.000 | 0 |
 | C2 oracle | 1.000 | 1.000 | 1.000 | 0.000 | 0 |
 | C3 mechanical signature | 0.750 | 0.750 | 1.000 | 0.033 | 0 |
-| C4 blind live LLM | 0.283 | 0.275 | 0.950 | 0.000 | 47/60 |
+| C4 盲态 LLM 与超时回退 | 17/60（0.283） | 11/40（0.275） | 19/20（0.950） | 0.000 | 47/60 |
 
 C4−C3 recovered=−0.475，95% CI [−0.625, −0.325]；在 non-mechanical evidence
 子集上仍为 −0.400，95% CI [−0.600, −0.200]。C4 超过 generic retry 且 correct-stop
 通过 0.90 门，但未通过相对 C3 的 primary，infra gate G6 也失败。
+
+主分析保留全部事件。若发生超时，系统默认停止，这可在应停事件中产生正确停止，也可在可恢复事件中错过修复。正常响应时，模型可选择修复、停止或升级。应按回退和正常响应分别列出诊断、恢复、正确停止的分子与分母。公开汇总未列出这些交叉计数，不能用 19/20 估计模型主动选择停止的能力，也不能剔除超时后替换主结果。
 
 因此当前策略应是：
 
@@ -475,7 +473,7 @@ route_failure(failure):
 - risk-aware gate 有 20% picker reduction，但未达到 25% 最小效应；
 - B-XOVER adaptive 在受控 crossover 中击败固定 PATCH/EXACT，但只读取显式
   `edit_scope_hint`，尚未验证 hint 获取、生产分布或 Default replacement；
-- C4 超过 generic retry 且 correct-stop=0.950，但未超过 C3，且 47/60 infra timeout；
+- C4 系统策略超过 generic retry，在应停事件中正确停止 19/20，包含超时回退。总体 47/60 次超时，恢复率未超过 C3；
 - 五类 delivery recovery operator 可执行，机械签名只适合隔离 TRIAGE。
 
 ### 11.3 明确禁止声称

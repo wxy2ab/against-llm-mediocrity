@@ -209,41 +209,37 @@ Both `V_Z` and `V_feas` optimize over history-dependent policies; for a static t
 
 ### 3.1 Equivalence Classes Induced by Representation
 
-The representation `Z` induces an equivalence relation over world states:
+For a static task, group states by their representation `Z`. For a sequential task, compare the entire visible history `Z≤t` at decision time, including known past actions. Write `Z` for either case.
 
 ```text
 s1 ~_Z s2  iff  Z(s1) = Z(s2)
 ```
 
-If two world states map to the same operational representation, the policy must choose the same action for both:
+Within one class, a deterministic policy chooses the same action and a stochastic policy uses the same action distribution.
 
 ```text
 Z(s1) = Z(s2)  ⇒  π(Z(s1)) = π(Z(s2))
 ```
 
-If the optimal actions differ across those states:
+Consider a finite action set and two states that each occur with positive probability. The following condition rules out any common optimal action.
 
 ```text
-argmax_a U(a, s1) ≠ argmax_a U(a, s2)
+Argmax_a U(a, s1) ∩ Argmax_a U(a, s2) = ∅
 ```
 
-then no deterministic policy over `Z` can be optimal for both. Even stochastic policies cannot fully recover the lost distinction unless the utility structure rewards hedging in exactly the right way.
+Under this condition, no policy using only `Z` can be optimal in both states. Unequal optimal sets can still have a common action. For example, `{a,b}` and `{b,c}` both allow `b`.
 
-This establishes decision-relevant aliasing in the current `Z`, but is not sufficient by itself to diagnose observation-representation mismatch. There must also be some `(φ',ψ') ∈ Γ_feas` for which `Z'(s1) ≠ Z'(s2)`, or which reduces the loss from using one action below the accepted threshold. If every feasible channel collapses the two states, the system should maintain the correct belief distribution; the aliasing is an information boundary, not a missing-variable failure.
+The disjointness condition establishes `V_S > V_Z`. Diagnosing observation-representation mismatch additionally requires `V_feas > V_Z`. A channel within authority, cost, latency, and tool constraints must improve decision value. If `V_feas = V_Z`, the remaining ambiguity is an information limit. The system should preserve the evidence-warranted belief distribution.
 
 ### 3.2 Control Sufficiency
 
-A representation `Z` is **control-sufficient** for a task if all world states collapsed by `Z` have the same optimal control implications.
-
-Formally, `Z` is control-sufficient when:
+For finite states and actions, `Z` is **control-sufficient** if every positive-probability class admits an action that is optimal for all possible states in the class. Let `C_z` contain the states with positive conditional probability given `Z=z`.
 
 ```text
-Z(s1) = Z(s2)  ⇒  Argmax_a U(a, s1) = Argmax_a U(a, s2)
+⋂_{s ∈ C_z} Argmax_a U(a, s) ≠ ∅
 ```
 
-or, more weakly, when the value loss from using the same action over each equivalence class is below an acceptable threshold.
-
-Observation-representation mismatch exists when `Z` is not control-sufficient and `Γ_feas` contains a more control-sufficient feasible channel or representation.
+The intersection must cover the entire class. Pairwise intersections alone can miss a conflict. For approximate sufficiency, specify the acceptable expected loss from using a common action.
 
 ### 3.3 Variable Entry
 
@@ -499,61 +495,27 @@ This is a structural argument rather than a fully formal proof. Its role is to m
 
 Let `S` be the world state, `O` the observation, and `Z = ψ(O)` the system's operational representation. Let `V(S)`, `V(O)`, and `V(Z)` denote the best achievable expected task utility by policies that can condition on `S`, `O`, and `Z`.
 
-Because `Z` is a post-processing of `O`, and `O` is a partial observation of `S`:
+Assume the same actions and utility, and that a policy with richer information can simulate every policy with less information. The chain `S → O → Z` then gives
 
 ```text
 V(S) ≥ V(O) ≥ V(Z)
 ```
 
-If two task-relevant world states are collapsed into the same `Z` with positive probability and require different optimal actions, then:
+For a finite action set, if two states each have positive probability, share the same visible history, and have disjoint optimal action sets, then
 
 ```text
 V(S) > V(Z)
 ```
 
-This is the representation-induced ceiling. Once the decisive distinction is collapsed before `Z`, no downstream policy restricted to `Z` can reliably recover it without additional observation, channel repair, or representation repair.
-
-Suppose two world states `s1` and `s2` are mapped to the same representation:
-
-```text
-Z(s1) = Z(s2)
-```
-
-but require different optimal actions:
-
-```text
-a1* = argmax_a U(a, s1)
-a2* = argmax_a U(a, s2)
-a1* ≠ a2*
-```
-
-A policy over `Z` must choose the same action for both. Therefore at least one state receives a suboptimal action. This is not an error of insufficient reasoning; it is a consequence of representation collapse.
+Only the comparison between the endpoints must be strict. If the observation loses a distinction and the representation preserves the observation, `V(O) = V(Z)` is possible. If the observation is complete and the representation loses the distinction, `V(S) = V(O)` is possible. Section 3 measures remediable loss as `V_feas − V_Z`.
 
 ### 6.1 Ceiling Under Deterministic Policy
 
-If `π(Z(s1)) = π(Z(s2))`, then:
-
-```text
-U(π(Z(s1)), s1) < U(a1*, s1)
-```
-
-or:
-
-```text
-U(π(Z(s2)), s2) < U(a2*, s2)
-```
-
-unless one action happens to be optimal for both.
+Under these conditions, every deterministic policy chooses one action for both states. That action is strictly suboptimal in at least one state. Since that state occurs with positive probability, expected utility falls strictly below the full-information optimum.
 
 ### 6.2 Ceiling Under Stochastic Policy
 
-A stochastic policy can randomize, but randomization does not restore the lost distinction. It can at best hedge according to the conditional distribution over states within the equivalence class:
-
-```text
-π(a | Z=z)
-```
-
-If task value requires state-specific action rather than hedging, the ceiling remains.
+At a given visible history, a randomized policy earns a weighted average of the conditional expected utilities of its actions. This cannot exceed their maximum, so randomization cannot eliminate the loss.
 
 ### 6.3 Ceiling Under Self-Reflection
 

@@ -372,13 +372,29 @@ The relevant comparison is between the deployed local proxy and global completio
 Q_k^\star(d)=\sup_{Y_{>k}}U(Y_{< k},d,Y_{>k};S_{\mathrm{world}}).
 ```
 
-Aggregation mismatch occurs when the local score, decoder, or finite search uses $q_k(d)$ such that
+Here the “best next token” maximizes utility for the completed task. It may differ from the most probable token. Hold information and feasible completions fixed. If the deployed proxy $q_k$ selects $\hat d$ and an irreversible commitment incurs positive completion regret, we have located an aggregation loss.
 
 ```math
-\arg\max_d q_k(d)\ne\arg\max_d Q_k^\star(d),
+\hat d\in\arg\max_d q_k(d),\qquad
+\max_d Q_k^\star(d)-Q_k^\star(\hat d)>0.
 ```
 
-and early commitment shrinks the reachable future set. Approximation error in the conditionals, greedy or truncated decoding, insufficient search, unexternalized future constraints, and irreversible commitment can all create this divergence. Diffusion generation, MCTS node selection, human serial writing, or any stepwise assembly process can exhibit the same mismatch; autoregressive generation with exact conditionals, coherent search, or sufficiently externalized state need not.
+Testing the two argmax sets for equality mishandles ties. A choice in their intersection incurs no loss. Greedy decoding, truncated search, and premature commitment can cause regret in many kinds of sequential assembly.
+
+**Who controls the unseen continuation?** A model writing its own ending can plan that ending before choosing the opening. That suffix is a decision variable. An external suffix revealed only after the first token becomes final lies outside the generator’s control.
+
+Let $Z=z$ include all information available at commitment. Let $H$ denote the external constraint revealed next and $Q(d,H)$ the value of committing to $d$, learning $H$, and optimally completing the controllable part. Assume finite action and hidden-state sets, finite payoffs, and no side information. Then
+
+```math
+\max_d\;\mathbb E[Q(d,H)\mid Z=z]
+\;\le\;\mathbb E[\max_d Q(d,H)\mid Z=z].
+```
+
+The left side is the best expected value attainable with the current evidence. The right side allows advance knowledge of $H$. Every fixed action scores at most the maximum in each case. Equality holds exactly when all cases with positive conditional probability share an optimal action. Without one, randomization cannot close the gap because it only mixes the expected values of the actions.
+
+For example, the first token must match an independent, equally likely A or B supplied later by an external source. With no revision, the two success rates are 50% and 100%. The first bound follows from the task definition and applies to any system making that decision. Keeping the opening provisional until the reveal changes its assumptions.
+
+Use the best policy with the same information as the diagnostic baseline. A gap beyond all feasible channels is an information limit. If a feasible channel would improve decisions, check observation-representation mismatch. Where the evidence suffices but local scores or commitment order still hurt the whole result, measure aggregation mismatch.
 
 In many tasks, the deployed local proxy is highly aligned with global value:
 
@@ -1306,9 +1322,7 @@ Specification repair should update global invariants and aggregation rules, not 
 
 ### 12.6 Compound Super-Additivity
 
-Compound aggregation failures can be super-additive.
-
-Example:
+The SQL failure sequence below suggests a repair dependency to test.
 
 ```text
 A decisive schema relation is omitted from representation.
@@ -1318,7 +1332,7 @@ The generated clauses are locally plausible.
 Execution fails.
 ```
 
-Here, improving local clauses does not help because the missing relation, wrong router, low support, and composition failure gate one another.
+If the correct join path is missing throughout, local clause edits may accomplish little. One failed run cannot establish super-additivity. Toggle omission of a decisive relation and incorrect routing separately on the same SQL tasks, with fixed budgets and acceptance criteria. Write the four success rates as `p00, p10, p01, p11`, with 1 indicating a mismatch. When all are positive, negative log success loss is super-additive exactly when `p11 * p00 < p10 * p01`. Report cell denominators and an interval for the interaction. See [Section 6 of the structural theory](./structural-theory-value-preservation-llm-systems.md#6-repair-operator-coupling-and-super-additive-failure).
 
 ---
 

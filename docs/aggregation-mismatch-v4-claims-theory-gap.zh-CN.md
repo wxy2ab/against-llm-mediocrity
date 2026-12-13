@@ -30,10 +30,9 @@ Artifact-v4 在 18 个全新 holdout、3 档长度、12 个 300 秒条件和
 输出顺序条件在自然序和逆序两端都接近满分，受 ceiling 限制，无法裁决顺序效应。
 Artifact-v4 没有运行 MiniMax，因此所有新裁决都必须限定为单配置。
 
-后续 artifact-v5 原生 Agent 实验进一步收紧了 patch 的边界：给定同一权威 plan 时，
-patch 相对完整重写高 41.7 个百分点 [27.1, 56.3]；模型自行推断 plan 时，差异只有
-2.1 个百分点 [0.0, 6.3]。因此 V5 支持正确计划下的交付优势，不支持普遍的端到端
-patch 优势。
+V5 原轮给定同一权威计划时，Patch 相对完整重写高 41.7 个百分点 [27.1, 56.3]。自行推断计划时差异为 2.1 个百分点 [0.0, 6.3]。
+
+> **V5 后续复核（2026-12-13）**　V5 的 `delivery_only` 是原始数据丢失后从日志重建的历史裁决。保留完整事件的同协议复验未再通过交付优势门，现有证据不足以确认稳定优势。另行增加难度的 [V5b](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md) 受天花板限制。两次结果均不能证明等效。自行推断计划时，两臂的成功率仍很低。
 
 最稳健的总括是：
 
@@ -225,9 +224,9 @@ Artifact-v3 的单点稀疏、$`N=96`$–384 条件与该理论一致；v4 的 f
 $`N=24`$–48 条件差异为零附近。两者不冲突，而是共同限定 crossover：
 edit density、长度、地址开销、耦合和 timeout floor 都会改变最优接口。
 
-Artifact-v5 加入原生工具执行，并复现理论要求的分层：oracle-plan patch 为
+Artifact-v5 原轮的原生工具对照中，oracle-plan patch 为
 46/48，rewrite 为 26/48；infer-plan patch 为 2/96，rewrite 为 0/96。
-工具减少交付暴露，但不保证找到正确 plan。V5 也没有定位 density crossover：
+原轮交付优势未稳定复现。V5 也没有定位 density crossover：
 6 个 infer-plan cell 中有 5 个共同为零，且未保留实际逐 run payload telemetry。
 
 ### 5.4 预算与顺序
@@ -246,7 +245,7 @@ Artifact-v5 加入原生工具执行，并复现理论要求的分层：oracle-p
 | Compact seed 只部分恢复 | 由程序计算或校验 hard state，再确定性展开 | 不把“模型能推断 seed”当成保证 |
 | Candidate rewrite 不改善 | 候选后接 verifier、failure witness 和最小修复 | 不只把旧对象附到 prompt 后要求全文重写 |
 | v3 patch 正、v4 patch null | 用 edit density、长度、耦合和地址开销路由 | 不硬编码 `patch > rewrite` |
-| v5 oracle patch 正、infer-plan 对照接近 floor | 写入前先验证 plan，再优化交付接口 | 不把稳定编辑器当作规划能力替代品 |
+| v5 原轮 oracle patch 正，复验未通过、infer-plan 对照接近 floor | 写入前先验证 plan，再优化交付接口 | 不把稳定编辑器当作规划能力替代品 |
 | 预算恢复不完整 | 使用 checkpoint、算法工具、预算升级和 fallback | 不无条件加 timeout |
 | 顺序实验无裁决 | 内部依赖顺序与最终展示顺序分离 | 不宣称本实验量化了顺序收益 |
 
@@ -282,8 +281,7 @@ authoritative state
 4. 扫描 edit-density crossover，比较 patch、区域重写和全文重写。
 5. 提高依赖前沿或长度，重做不受 ceiling 限制的顺序实验。
 6. 在代码、配置、数据库和结构化文档中用可执行 verifier 做领域复现。
-7. 在保留完整原生事件的条件下复现 V5，并加入提升 plan accuracy 的干预，
-   继续分离 planning 与 delivery。
+7. 在保留完整事件的 V5 复验基础上，单独改变计划准确率，保持交付接口不变。
 
 ---
 
@@ -320,8 +318,7 @@ Artifact-v4 的主要贡献正是收窄二者之间的距离：
 > **可证明的任务简化不等于可保证的模型收益。Agent 必须用权威状态、确定性执行器、
 > verifier gate、可配置路由和遥测，把结构优势转化为可靠的端到端行为。**
 
-Artifact-v5 增加了实际边界条件：正确 plan 已知时，稳定编辑工具能兑现 patch 的
-交付优势；但它不会消除上游 plan-inference bottleneck。
+V5 的自推计划对照接近地板。应分别测量计划正确率和交付结果，原轮给定计划的优势仅作历史对照。
 
 ---
 

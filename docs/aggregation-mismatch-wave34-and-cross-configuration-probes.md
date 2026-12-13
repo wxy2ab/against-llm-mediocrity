@@ -1,6 +1,6 @@
 # Aggregation Mismatch: Wave34 and Cross-Configuration Probes
 
-Updated: 2026-08-05<br>
+Original evidence cutoff 2026-08-05. Conclusions reviewed 2026-12-13.<br>
 Chinese version: [聚合失配：Wave34 与跨配置最小探针](./aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md)
 
 ## Verdict
@@ -9,9 +9,9 @@ The completed supplements close several specific gaps but do not turn the V1–V
 
 1. answer-information externalization and the gated-ledger package retain the same positive direction on MiniMax;
 2. the harder V5b oracle-delivery grid remains ceiling-limited on both DeepSeek and MiniMax, so it cannot adjudicate Patch versus Rewrite;
-3. seal-before-drift Intent/Exact experiments can escape the old V13 ceiling, while the first synthetic configuration-domain transfer is promising but remains a pilot.
+3. the V13b arms diverged when sealing preceded drift and Exact had no recovery attempt. Its confirmatory gate is under review. T1 remains a synthetic transfer pilot.
 
-The writing blind pack did not create independent human confirmation: its same-family LLM panel returned all ties, and human-editor evaluation is still pending.
+The writing panel rated excerpts from a subset of pairs. Some excerpts were identical on both sides. Independent review by two human editors remains pending.
 
 ## Supplement ledger
 
@@ -23,9 +23,9 @@ The writing blind pack did not create independent human confirmation: its same-f
 | V3 MiniMax X2 | Infer Patch vs Infer Rewrite, thinking disabled | 96/96 | Delta `0.0 [0,0]` over 16 holdouts | Minimal probe only; not a complete V3 replication |
 | V8-A1 MiniMax X1 | Gated ledger vs Static batch | 64/64 | `+0.34375`, same direction as DeepSeek `+0.59375`; probe gate passed | Minimal cross-configuration support for the package |
 | V12-B1 MiniMax X1 | Sparse Patch vs Sparse Full | 48/48 | Both `0/24`; Patch precondition failures, Full transport failures | Inconclusive floor; no sign-transfer conclusion |
-| V13b | Disjoint/Compatible × Intent/Exact, seal before drift | 96/96 | Compatible Exact `0/24`; other arms `24/24`; interaction `1.0` | `supports_positive` for this synthetic timing/policy contrast |
-| T1 transfer pilot | Intent vs Exact on synthetic K8s and feature-flag fixtures | 48/48 | Intent `24/24`; Exact `0/24` | External-validity pilot only |
-| Wave34 writing blind pack | 12 anonymous V25-r1 pairs, two same-family LLM personas | 12 pairs + 20 ratings | `20/20` ties | `exploratory_same_family`; human editors pending |
+| V13b | Disjoint/Compatible × Intent/Exact, seal before drift, no Exact recovery | 96/96 | Compatible Exact `0/24`, other three arms `24/24` each, interaction `1.0` | Analyzer returned `supports_positive`. Written and implemented gates differ. Confirmation pending review |
+| T1 transfer pilot | Intent vs Exact on synthetic K8s and feature-flag fixtures | 48/48 | Intent `24/24`; Exact `0/24` | No Exact recovery opportunity. Synthetic transfer pilot only |
+| Wave34 writing blind pack | 12 V25-r1 pairs in the pack, two personas of the same model | Only excerpts from a subset of pairs received ratings, 20 ratings in total | `20/20` ties including identical inputs | Exploratory same-family result. Human editors pending |
 
 The Wave34 main API ledger contains `432` completed runs: V5b DeepSeek 96, V5b MiniMax 96, V13b 96, V3 MiniMax 96, and T1 48. The 20 writing-panel ratings are recorded separately. The intentionally aborted MiniMax thinking-on V3 attempt is archived and excluded from formal coverage.
 
@@ -37,19 +37,23 @@ MiniMax reproduced the large A2−A0 recovery direction. It did not establish th
 
 ### Harder payloads did not rescue the Patch–Rewrite contrast
 
-Both V5b deployments left Patch and Rewrite above 90% success. This is an identification failure, not evidence of practical equivalence. A future crossover study needs a grid that avoids both ceiling and floor while separately measuring plan quality, transport, payload size, edit density, and exact commit success.
+Read the [original V5 and its same-protocol repeat](./aggregation-mismatch-v5-stable-editing-agent.md) separately from V5b. The repeat retained full events and failed the native Patch superiority gate. Both V5b deployments left Patch and Rewrite above 90% success. This is an identification failure, not evidence of practical equivalence. A future crossover study needs a grid that avoids both ceiling and floor while separately measuring plan quality, transport, payload size, edit density, and exact commit success.
 
 ### Cross-configuration results are mechanism-specific
 
 The gated-ledger package passed a small MiniMax probe. The V12 sparse Patch/Full probe did not transfer because the two arms failed for different reasons: Patch produced invalid new values, while Full suffered transport interruptions with zero reported tokens. Treating the combined zero rate as “both methods fail equally” would erase the causal information in the failure layers.
 
-### TOCTOU governance can leave the V13 ceiling
+### V13b observations and adjudication
 
-V13b changed the timing and recovery policy so Compatible Exact could no longer recover after seal-before-drift. That cell fell to `0/24` while Intent and disjoint controls remained `24/24`. T1 showed the same direction on synthetic configuration fixtures. This supports the state-governance mechanism, but T1 is not evidence about production Kubernetes or feature-flag systems.
+When sealing preceded drift and Exact had no recovery attempt, Compatible Exact scored `0/24`. Compatible Intent, Disjoint Exact, and Disjoint Intent each scored `24/24`. The interaction of `1.0` describes this combination of timing and policy. T1 also gave Exact no recovery opportunity, and its scope is limited to synthetic configurations. V13 remains archived. V14 retains its original verdict.
 
-### The writing blind pack is not independent confirmation
+The analyzer returned `supports_positive`. The frozen text withholds adjudication when either side hits floor or ceiling. The implementation checks whether all arms hit the same boundary. Verify the frozen versions, define the unit of “either side,” and test a single extreme arm, all zeros, all successes, and missing observations. Confirmation remains pending until the rules agree.
 
-All 20 same-family panel ratings were ties. That result may reflect judge resolution, source-pair differences, or treatment signal. It does not overwrite V22-r6, V23S, or V25, and it cannot substitute for two independent human editors.
+### The writing panel rated excerpts
+
+The pack contained 12 V25-r1 pairs. Two personas rated the same subset of excerpts, producing 20 ratings, all ties. The source version still needs reconciliation with the design. Some pairs were identical in full. Other pairs differed only beyond the excerpt shown to the judges.
+
+Count unique rated pairs by ID, then separately count pairs with different full drafts and pairs with different visible excerpts. Report repeated persona ratings per pair. These breakdowns are missing from the public summary. Identical inputs can only check rating consistency. The judges did not see the complete endings. These ratings cannot establish whole-story quality, ending closure, or equivalence. V22-r6, V23S, and V25 keep their own evidence grades.
 
 ## Engineering implications
 
@@ -62,7 +66,7 @@ All 20 same-family panel ratings were ties. That result may reflect judge resolu
 
 ## Claim ceiling
 
-These supplements support “same direction in a minimum probe” and “the synthetic mechanism can be made identifiable.” They do not support:
+Some probes give same-direction evidence across configurations. The following claims remain unsupported.
 
 - complete MiniMax replication of V3 or V5–V12;
 - a universal Patch/Rewrite crossover;

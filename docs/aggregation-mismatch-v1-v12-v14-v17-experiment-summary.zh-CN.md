@@ -1,5 +1,7 @@
 # 聚合失配 V1–V12、V14–V17 实验总览
 
+> **2026-12-13 补注**　本文按原截止日保留 V5 的历史判定。[同协议复验](./aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)保留了完整事件，未再确认给定计划时的交付优势。另行增加难度的 V5b 受天花板限制，不能据此判等。
+
 > **历史细节入口。** 当前包含 V18–V25 与全部已完成补充实验的统一总览见
 > [聚合失配 V1–V25 与后续补充实验](./aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)。
 > 本文只继续作为 V1–V17 截止点的权威细节文档。

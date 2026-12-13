@@ -72,7 +72,7 @@ The central claim is that governed LLM systems do not improve merely by being cr
 - [25. Conclusion](#25-conclusion)
 - Appendices: [A. Compact Schemas](#appendix-a-compact-schemas) · [B. Audit Checklist](#appendix-b-audit-checklist) · [C. Severity Guide](#appendix-c-severity-guide) · [D. Closure Statuses](#appendix-d-closure-statuses)
 
-This document uses several governed objects by acronym throughout. The most important are the **GKO (Governed Knowledge Object)**, the durable unit of governed control knowledge written back by an audit; the **GEsO (Governed Escalation Object)**, which carries a finding to human or higher-authority review; and the **SGAR (State-Governed Agent Regime)**, the state model under which an audit conclusion becomes authoritative only after a committed transition.
+An audit can revise knowledge in a Governed Knowledge Object (GKO), work assignments in a Governed Execution Object (GExO), or reusable rules in a Governed Escalation Object (GEsO). The rule specifies when to ask, whom to ask, and when work can resume. A Minimal Sufficient Human Query (MSHQ) asks for the missing variable in one interaction. The State-Governed Agent Regime (SGAR) determines how a verified audit conclusion becomes authoritative through a committed transition.
 
 ---
 
@@ -376,8 +376,8 @@ A minimal schema is:
 {
   "id": "delta.unique_identifier",
   "source_finding_id": "finding that produced the delta",
-  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder | escalate",
-  "target_type": "GKO | GExO | GEsO | verifier | representation | router | state_record | transition_contract | regression_guard",
+  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder",
+  "target_type": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard",
   "target_id": "object being modified, if any",
   "mechanism_axis": "specification_reward | observation_availability | belief_representation | dynamics_world_model | action_interface | capability_support | capability_routing | search_execution | unknown | not_operationalized",
   "operationalization_status": "direct | derived | partial | not_operationalized",
@@ -391,7 +391,11 @@ A minimal schema is:
 }
 ```
 
-Control deltas are important because they prevent audits from becoming one-time comments. The system improves only when a finding becomes a change in a governed object. Mechanism attribution can guide that change, but hard audit repairs objects, not abstractions.
+Sections 6 and 7 give compact audit records. For write-back under sections 9 and 10 of the [object interface specification](governed-llm-object-model-interface-specification.md), resolve `artifact_id` and the evidence into verifiable `artifact_ref` and `evidence_refs`. Record multiple mismatch types as `compound` on the finding and preserve the individual types in the ledger’s `mismatch_types`.
+
+Match `target_type` to the finding’s `repair_object`. Keep `unknown` findings pending localization. Put `source_finding_id` in `source_finding_refs`. For creation, use `delta_type = create_object` and put the target kind in `patch.create.object_kind`. For an update, check the kind of `target_id` and include its ID in `target_object_refs`. Use `change_representation` or `change_router` for representation or routing changes. Decompose splits and merges into independently verifiable changes to individual objects.
+
+For example, repeated omissions of publication approval checks may justify changing a rule with `target_type = geso`. If only this publication lacks approval, issue an MSHQ under the current rule and track it with a `review_request` if needed. Verify the respondent's authority, report version, and audience. Publication still requires an outcome check under the original contract.
 
 ---
 
@@ -408,7 +412,7 @@ The reference lifecycle is:
 6. Add mechanism attribution if operationalized enough to be meaningful.
 7. Accept, reject, merge, or escalate findings.
 8. Convert accepted findings into control deltas.
-9. Apply deltas to governed objects or state.
+9. Stage deltas and apply only independently verified, authorized updates.
 10. Create regression guards for defect families.
 11. Record the defect in a ledger.
 12. Regenerate or continue under the updated control space.
@@ -426,7 +430,7 @@ function AUDIT_ENGINEERING_LOOP(task, artifact, control_state):
     for finding in proposed_findings:
         evidence = collect_evidence(finding, artifact, control_state)
         authority = resolve_authority(finding, evidence, control_state.verifiers)
-        if authority.accepted:
+        if authority.accepted and independently_verified(finding, evidence):
             accepted_findings.append(attach_evidence(finding, evidence))
 
     deltas = []
@@ -435,14 +439,18 @@ function AUDIT_ENGINEERING_LOOP(task, artifact, control_state):
         if delta_is_safe(delta, control_state):
             deltas.append(delta)
 
-    updated_control_state = apply_deltas(control_state, deltas)
-    guards = create_regression_guards(accepted_findings, deltas)
-    ledger_update = record_defects(accepted_findings, deltas, guards)
-
-    return updated_control_state, guards, ledger_update
+    guards = propose_regression_guards(accepted_findings, deltas)
+    entries = propose_ledger_entries(accepted_findings, deltas, guards)
+    for change in stage_updates(deltas, guards, entries):
+        if independently_verified_and_authorized(change, control_state):
+            if changes_hard_state(change):
+                control_state = commit_or_keep_current(control_state, change)
+            else:
+                apply_verified_update(change)
+    return control_state, guards, entries
 ```
 
-The loop may be automated, human-mediated, or hybrid. The important property is that accepted failures are written back through governed task objects rather than left as abstract commentary.
+`commit_or_keep_current` calls `commit_transition` as described in section 17 and adopts only committed state. Returned guards and ledger entries retain their actual statuses. Proposals have no effect until accepted under their respective contracts.
 
 ---
 
@@ -937,26 +945,32 @@ The appropriate guard tracks the defect family without forbidding valid variatio
 
 A **Defect Ledger** records failure families and their governance history. It prevents the system from treating recurring defects as novel each time.
 
-A minimal defect ledger entry is:
+Submit a `defect_ledger_entry` via `propose_object` with status `proposed`. Before opening an entry or counting a recurrence, the ledger writer must independently verify representative findings and evidence and check write authority. Under SGAR, commit the authoritative record through a separate transition as described in section 17. Track guards and training promotion separately. `promoted_to_training`, `training_corpus_refs`, and `retirement_condition` are optional audit fields.
 
 ```json
 {
-  "id": "defect_family.unique_identifier",
-  "name": "short defect family name",
+  "id": "defect.unique_identifier",
+  "object_kind": "defect_ledger_entry",
+  "version": "0.1.0",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "defect_family": "short stable name for the failure family",
   "description": "what recurs",
-  "first_seen": "timestamp or version",
-  "representative_findings": ["finding ids"],
-  "mismatch_profile": ["mismatch types"],
-  "control_deltas": ["delta ids"],
-  "regression_guards": ["guard ids"],
-  "status": "open | mitigated | guarded | recurring | promoted | revoked | accepted_risk",
+  "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
+  "representative_findings": ["finding.id"],
+  "representative_artifacts": ["artifact.id"],
+  "control_deltas": ["delta.id"],
+  "regression_guards": ["guard.id"],
+  "affected_objects": ["object.id"],
+  "first_seen_at": "timestamp",
+  "last_seen_at": "timestamp",
   "recurrence_count": 0,
-  "last_seen": "timestamp or version",
+  "current_mitigation": "current repair or mitigation strategy",
+  "known_limitations": "what remains unresolved",
+  "owner": "human | system | team | null",
+  "revocation_trigger": "conditions under which this ledger entry should be retired or reclassified",
   "promoted_to_training": false,
   "training_corpus_refs": ["dataset or curriculum ids"],
-  "retirement_condition": "when runtime governance can stop carrying this defect family",
-  "owner": "system | human | team | component",
-  "notes": "additional context"
+  "retirement_condition": "when runtime governance can stop carrying this defect family"
 }
 ```
 
@@ -1364,18 +1378,18 @@ Without this trace, governed knowledge becomes unexplained prompt accumulation.
 
 ## 17. Integration with SGAR
 
-Audit Engineering also integrates with State-Governed Agent Regime.
+If a proposed business change fails verification, reject that change. Follow [residual control](residual-control-agent-measurement-routing-target-effective-repair.md) to compare each target clause with machine evidence. Assign `VIOLATED` only when evidence establishes a breach. Use `PROVISIONAL` if no breach is apparent but closure evidence is missing, and `UNVERIFIABLE` if reliable verification is currently unavailable.
 
-An audit result should not automatically change hard state. It must pass a transition contract.
+Residual routing selects evidence collection, repair, compensation, or escalation. To record a failure, block, or verified external effect, propose a separate transition and independently verify it under its own contract before calling `commit_transition`. On rejection, retain the prior state. An external action may still have taken effect. Compensation needs separate authorization, execution, and readback verification. Rerun the original criteria and parent closure checks before closing the task.
 
-Example transition:
+The following transition records missing approval and blocks further publication.
 
 ```text
-S: current task state
-A: propose accepting audit finding F and applying delta Δ
-O: evidence package E and verifier result V
-V: acceptance criterion checks evidence, authority, risk, and conflicts
-S': updated state with F accepted, Δ applied, guard G registered
+S: report v3 pending publication
+A: propose recording a failed authorization check and blocking publication
+O: action log, report version, audience, approval register, policy
+V: independently verify the missing approval and authority to block
+S': if committed, approval is missing and publication is blocked. The task remains open.
 ```
 
 The state principle is:
@@ -1394,7 +1408,7 @@ a revoked GKO remains in prompt context
 a task is marked complete without verifier-backed transition
 ```
 
-Audit findings, deltas, guards, and ledger updates should therefore have status fields:
+The following terms describe workflow progress across objects. Use each object’s own status vocabulary for persistence. For example, `authority = accepted` denotes a confirmed finding, and the ledger records training promotion in `promoted_to_training`.
 
 ```text
 proposed
@@ -1519,7 +1533,7 @@ This is not enough.
   "id": "delta.sql.join_path.schema_graph_coverage",
   "source_finding_id": "finding.sql.join_path.omitted_employee",
   "operation": "create",
-  "target_type": "GKO",
+  "target_type": "gko",
   "proposed_change": "Add schema-graph coverage rule: every entity or column bound from the natural-language question must be connected through a valid foreign-key path in the rendered SQL.",
   "condition": "Applies to multi-table SQL generation tasks with explicit schema graph available.",
   "priority": "high",
@@ -1784,8 +1798,8 @@ In governed LLM systems, failure is not only an error. It is one of the primary 
 {
   "id": "delta.unique_identifier",
   "source_finding_id": "finding id",
-  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder | escalate",
-  "target_type": "GKO | GExO | GEsO | verifier | representation | router | state_record | transition_contract | regression_guard",
+  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder",
+  "target_type": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard",
   "target_id": "optional target object",
   "proposed_change": "precise change",
   "condition": "when delta applies",
@@ -1818,22 +1832,28 @@ In governed LLM systems, failure is not only an error. It is one of the primary 
 
 ```json
 {
-  "id": "defect_family.unique_identifier",
-  "name": "short defect name",
-  "description": "recurring failure description",
-  "first_seen": "timestamp or version",
-  "representative_findings": ["finding ids"],
-  "mismatch_profile": ["mismatch types"],
-  "control_deltas": ["delta ids"],
-  "regression_guards": ["guard ids"],
-  "status": "open | mitigated | guarded | recurring | promoted | revoked | accepted_risk",
+  "id": "defect.unique_identifier",
+  "object_kind": "defect_ledger_entry",
+  "version": "0.1.0",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "defect_family": "short stable name for the failure family",
+  "description": "what recurs",
+  "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
+  "representative_findings": ["finding.id"],
+  "representative_artifacts": ["artifact.id"],
+  "control_deltas": ["delta.id"],
+  "regression_guards": ["guard.id"],
+  "affected_objects": ["object.id"],
+  "first_seen_at": "timestamp",
+  "last_seen_at": "timestamp",
   "recurrence_count": 0,
-  "last_seen": "timestamp or version",
+  "current_mitigation": "current repair or mitigation strategy",
+  "known_limitations": "what remains unresolved",
+  "owner": "human | system | team | null",
+  "revocation_trigger": "conditions under which this ledger entry should be retired or reclassified",
   "promoted_to_training": false,
   "training_corpus_refs": ["dataset or curriculum ids"],
-  "retirement_condition": "condition for removing the runtime carry cost",
-  "owner": "system | human | team | component",
-  "notes": "additional context"
+  "retirement_condition": "when runtime governance can stop carrying this defect family"
 }
 ```
 

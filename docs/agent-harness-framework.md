@@ -287,7 +287,7 @@ The point of this decomposition is not to claim that two quantities are directly
 
 ### 5.2 Empirical frontier and lower bound
 
-The true $C_\theta$ is usually unknowable. Experiments can only form empirical frontiers on the tested Harness set $\mathfrak H_{test}$:
+Fix the task distribution, model, external capabilities and budget $(D,\theta,X,b)$. Choose a finite subset of admissible designs that includes the baseline, $\mathcal H_0\in\mathfrak H_{test}\subseteq\mathfrak H$. Sample estimates yield the empirical frontier.
 
 ```math
 \widehat C_\theta
@@ -296,16 +296,26 @@ The true $C_\theta$ is usually unknowable. Experiments can only form empirical f
 \widehat J(\theta,\mathcal H)
 ```
 
-then:
+The observed gap relative to the baseline is
 
 ```math
-\widehat G_H(\theta,\mathcal H)
+\widehat G_H(\theta,\mathcal H_0)
 =
 \widehat C_\theta-
-\widehat J(\theta,\mathcal H)
+\widehat J(\theta,\mathcal H_0)
 ```
 
-is the current empirical Harness gap in the tested space. When ignoring estimation error, it is only a lower bound on the true capability realization gap; new Harness may continue to improve the empirical frontier.
+**The lower bound holds for population expectations.** Every tested configuration belongs to the admissible set, so
+
+```math
+0\le
+\max_{\mathcal H\in\mathfrak H_{test}} J(\theta,\mathcal H)-J(\theta,\mathcal H_0)
+\le C_\theta-J(\theta,\mathcal H_0).
+```
+
+The observed gap can exceed the true gap. Suppose both of the only two admissible configurations have a 50% success rate. One trial each could yield a success for the alternative and a failure for the baseline. The observed gap is then 100 percentage points and the true gap is zero.
+
+Select a configuration on development data, then compare it with the baseline on matched tasks in an independent holdout set. Report the difference and its uncertainty. For a statistical lower bound, compute a one-sided lower confidence limit for that difference under the sampling design and state the confidence level.
 
 ### 5.3 Harness leverage, Model leverage and complementary terms
 
@@ -1254,11 +1264,11 @@ It is an identity decomposition by definition.
 
 **Does not mean:** $C_\theta$ is already observable, or the internal contribution of the model and Harness is naturally additive.
 
-### Proposition 2: The empirical frontier only gives the lower bound of the Harness gap (T)
+### Proposition 2. A population lower bound on the Harness gap from a tested subset (T)
 
-The maximum value of the tested configuration does not exceed the true reachability frontier, so the new Harness may still continue to improve performance.
+Under the fixed conditions of §5.2, the largest population expectation among tested configurations minus the baseline expectation is at most the true Harness gap over all admissible configurations.
 
-**Revocation conditions:** If the empirical maximum value is mistakenly called the real absolute upper limit, the claim will be invalid.
+**Scope.** The inequality is not guaranteed for sample estimates or comparisons across different budgets or task distributions.
 
 ### Proposition 3: Bridge and ASO are different functional bottlenecks (S)
 

@@ -170,8 +170,7 @@ Plan 应描述“改变什么、为什么、在什么前提下改变”，不应
 - evidence 足以支持目标与新值；
 - `plan_hash` 在 compile、delivery 和 commit 中不可被静默修改。
 
-V5 表明：oracle plan 下 Patch 相对 Rewrite 有明显优势，但 infer-plan 两臂接近 floor。
-因此更短的写入 API 不能替代 plan correctness。
+[V5](../aggregation-mismatch-v5-stable-editing-agent.zh-CN.md) 自推计划时两臂的成功率都很低。给定计划时，原轮的 Patch 优势在保留完整事件的同协议复验中未再通过门槛。另改难度的 V5b 受天花板限制。两次结果均不能证明等效。先验证计划，再选择写入接口。
 
 ### 3.4 锚点的正确定位
 
@@ -369,7 +368,7 @@ crash/replay 与 OOD schema 测试。
 
 不得硬编码一个未经确认的 density crossover：
 
-- V3、V5、V12 支持特定稀疏、正确 plan 条件下的 Patch 优势；
+- V3、V12 在特定稀疏、正确计划条件下观察到 Patch 优势。启用前先检查接口支持和地址可靠性，分别记录接口接受率、范围外字节保真率和功能测试通过率。
 - V4、V6 的部分 Patch−Rewrite 对比接近零；
 - V7 的一次 recovery 中 Rewrite 高于 located Patch re-emission；
 - V11 四个 delivery 单元全部成功，可靠性未裁决，但 Patch 成本显著更低；
@@ -489,7 +488,7 @@ invalid/duplicate/hash 违规；这是实现采用证据，不是生产总体可
 - crash/replay 不产生重复副作用；
 - resume 前识别没有 terminal event 的孤儿链。
 
-V5/V6 因过程事件不足而限制了机制分析；V9–V12 已能从事件零错配重建正式 endpoint。
+V5 原轮及 V6 因过程事件不足而限制了机制分析。V5 后续同协议复验保留了完整事件。V9–V12 已能从事件零错配重建正式 endpoint。
 事件账本既是研究可复现资产，也是生产恢复与路由校准基础设施。
 
 ---

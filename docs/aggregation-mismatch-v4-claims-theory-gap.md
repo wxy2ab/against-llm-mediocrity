@@ -35,11 +35,9 @@ Natural- and reverse-order conditions are both near ceiling, leaving the order
 effect unidentified. MiniMax was not run in artifact-v4, so every new verdict is
 configuration-specific.
 
-The subsequent artifact-v5 native-agent study sharpens the patch boundary:
-given the same authoritative plan, patch beats full rewrite by 41.7 percentage
-points [27.1, 56.3], but when the model must infer the plan the difference is only
-2.1 points [0.0, 6.3]. V5 therefore supports a delivery advantage under a correct
-plan, not a universal end-to-end patch advantage.
+In the original V5 run, Patch led full rewrite by 41.7 points [27.1, 56.3] with a supplied plan and by 2.1 points [0.0, 6.3] with inferred plans.
+
+> **V5 follow-up review (2026-12-13).** The original `delivery_only` verdict came from a log reconstruction after the raw records were lost. A repeat of the same protocol with full event retention failed the delivery-advantage gate. Evidence for a stable advantage is insufficient. The separate, harder [V5b study](./aggregation-mismatch-wave34-and-cross-configuration-probes.md) ran near ceiling. Neither result establishes equivalence. Success remained low in both inferred-plan arms.
 
 The most defensible summary is:
 
@@ -249,10 +247,9 @@ Artifact-v4 is near zero for five-bit repair at $`N=24`$–48. These results do 
 conflict; together they constrain the crossover. Edit density, object length,
 address overhead, coupling, and timeout floor all affect the best interface.
 
-Artifact-v5 adds native tool execution and reproduces the theory-aligned split:
+The original artifact-v5 study added native tool execution.
 oracle-plan patch is 46/48 versus 26/48 for rewrite, while inferred-plan patch is
-2/96 versus 0/96. The tool reduces delivery exposure; it does not guarantee correct
-plan discovery. V5 does not locate the density crossover because five of six
+2/96 versus 0/96. The delivery advantage did not reliably replicate. V5 did not locate the density crossover because five of six
 inferred-plan cells are at a joint zero floor and actual per-run payload telemetry
 was not retained.
 
@@ -273,7 +270,7 @@ predecessors, but the O1/O2 ceiling leaves the model effect unidentified.
 | Compact seed only partially recovers | Compute or validate hard state programmatically, then expand deterministically | Do not assume the model can always infer the seed |
 | Candidate rewrite does not improve | Connect candidates to verifiers, failure witnesses, and minimal repair | Do not merely attach the old object and request a full rewrite |
 | v3 patch positive, v4 patch null | Route by edit density, length, coupling, and address overhead | Do not hard-code `patch > rewrite` |
-| v5 oracle patch positive, inferred-plan comparison near floor | Verify the plan before write, then optimize the delivery interface | Do not treat a stable editor as a substitute for planning |
+| v5 oracle Patch positive originally, replication gate failed, inferred-plan comparison near floor | Verify the plan before write, then optimize the delivery interface | Do not treat a stable editor as a substitute for planning |
 | Budget recovery is incomplete | Use checkpoints, algorithmic tools, budget escalation, and fallbacks | Do not extend timeout unconditionally |
 | Order experiment is uninformative | Separate dependency-respecting execution from final presentation | Do not claim a measured order benefit |
 
@@ -313,8 +310,7 @@ Minimum telemetry should separate:
 5. Increase dependency frontier or length and rerun an order study without ceiling.
 6. Replicate in code, configuration, databases, and structured documents with
    executable verifiers.
-7. Replicate V5 with durable native-event retention and a plan-accuracy
-   intervention, so delivery and planning remain separately identifiable.
+7. Build on the completed V5 repeat with full event retention by varying plan accuracy while holding the delivery interface fixed.
 
 ---
 
@@ -356,9 +352,7 @@ Artifact-v4 narrows the gap:
 > routing, and telemetry to convert structural advantages into reliable
 > end-to-end behavior.**
 
-Artifact-v5 adds the practical boundary condition: a stable editing tool can
-realize the patch delivery advantage once the plan is correct, but it does not
-remove the upstream planning bottleneck.
+V5 inferred-plan success remained near floor. Measure plan accuracy and delivery separately. The supplied-plan advantage belongs to the original run.
 
 ---
 

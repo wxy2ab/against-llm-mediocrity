@@ -3,19 +3,21 @@
 **工作稿 v0.1**  
 **《LLM 系统中价值保存的结构理论》的配套规范**  
 
+本稿按当前版本的字段和枚举说明接口，暂不要求兼容旧版。记录所引用的对象版本和证据版本仍用于验证与审计。
+
 ---
 
 ## 摘要
 
 本文定义一个用于受治理 LLM 系统的统一对象模型。它是《LLM 系统中价值保存的结构理论》的实现侧配套规范。该结构理论识别了六类原始失配：观测-表征失配、状态失配、拟合边界失配、支持失配、聚合失配和规格失配，并主张高价值 LLM 系统需要在观测、表征、能力路由、候选支持、聚合、评估、审计和状态转移之间保存任务价值。
 
-本规范定义把该理论落到系统实现所需的对象和接口。它把 **受治理知识对象**（GKO）、**受治理执行对象**（GExO）、**审计发现**、**控制增量**、**回归护栏**、**缺陷账本**、**状态记录**、**转移契约**、**验证器对象** 和 **证据对象** 统一到一个生命周期中。核心流是：
+本规范把 **受治理知识对象**（GKO）、**受治理执行对象**（GExO）、**受治理升级对象**（GEsO）、**审计发现**、**控制增量**、**回归护栏**、**缺陷账本**、**状态记录**、**转移契约**、**验证器对象** 和 **证据对象** 统一到一个生命周期中。核心流程如下。
 
 ```text
 Candidate Artifact
   → Audit Finding
   → Control Delta
-  → GKO / GExO / Verifier / State Update
+  → GKO / GExO / GEsO / Verifier / State Update
   → Regression Guard
   → Defect Ledger
   → Hard State Commitment
@@ -191,10 +193,10 @@ Runtime Layer
   State Records, Transition Contracts, Verifier Objects, hard-state commitment
 
 Collaboration Layer
-  Governed Execution Objects and human-AI coordination records
+  Governed Execution Objects, Governed Escalation Objects and human-AI coordination records
 ```
 
-这些层不是分离的产品，而是同一生命周期中的不同角色。诊断层识别的失败应能产生审计发现；审计发现应产生控制增量；控制增量可能更新 GKO、GExO、验证器、护栏或状态记录；经验证的更新可以成为已提交的状态转移。
+这些层在同一生命周期中承担不同职责。诊断层识别的失败可形成审计发现。由此提出的控制增量可修订 GKO、GExO、GEsO、验证器或护栏。涉及硬状态的变更须经转移契约验证才能提交。
 
 ---
 
@@ -222,7 +224,7 @@ Collaboration Layer
 Artifact
   → AuditFinding
   → ControlDelta
-  → {GKO | GExO | VerifierObject | StateRecord | TransitionContract}
+  → {GKO | GExO | GEsO | VerifierObject | StateRecord | TransitionContract}
   → RegressionGuard
   → DefectLedgerEntry
   → StateTransition
@@ -239,7 +241,7 @@ Artifact
 ```json
 {
   "id": "object.unique_identifier",
-  "object_kind": "gko | gexo | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
+  "object_kind": "gko | gexo | geso | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
   "version": "0.1.0",
   "status": "draft | proposed | active | suspended | superseded | deprecated | revoked | archived",
   "created_at": "ISO-8601 timestamp or logical clock",
@@ -462,6 +464,37 @@ artifact_request
 
 该示例把“SQL 可执行但意外返回空结果”的修复建模为一个 subtask。它限制可用动作，禁止无语义依据地删除全部过滤条件，并要求执行验证器和语义审计通过后才能提交状态。其公共 handoff 发布修复后的候选、执行证据、提交决策与仍开放的 residual；scratchpad 和候选搜索轨迹保持私有，除非其中的语义假设是验证所必需的。
 
+### 7.4 升级规则与单次提问
+
+受治理升级对象（Governed Escalation Object，GEsO）保存可复用的升级规则。除第 5 节通用字段外，规则须指明触发条件、缺失变量、询问对象、无人答复时的安全做法和恢复执行的条件。以下示例通过第 18.1 节的接口提出规则，验证并获准激活后才适用。
+
+```json
+{
+  "operation": "propose_object",
+  "input": {
+    "object_kind": "geso",
+    "object_payload": {
+      "scope": "External publication of project reports",
+      "trigger_condition": "No valid approval for this report version and audience",
+      "missing_variable": "publication_approval",
+      "ask_role": "project_owner",
+      "safe_default": "Keep the report private",
+      "resume_condition": "Verify owner approval for the exact version and audience",
+      "evidence_refs": ["evidence.project.publication_policy.v1"],
+      "revocation_trigger": "Publication policy or approval authority changes"
+    },
+    "source_refs": ["evidence.project.publication_policy.v1"]
+  },
+  "output": {
+    "object_id": "geso.project.publication_approval.v1",
+    "status": "proposed",
+    "validation_messages": []
+  }
+}
+```
+
+规则触发时，最小充分人类问题（Minimal Sufficient Human Query，MSHQ）只问本次缺失的变量。例如，“是否批准向客户甲发布报告 v3？未获批准前，报告保持私有。”如需跟踪，可用 `gexo_type = review_request`，在 `inputs` 引用该规则及具体报告，在 `objective` 写入问题。答复作为证据，须核验答复者权限、版本和受众。发布结果仍须按业务契约验证。
+
 ---
 
 ## 8. 证据对象
@@ -551,7 +584,8 @@ mechanical verifier / execution result
   "confidence": "low | medium | high | confirmed",
   "failure_mode": "short failure-mode label",
   "control_object_ref": "object.id",
-  "control_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | other",
+  "control_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | value_binding_table | other",
+  "repair_object": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard | unknown",
   "mechanism_axis": "specification_reward | observation_availability | belief_representation | dynamics_world_model | action_interface | capability_support | capability_routing | search_execution | unknown | not_operationalized",
   "operationalization_status": "direct | derived | partial | not_operationalized",
   "repair_layer": "agent | training | hybrid | unknown",
@@ -630,7 +664,7 @@ change_observation_channel
   "delta_type": "create_object | update_object | weaken_object | strengthen_object | revoke_object | supersede_object | add_evidence | add_counterevidence | change_priority | change_scope | change_router | change_verifier | change_transition_contract | add_regression_guard | change_rendering_policy | change_search_policy | change_representation | change_observation_channel",
   "source_finding_refs": ["finding.id"],
   "target_object_ref": "object.id",
-  "target_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | other",
+  "target_object_type": "sql_dag | claim_evidence_map | character_state_machine | narrative_skeleton | rubric | router_rule | state_table | value_binding_table | other",
   "mechanism_axis": "specification_reward | observation_availability | belief_representation | dynamics_world_model | action_interface | capability_support | capability_routing | search_execution | unknown | not_operationalized",
   "operationalization_status": "direct | derived | partial | not_operationalized",
   "repair_layer": "agent | training | hybrid | unknown",
@@ -650,6 +684,8 @@ change_observation_channel
   "revocation_trigger": "conditions under which this delta should be rolled back"
 }
 ```
+
+`repair_object` 指修复涉及的治理对象种类，`target_object_type` 指发生问题的任务结构。新建规则时，`patch.create.object_kind` 应与已确定的 `repair_object` 一致。修改已有规则时，`target_object_refs` 须包含待改规则的 ID，写入前检查种类。`unknown` 只能用于待定位的发现。
 
 ### 10.3 控制增量示例
 
@@ -748,12 +784,14 @@ human_review_check
 
 ### 12.1 Defect Ledger Entry Schema
 
+通过 `propose_object` 新建 `defect_ledger_entry` 时，初始状态为 `proposed`。账本写入方须独立核验 `representative_findings` 所引的事实与证据，并检查写入权限，才能将条目标为 `open` 或累计复发次数。SGAR 下，权威写回须经第 18.8 节的独立转移。记录失败不等于修复完成。
+
 ```json
 {
   "id": "defect.unique_identifier",
   "object_kind": "defect_ledger_entry",
   "version": "0.1.0",
-  "status": "open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
   "defect_family": "short stable name for the failure family",
   "description": "description of the defect family",
   "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
@@ -1060,13 +1098,13 @@ hard object with valid mechanical evidence
 
 ### 18.1 `propose_object`
 
-创建 draft 或 proposed 受治理对象。
+提交对象提议。系统补齐 ID、时间等通用字段。`draft` 或 `proposed` 表示提议阶段，落库后按各对象的专用状态流转。提议本身无权激活规则或提交硬状态。
 
 ```json
 {
   "operation": "propose_object",
   "input": {
-    "object_kind": "gko | gexo | audit_finding | control_delta | regression_guard | state_record | transition_contract | verifier | evidence",
+    "object_kind": "gko | gexo | geso | audit_finding | control_delta | regression_guard | defect_ledger_entry | state_record | transition_contract | verifier | evidence",
     "object_payload": {},
     "source_refs": ["object.id"]
   },
@@ -1100,7 +1138,7 @@ hard object with valid mechanical evidence
 
 ### 18.3 `activate_object`
 
-验证通过后，把对象从 draft/proposed 移到 active。
+仅对支持 `active` 的对象，在验证通过并核准权限后激活。缺陷账本条目按第 12 节写入，状态记录须经 `commit_transition` 提交。
 
 ```json
 {
@@ -1160,7 +1198,7 @@ hard object with valid mechanical evidence
 
 ### 18.6 `apply_delta`
 
-把 approved 增量应用到对象图。
+将获批的增量应用到对象图。涉及硬状态时只生成候选变更，提交须另经 `commit_transition`。
 
 ```json
 {
@@ -1201,7 +1239,9 @@ hard object with valid mechanical evidence
 
 ### 18.8 `commit_transition`
 
-当转移契约通过时提交状态转移。
+仅在转移契约通过时提交。若候选业务增量未通过验证，返回 `committed: false`，`new_state_ref` 和 `commit_event_ref` 均为 `null`，并填写 `rejection_reason`。拒绝提交不能证明外部动作没有发生。
+
+残差路由可选择补证、修复、补偿或升级。若要记录失败事实、阻塞或已查明的外部效果，须另行调用本接口，按相应契约独立核验当前状态、动作、观测及验证结果。新转移只提交已核实的内容，不能夹带被拒的业务增量。补偿须另获授权、执行并回读验证。
 
 ```json
 {
@@ -1239,6 +1279,7 @@ hard object with valid mechanical evidence
   "output": {
     "gko_refs": ["gko.id"],
     "gexo_refs": ["gexo.id"],
+    "geso_refs": ["geso.id"],
     "guard_refs": ["guard.id"],
     "verifier_refs": ["verifier.id"],
     "state_refs": ["state.id"]
@@ -1675,6 +1716,7 @@ Which deltas were applied without rollback plans?
 ```text
 gko
 gexo
+geso
 evidence
 audit_finding
 control_delta

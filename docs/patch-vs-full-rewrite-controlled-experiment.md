@@ -30,17 +30,19 @@ The supported conclusion is:
 
 The evidence does not establish that patch always beats rewrite, that the result generalizes across models, that it persists under unlimited budget, or that it transfers directly to real software-engineering tasks.
 
-Artifact-v5 adds a native-tool Agent boundary. With a correct oracle plan, batch
+The original artifact-v5 study added a native-tool Agent test. With a correct oracle plan, batch
 Patch succeeds on 46/48 versus 26/48 for full-object Rewrite, a **+41.7 pp
 [+27.1, +56.25]** delivery advantage. Under inferred plans, however, the
 end-to-end comparison is only 2/96 versus 0/96 and fails its preregistered gate.
-The v5 verdict is therefore `delivery_only`, not end-to-end Agent superiority.
+The original V5 verdict was `delivery_only`.
+
+> **V5 follow-up review (2026-12-13).** The original `delivery_only` verdict came from a log reconstruction after the raw records were lost. A repeat of the same protocol with full event retention failed the delivery-advantage gate. Evidence for a stable advantage is insufficient. The separate, harder [V5b study](./aggregation-mismatch-wave34-and-cross-configuration-probes.md) ran near ceiling. Neither result establishes equivalence. Success remained low in both inferred-plan arms.
 
 Artifact-v7 adds a different delivery-error boundary. After a correct plan and a
 failed first delivery are fixed, one full-rewrite fallback succeeds on 26/48 cases,
 compared with 13/48 for one field-located patch re-emission, a **+27.1 pp
 [+6.2, +47.9]** difference. That contrast had no preregistered directional pass
-gate and is heterogeneous by failure subtype, so it does not reverse the v3/v5
+gate and is heterogeneous by failure subtype, so it does not reverse the v3
 conditional Patch result. More importantly, a deterministic plan compiler succeeds
 on 48/48 frozen cases with zero protected violations. The preferred production
 boundary is therefore: **compile a verified plan when possible; route Patch versus
@@ -335,16 +337,12 @@ Artifact-v5 compares native `file_edit_batch` with native `file_write` while
 sharing candidate, plan, verifier, 300-second episode budget, and one allowed
 delivery repair:
 
-| v5 comparison | Patch | Rewrite | Difference | Verdict |
+| v5 comparison | Patch | Rewrite | Difference | Original verdict |
 |---|---:|---:|---:|---|
 | Inferred plan | 2/96 | 0/96 | +2.1 pp [0, 6.25] | V5-C1 failed |
 | Oracle plan | 46/48 | 26/48 | +41.7 pp [27.1, 56.25] | V5-C2 passed |
 
-This result strengthens the delivery mechanism while narrowing the Agent claim:
-
-> **A correct plan can be delivered more reliably through native batch Patch,
-> but a planning floor can prevent that delivery advantage from improving the
-> end-to-end Agent.**
+The table preserves the original log reconstruction. The [repeat with full event retention](./aggregation-mismatch-v5-stable-editing-agent.md) failed V5-C2. Report supplied-plan delivery separately from inferred-plan end-to-end success.
 
 The crossover remains unadjudicated because five of six infer cells are at a
 two-arm zero floor and observed per-run payload telemetry was not retained.
@@ -364,18 +362,18 @@ L_{\text{patch}}
 =c_0+k(c_p+\lceil\log_2N\rceil).
 ```
 
-With sparse change, a correct executor, and delivery reliability that declines monotonically with commitment surface, patch delivery dominance follows conditionally.
+Assume a correct plan, a reliable executor, and comparable types of commitments. If delivery success is non-increasing in commitment count, the interface with fewer vulnerable commitments is at least as reliable. Strict superiority requires a strict drop between the two counts. The length formula alone cannot rank reliability.
 
 Artifact-v3 supplies two empirical layers:
 
 | Theoretical layer | Experimental contrast |
 |---|---|
-| With the correct plan known, the smaller commitment surface should be more reliable | O-P vs. O-R |
+| Given a correct plan, does a smaller commitment surface improve reliability? | O-P vs. O-R |
 | When the model must infer the plan, does the interface advantage survive end to end? | I-P vs. I-R |
 
 The appropriate conclusion is:
 
-> **Patch > rewrite is a conditional interface law; artifact-v3 shows that its conditions produce an observable end-to-end advantage in one frozen DeepSeek sparse-repair protocol.**
+> **Artifact-v3 observed a budgeted end-to-end Patch advantage in the tested DeepSeek sparse-repair protocol.**
 
 The experiment does not locate the edit-density crossover in real tasks or prove that patch-plan inference is universally easier.
 
@@ -403,10 +401,7 @@ Together, the studies support a more precise engineering conclusion:
 
 ### 9.2 Artifact-v5 Separates Planning from Native Delivery
 
-Artifact-v5 reproduces the oracle delivery magnitude in a native-tool loop:
-v3 O-P−O-R is +40.8 points and v5 O-P-A−O-R-A is +41.7 points. But v5's inferred
-end-to-end comparison fails. This supports the correct-plan delivery theory and
-simultaneously shows why an Agent needs a plan-verification gate.
+With plans supplied, the V3 O-P−O-R difference was +40.8 points. The original V5 O-P-A−O-R-A difference was +41.7 points. The interfaces differed across studies, and the same-protocol V5 repeat failed to confirm the delivery advantage. The inferred-plan V5 comparison also failed its gate. Verify plans independently before writing.
 
 The system implication is multiplicative:
 
@@ -498,15 +493,19 @@ The MiniMax artifact-v3 run was stopped after 182 incomplete results because of 
 
 In earlier v2 evidence, MiniMax patch minus rewrite without syndrome was +44.4 pp with a 95% CI of [+24.4, +64.4]. This is directionally consistent exploratory evidence, not a replacement for the unfinished v3 confirmatory replication.
 
-The current claim ceiling remains:
+The original V3 study remains limited to
 
 ```text
 single_configuration
 ```
 
-Cross-model replication is a separate research task, not an accomplished result of this study.
-Artifact-v5 also uses only the DeepSeek configuration; its `delivery_only` verdict
-does not raise the cross-configuration claim ceiling.
+The original V5 study also used only DeepSeek. Its historical verdict does not expand the scope of the V3 evidence.
+
+### Follow-up contrasts reviewed 2026-12-13
+
+The small [MiniMax X2](./aggregation-mismatch-wave34-and-cross-configuration-probes.md) inferred-plan probe observed a zero difference. A separate MiniMax comparison with correct plans supplied showed a delivery difference in the same direction as DeepSeek. Another configuration remained unadjudicated because of protocol or transport integrity issues. Keep these results separate. The full V3 matrix has yet to be replicated.
+
+Generating a patch and a full rewrite separately can change the interface, the output, and execution. To isolate write-scope protection, compare adopting an entire response with accepting only authorized regions of that same response. For both designs, report contract acceptance, target exact match or preservation of out-of-scope bytes, and functional test pass rates by configuration. Retain timeouts and protocol failures. Gains in byte preservation cannot be converted directly into gains in functional accuracy.
 
 ---
 
@@ -549,7 +548,7 @@ not.
 | Real-domain transfer | Determines the engineering external validity of GF(2) | Code, JSON/configuration, database migration, structured documents |
 | Verifier / executor reliability | Determines whether interface advantage becomes commit safety | Correct plan × executor failure × verifier false acceptance |
 | Budget and commitment surface | Distinguishes a budget shift from a more stable interface law | Independently allocated budget × output length × visible/reasoning tokens |
-| v5 event-retaining replication | Restores the full native-tool audit trail | Same frozen 288-arm design with durable event payloads |
+| V5 repeat with full event retention (completed) | Restored the native-tool audit trail | The original delivery advantage failed the gate on replication |
 | Planning lift | Tests whether delivery advantage becomes end-to-end advantage away from floor | Verified or higher-success plans × the same native delivery arms |
 
 The priorities are:
@@ -580,10 +579,7 @@ the model discovers or confirms the change
 
 Within the current evidence scope, this result is confirmed for the frozen DeepSeek-V4-Flash artifact-v3 protocol. Boundaries across models, edit densities, and real domains remain empirical.
 
-Artifact-v5 sharpens the Agent implication: native Patch retains a +41.7-point
-advantage after a correct plan is supplied, but the inferred-plan end-to-end claim
-fails. The production rule is therefore **verify the plan, then route delivery**,
-not simply “install a Patch tool.”
+The original V5 supplied-plan gain of +41.7 points is a historical comparison. The repeat failed the delivery-advantage gate, and success with inferred plans remained low for both interfaces. **Verify the plan, then route by interface capability and acceptance criteria.**
 
 Artifact-v7 adds the next routing layer. If a verified plan can be compiled
 deterministically, use the compiler rather than asking the model to re-emit either a

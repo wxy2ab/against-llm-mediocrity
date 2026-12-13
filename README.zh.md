@@ -2,17 +2,19 @@
 
 > 识别 LLM 的结构性天花板，并找到能落地的工程解法。
 
-模型在持续迭代，能力也在持续增强。但有一个更值得反过来问的问题：模型训练迭代，真的能解决所有问题吗？
+**模型会继续变强，任务定义给出的上限仍然存在。** 判断上限在哪里，先问两个问题。提交时，系统能看到什么？提交后，它还能改什么？
 
-对于今天 LLM 仍然解决不好的问题，我们究竟应该继续等待下一轮训练、下一代模型、下一次 scaling，还是应该承认一个更基础的事实——LLM 的一些能力边界，尤其是由算法与架构共同决定的那部分，本来就存在结构性的天花板？
+假设模型必须先写下 A 或 B，不能撤回。外部随后独立、等概率地给出 A 或 B，只有首个 token 与它相同才算成功。无论模型多强、提交前想多久，成功率最多都是 50%。同一段可见历史对应两种互斥的正确选择，训练可以学到它们的概率，却无法提前知道这一次的结果。
 
-这个站点给出的答案很明确：**有些问题确实属于 LLM 的结构性天花板，不能指望仅靠继续训练自动消失。** 更有意义的工作，是识别这些天花板究竟是什么，以及如何用工程手段绕开、约束、补偿或重构它们。
+这也说明了聚合失配中的一个难点。**让整份答案得分最高的下一步，可能取决于尚不可见的后文。** 如果后文由模型自己安排，它可以先规划结局、搜索分支、回改开头。若决定对错的约束来自外部，且只能在不可撤回的提交后获知，就要改变信息来源或提交时机，才能突破原来的上限。
+
+**Thinking 让模型在提交前，先花有限的 token 推演最可能改变选择的后果。** Agent 能探索更多分支，但也会产生更多噪声。即使只为争取一点提升，也要检查哪些约束和反例被找到了、哪些被保留到了提交时，以及最终决策的改善是否值得额外成本。
 
 ## 阅读这个站点，你会获得什么
 
-- **识别 LLM 的结构性缺陷**，不在训练迭代难以奏效的地方继续浪费时间；
-- **找到应对结构性缺陷的工程思路**，在模型之外补上关键能力；
-- **理解下一代 agent 范式**为什么必须走向治理、状态与控制对象。
+- **识别上限的前提**，区分任务定义带来的限制与当前模型尚未解决的问题。
+- **选择工程干预**，测试补充观测、延迟提交、验证或回滚能否改善结果。
+- **设计 agent 的工作流程**，明确状态由谁维护、何时需要人参与。
 
 `against-llm-mediocrity` 试图把这套判断落成一门共同的工程语言：用一小组术语来命名结构性天花板出现在哪里，并判断修复应该放在模型内、模型外，还是人机边界上。
 
@@ -21,7 +23,7 @@
 下面先给出这套词汇表，每个术语配一句话定义（更完整的解释见后文「核心概念」）：
 
 - **LLM 平庸**：LLM 给出的答案在某些时候未必是高价值高质量的，可能是很平庸的答复，而非你期望的答案。
-- **局部对齐**：对于一个复杂问题，LLM 擅长处理其中的一部分，但是另外一部分给出的答案是平庸且无价值的。
+- **局部对齐**是常见情形。模型能完成改写、比较等局部操作，整项任务仍取决于全局约束、外部证据或人的取舍。
 - **LLM 卓越**：模型擅长处理此类问题，给出的答案往往就是你期待和需要的。
 - **六类原始失配**：一套诊断分类，命名价值保存管线失效的六种结构性原因——聚合、支持、状态、规格、拟合边界、观测-表征。
 - **知识治理**：把经过验证的、任务特定的控制知识从生成中分离出来，存成可复用的对象。
@@ -29,7 +31,7 @@
 - **受治理执行对象（GExO）**：一类需要被显式跟踪的任务、计划、行动或工作流执行对象。
 - **受治理升级对象（GEsO）**：一条存下来的规则，规定什么时候该问人、问什么、问谁。
 - **审计工程**：把审计当成独立的一层，用来定位失败并把修复回写进控制对象，而不是当成事后的打分器。
-- **状态治理智能体范式（SGAR）**：一种面向 LLM 的状态治理与依赖分解方法，从全局权威状态生成小而明确的局部求解面，通过公共协议组合阶段，并只提交经过验证的状态增量。
+- **状态治理智能体范式（SGAR）** 依据权威状态组织局部任务。验证未通过时，残差路由决定下一步，已核实的失败事实单独记录，原任务保持未完成。
 - **治理式人机协作**：围绕控制变量组织协作（AI 推进可搜索的部分，人治理价值、偏好与责任），而不是围绕任务分工。
 
 术语说明：为避免 `GEO` 同时表示执行对象与升级对象，本站后续统一使用 `GExO` 表示受治理执行对象，`GEsO` 表示受治理升级对象。
@@ -59,19 +61,19 @@ LLM 已经很擅长写代码、写邮件、做总结、解释概念、起草方�
 ### 三种对齐区间
 
 - **LLM 平庸**：LLM 给出的答案在某些时候未必是高价值高质量的，可能是很平庸的答复，而非你期望的答案。
-- **局部对齐**：对于一个复杂问题，LLM 擅长处理其中的一部分，但是另外一部分给出的答案是平庸且无价值的。这也是现实中最常见的区间。
+- **局部对齐**是常见情形。模型能完成改写、比较等局部操作，整项任务仍取决于全局约束、外部证据或人的取舍。
 - **LLM 卓越**：模型擅长处理此类问题，给出的答案往往就是你期待和需要的。上下文压缩、语义映射、语体迁移、结构化转换等任务经常属于这一区间。
 
 ### 六类原始失配
 
 它们不是给失败贴标签，而是用来预测普通输出空间搜索何时会进入平台期：
 
-- **聚合失配**：局部好片段组合不出全局价值。
-- **支持失配**：高价值结构位于低概率或低支持区域。
+- **聚合失配**发生在局部选择偏离全局补全价值、损害最终结果时。
+- **支持失配**指在当前模型、搜索方式和预算下，很难命中任一达标候选。
 - **状态失配**：在固定的可访问表征下，系统形成或更新的状态信念偏离证据所支持的信念，并改变行动排序；状态难以确知本身不算失配。
 - **规格失配**：系统能优化的代理目标偏离真实目标。
 - **拟合边界失配**：模型已学能力的隐式触发边界与它的真实适用边界不一致，因而同时出现过触发与欠触发。
-- **观测-表征失配**：决定性世界变量没有通过观测、编码、上下文、工具或控制表征通道进入模型可操作表征。
+- **观测-表征失配**指可行通道本可取得或保留的决策信息未进入可用表征，导致可避免的损失。
 
 ### 知识治理
 
@@ -152,7 +154,7 @@ against-llm-mediocrity/
 
 ### 工作稿（[docs](./docs)）
 
-这些都是工作稿，每篇提供中英双语。链接后的一句话说明它讲什么、值不值得读。
+多数工作稿有中英文版。生成与验证不对称的实验证据稿和五旋钮指南目前仅有中文。
 
 - 注意力治理：[English](./docs/attention-governance.md) · [中文](./docs/attention-governance.zh-CN.md)：把长文稿审阅中的证据组织、四视图审计和受控提交，泛化为面向一般复杂任务的推理时控制方案，并明确条件性保证与实证边界。
 - [LLM 系统中价值保存的结构理论](./docs/structural-theory-value-preservation-llm-systems.zh-CN.md)：新的结构理论工作稿。
@@ -175,7 +177,7 @@ against-llm-mediocrity/
 - [LLM 系统中的聚合失配与组合治理](./docs/aggregation-mismatch-compositional-governance-llm-systems.zh-CN.md)：局部价值、全局失败与组合关系治理的配套技术报告。
 - [聚合失配与生成—验证不对称：受控实验证据](./docs/aggregation-mismatch-generation-verification-asymmetry-evidence.zh-CN.md)：用边界拓扑、候选审计、长度与排除性对照说明局部规则能力为何不自动组成全局构造能力。
 - 聚合失配 artifact-v4 裁决：[English](./docs/aggregation-mismatch-v4-claims-theory-gap.md) · [中文](./docs/aggregation-mismatch-v4-claims-theory-gap.zh-CN.md)：汇总已完成 756 次边界状态、候选/接口、独立预算与顺序实验，区分实验能证明的结论、尚未兑现的理论预测，以及对应的 Agent 调整。
-- 聚合失配 artifact-v5 稳定编辑 Agent：[English](./docs/aggregation-mismatch-v5-stable-editing-agent.md) · [中文](./docs/aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)：汇总 288-arm 原生工具实验；正确计划后的 Patch 交付优势在本代通过确认门，但后续 V5b 受 ceiling 限制、未能重现该差距，应作为历史结果引用；端到端 Agent claim 因 planning floor 未通过，crossover 仍未裁决。
+- 聚合失配 artifact-v5 稳定编辑 Agent：[English](./docs/aggregation-mismatch-v5-stable-editing-agent.md) · [中文](./docs/aggregation-mismatch-v5-stable-editing-agent.zh-CN.md)：原始重建中给定正确计划后的 Patch 优势仅作历史对照。保留完整事件的同协议复验未再通过优势门，另改难度的 V5b 接近满分。两者均未证明等效。自推计划仍困难，交叉点未裁决。
 - 聚合失配 artifact-v7 机制恢复：[English](./docs/aggregation-mismatch-v7-mechanism-recovery.md) · [中文](./docs/aggregation-mismatch-v7-mechanism-recovery.zh-CN.md)：汇总 240 次模型调用与 48 个编译器案例；顺序和定位回执未通过确认门，确定性 plan 编译通过采用门。
 - 聚合失配 artifact-v8 运行时所有权与语义路由：[English](./docs/aggregation-mismatch-v8-runtime-ownership-routing.md) · [中文](./docs/aggregation-mismatch-v8-runtime-ownership-routing.zh-CN.md)：汇总 288 个 semantic episodes 与 64 个离线案例；runtime readiness/ledger 与 semantic-ID 接口通过，局部验证受 ceiling 限制，density crossover 未通过，scaffold 成本仍然显著。
 - 聚合失配 artifact-v9 最小 scaffold 与 verifier receipt：[English](./docs/aggregation-mismatch-v9-minimal-scaffold-recovery.md) · [中文](./docs/aggregation-mismatch-v9-minimal-scaffold-recovery.zh-CN.md)：汇总 192 个 effort-matched episodes；ready/ledger 主效应因 strict-order floor 未裁决，located/causal receipt 正点估计未通过确认门。
@@ -188,9 +190,9 @@ against-llm-mediocrity/
 - 聚合失配 artifact-v16 匹配冲突恢复：[English](./docs/aggregation-mismatch-v16-matched-conflict-recovery.md) · [中文](./docs/aggregation-mismatch-v16-matched-conflict-recovery.zh-CN.md)：96 个正式 episodes 与 768 个离线案例；匹配第二 turn 后 Generic/Reread 仍锁定为 0/24，runtime Unlock + Rebase 为 24/24。机器主检验通过，但 authority/state/info 组合与冻结 manifest 元数据偏差必须披露。
 - 聚合失配 artifact-v17 Unlock 信息与不可解除升级：[English](./docs/aggregation-mismatch-v17-unlock-info-escalate.md) · [中文](./docs/aggregation-mismatch-v17-unlock-info-escalate.zh-CN.md)：192 个正式 episodes 与 1,536 个离线案例；四个 unlock 后信息臂均为 24/24，因此未建立 superiority；旧态比 receipt-only 多 74.9% 中位 token。不可解除锁下 typed Escalate 为 24/24 合法 non-commit 终态，并保留 endpoint 不同的限制。
 - 聚合失配 v18/v19 Step vs Stage：[English](./docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.md) · [中文](./docs/aggregation-mismatch-v18-v19-step-vs-stage-iteration.zh-CN.md)：在匹配修订次数和匹配调用次数的合成 DAG 协议中，Stage 均远高于 Step；由于预注册 primary 预测了相反方向，结论保持为重复 secondary 证据。
-- 聚合失配 V20–V25 写作与 Stage Repair：[English](./docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.md) · [中文](./docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.zh-CN.md)：汇总 low-load Ladder 开销、clean V22-r6 high-load 正信号、V23S/V24 修复能力，以及 V25 inconclusive 质量裁决与 Phase 2 treatment 方差。
-- 聚合失配 Wave34 与跨配置探针：[English](./docs/aggregation-mismatch-wave34-and-cross-configuration-probes.md) · [中文](./docs/aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md)：汇总已完成的 V5b/V13b/T1 与 MiniMax 最小探针，并保留 ceiling、floor、transport 与人类评价 pending 的限制。
-- 聚合失配 V1–V25 与后续补充实验：[English](./docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.md) · [中文](./docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)：当前双语证据总览、实验账本、claim ceiling 与完整 Agent 工程含义。
+- 聚合失配 V20–V25 写作与 Stage Repair：[English](./docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.md) · [中文](./docs/aggregation-mismatch-v20-v25-writing-and-stage-repair.zh-CN.md)：汇总 low-load Ladder 开销、V22-r6 事后单评者高负荷正信号、V23S/V24 修复能力，以及 V25 inconclusive 质量裁决与 Phase 2 treatment 方差。
+- 聚合失配 Wave34 与跨配置探针：[English](./docs/aggregation-mismatch-wave34-and-cross-configuration-probes.md) · [中文](./docs/aggregation-mismatch-wave34-and-cross-configuration-probes.zh-CN.md)：汇总已完成的 V5b/V13b/T1 与 MiniMax 最小探针，V13b 的书面判据待核，写作比较仍待独立人评。
+- 聚合失配 V1–V25 与后续补充实验：[English](./docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.md) · [中文](./docs/aggregation-mismatch-v1-v25-and-supplementary-experiments.zh-CN.md)：证据截至 2026-08-05，后续复核另注原裁决的适用范围。
 - 聚合失配 V1–V12 + V14–V17 实验总览（历史细节入口）：[English](./docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.md) · [中文](./docs/aggregation-mismatch-v1-v12-v14-v17-experiment-summary.zh-CN.md)：保留早期各代已建立、未建立和不可推广的 claim；最新总览已由 V1–V25 文档取代。
 - 聚合失配 V1–V12 + V14–V17 Agent 工程经验（历史基线）：[English](./docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.md) · [中文](./docs/aggregation-mismatch-agent-engineering-lessons-v1-v12-v14-v17.zh-CN.md)：保留早期架构、冲突治理、telemetry、commit、recovery 与落地指南；V1–V25 总览包含当前增补。
 - Patch 与完整重写：稀疏修复交付接口的受控实验：[English](./docs/patch-vs-full-rewrite-controlled-experiment.md) · [中文](./docs/patch-vs-full-rewrite-controlled-experiment.zh-CN.md)：用 DeepSeek artifact-v3、oracle edit-plan、纯复制与独立 900 秒对照，确认稀疏修复中 patch + 确定性执行器的预算内严格可靠性优势。

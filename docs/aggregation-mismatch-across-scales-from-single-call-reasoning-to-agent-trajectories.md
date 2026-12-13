@@ -41,7 +41,7 @@ Suppose the final artifact of a task is composed of a sequence of decisions:
 z=(d_1,d_2,\ldots,d_T)
 ```
 
-At step $t$, the system can choose only the next local decision based on the current prefix:
+At step $t$, the system chooses the next action using the prefix and the task information $x$ available at that point, including any external feedback already observed.
 
 ```math
 d_t \sim \pi(d_t\mid d_{< t},x)
@@ -68,13 +68,15 @@ Q_t^*(d)
 V(d_{< t},d,d_{t+1:T})
 ```
 
-Aggregation mismatch appears when the local ranking and the true value-to-go ranking disagree:
+The supremum covers only later decisions the system controls. When an external constraint is revealed after commitment, the baseline is the best expected value given the evidence available at commitment. Even a perfect distribution over continuations need not identify which one will occur. See [Aggregation Mismatch and Compositional Governance, Section 4](./aggregation-mismatch-compositional-governance-llm-systems.md).
+
+With the same information and candidates, a local score that commits the system to $\hat d$ incurs an aggregation loss under the following condition.
 
 ```math
-\arg\max_d q_t(d)
-\neq
-\arg\max_d Q_t^*(d)
+\hat d\in\arg\max_d q_t(d),\qquad Q_t^*(\hat d)<\max_d Q_t^*(d).
 ```
+
+Local and global maximizers can overlap. Choosing any common maximizer gives zero loss at this step.
 
 ### 1.1 Task Nonlocality Is Not System Mismatch Severity
 

@@ -60,12 +60,7 @@ diagnosis:
    `edit_scope_hint` exists; it does not show that a model can infer density from
    natural language.
 8. **Blind LLM recovery did not beat mechanical signatures; the default should
-   remain mechanical classification plus safe stop.** Across 60 independent
-   C-BLIND incidents—40 recoverable and 20 unrecovered—mechanical C3 recovered
-   0.750 versus live-LLM C4=0.275, a difference of −0.475, 95% CI
-   [−0.625, −0.325]; C4 correct-stop=0.950. C4 also had 47/60 infrastructure
-   timeouts. The result rejects default-enabling this operational C4 configuration,
-   but it is not a general lower bound on model diagnosis ability.
+   remain mechanical classification plus safe stop.** Across 40 recoverable C-BLIND incidents, C3 recovered 75% and C4 recovered 11/40, a difference of −0.475, 95% CI [−0.625, −0.325]. C4 stopped correctly on 19/20 incidents requiring a stop and diagnosed 17/60 incidents correctly overall. Infrastructure timeouts triggered fallback on 47/60 incidents. Correct stops include fallback decisions and cannot be attributed to model judgments alone.
 
 The most defensible single-route policy is therefore neither “always Top-1” nor
 “always Rank-Pick”:
@@ -406,12 +401,14 @@ do not read an evaluator answer key, and real pytest outcomes determine recovery
 | C1 generic retry | 0.083 | 0.000 | 0.000 | 0.000 | 0 |
 | C2 oracle | 1.000 | 1.000 | 1.000 | 0.000 | 0 |
 | C3 mechanical signature | 0.750 | 0.750 | 1.000 | 0.033 | 0 |
-| C4 blind live LLM | 0.283 | 0.275 | 0.950 | 0.000 | 47/60 |
+| C4 blind LLM with timeout fallback | 17/60 (0.283) | 11/40 (0.275) | 19/20 (0.950) | 0.000 | 47/60 |
 
 C4−C3 recovered was −0.475, 95% CI [−0.625, −0.325]. In the non-mechanical
 evidence subset it remained −0.400, 95% CI [−0.600, −0.200]. C4 beat generic
 retry and passed the 0.90 correct-stop threshold, but failed the primary comparison
 against C3 and the G6 infrastructure gate.
+
+The primary analysis retains every incident. A timeout defaults to a stop, which can produce a correct stop on an unrecoverable incident or miss an opportunity to repair a recoverable one. With a normal response, the model can choose repair, stop, or escalation. Report numerators and denominators for diagnosis, recovery, and correct stops separately for these two paths. The public summary lacks those cross-tabulations. The 19/20 rate cannot estimate the model’s own stop decisions. Dropping timeouts would change the primary analysis.
 
 The current policy is therefore:
 
@@ -535,8 +532,7 @@ productization.
 - B-XOVER adaptive beats fixed PATCH/EXACT in a controlled crossover, but reads an
   explicit `edit_scope_hint`; hint acquisition, production distribution, and
   Default replacement remain untested;
-- C4 beats generic retry and reaches correct-stop=0.950, but does not beat C3 and
-  has 47/60 infrastructure timeouts;
+- The C4 system beat generic retry and stopped correctly on 19/20 required stops, including timeout fallbacks. It had 47/60 timeouts overall and did not beat C3 on recovery.
 - five delivery-recovery operators execute, but mechanical signatures remain
   isolated-TRIAGE evidence.
 

@@ -5,6 +5,7 @@ from math import cos, pi, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.utils import ImageReader
@@ -130,7 +131,7 @@ def make_continuum(path: Path) -> None:
 
     cards = [
         ("LLM 平庸", "未必高价值高质量\n可能只是平庸答复", "#FCEBED", RED),
-        ("局部对齐", "擅长一部分\n另一部分平庸无价值", "#FFF4D8", GOLD),
+        ("局部对齐", "擅长部分环节\n整体仍需验证", "#FFF4D8", GOLD),
         ("LLM 卓越", "模型擅长这类问题\n答案就是你需要的", "#E8F6EE", GREEN),
     ]
     x0, y0, w, h = 80, 230, 500, 280
@@ -163,11 +164,11 @@ def make_mismatch_matrix(path: Path) -> None:
 
     items = [
         ("聚合失配", "局部合理的续写，无法组合成全局高价值结构。", RED, "治：建立结构大纲与全局审计。"),
-        ("支持失配", "高价值结构处在低概率或低支持区域，概率无法区分洞见与噪声。", PURPLE, "治：显式枚举稀有结构与反例。"),
-        ("状态失配", "效用依赖当前观测通道下不可识别的潜在状态。", TEAL, "治：补观测、建状态表、设置升级规则。"),
+        ("支持失配", "给定搜索方式和预算，候选集很少包含任何达标解。", PURPLE, "治：测命中率，比较搜索策略。"),
+        ("状态失配", "信念偏离已有证据，导致行动排序或选择改变。", TEAL, "治：校准信念，核对状态更新。"),
         ("规格失配", "提示词、训练规范或评估器偏离真实任务标准。", GOLD, "治：先生成评分规约，再产出结果。"),
         ("拟合边界失配", "已学能力的触发边界与真实适用边界不一致。", GREEN, "治：路由条件、禁用条件、触发测试。"),
-        ("观测-表征失配", "观测、编码、上下文或工具通道丢失了任务充分变量。", BLUE, "治：改变表征与控制空间。"),
+        ("观测-表征失配", "可行通道本可保留的决策信息丢失，造成可避免的损失。", BLUE, "治：补观测，保留关键证据。"),
     ]
     card_w, card_h = 520, 260
     start_x, start_y = 70, 210
@@ -261,22 +262,22 @@ def make_governance_loop(path: Path) -> None:
 
     cx, cy, r = 610, 555, 300
     steps = [
-        ("构造控制空间", -90, BLUE),
-        ("提取候选不变项", -18, TEAL),
-        ("证据验证", 54, GREEN),
-        ("写入 GKO", 126, GOLD),
-        ("引导生成", 198, PURPLE),
-        ("监测失败并撤销", 270, RED),
+        ("构造\n控制空间", -90, BLUE),
+        ("提取候选\n不变项", -30, TEAL),
+        ("证据验证", 30, GREEN),
+        ("写入 GKO", 90, GOLD),
+        ("引导生成", 150, PURPLE),
+        ("监测失败\n并撤销", 210, RED),
     ]
     for label, deg, accent in steps:
         angle = deg * pi / 180
         x = cx + int(r * cos(angle))
         y = cy + int(r * sin(angle))
         draw.ellipse((x - 84, y - 84, x + 84, y + 84), fill="#FFFFFF", outline=accent, width=4)
-        draw_wrapped(draw, label, (x - 62, y - 34), 124, font(23, True), fill=accent, line_gap=4)
+        draw_wrapped(draw, label, (x - 56, y - 30), 124, font(23, True), fill=accent, line_gap=4)
     for _, deg, _ in steps:
-        a1 = (deg + 24) * pi / 180
-        a2 = (deg + 48) * pi / 180
+        a1 = (deg + 20) * pi / 180
+        a2 = (deg + 40) * pi / 180
         draw_arrow(
             draw,
             (cx + int((r - 10) * cos(a1)), cy + int((r - 10) * sin(a1))),
@@ -285,7 +286,7 @@ def make_governance_loop(path: Path) -> None:
             width=4,
         )
     draw.ellipse((cx - 120, cy - 120, cx + 120, cy + 120), fill="#F7FBFF", outline="#C9D8EA", width=3)
-    draw_wrapped(draw, "治理循环\n本身与任务无关", (cx - 78, cy - 42), 160, font(27, True), fill=DARK_BLUE, line_gap=8)
+    draw_wrapped(draw, "知识治理\n六步循环", (cx - 78, cy - 42), 160, font(27, True), fill=DARK_BLUE, line_gap=8)
 
     card_x, card_y = 1010, 240
     draw_round_rect(draw, (card_x, card_y, 1690, 830), fill="#FFFFFF", outline=GRAY_LINE, radius=32, width=2)
@@ -295,13 +296,13 @@ def make_governance_loop(path: Path) -> None:
         ("内容", "一条任务特定的控制知识、约束或路由规则"),
         ("证据", "支持它的观测、测试、反例与来源"),
         ("适用条件", "何时启用，何时不得启用"),
-        ("强度与优先级", "软偏好、硬约束、诊断测试或路由规则"),
+        ("约束强度", "软偏好、硬约束、诊断测试或路由规则"),
         ("生命周期", "创建、复核、过期、撤销与冲突处理"),
     ]
     y = card_y + 120
     for name, desc in fields:
         draw.text((card_x + 44, y), name, font=font(24, True), fill=GREEN if name == "证据" else DARK_BLUE)
-        draw_wrapped(draw, desc, (card_x + 185, y), 440, font(23), fill=INK, line_gap=7)
+        draw_wrapped(draw, desc, (card_x + 196, y), 455, font(23), fill=INK, line_gap=7)
         y += 82
 
     draw_round_rect(draw, (card_x + 40, card_y + 480, card_x + 640, card_y + 545), fill="#FFF8E8", outline="#E0C26F", radius=20, width=2)
@@ -337,8 +338,8 @@ def make_decision_map(path: Path) -> None:
     draw_round_rect(draw, (1415, 285, 1695, 815), fill=SOFT_BG, outline=GRAY_LINE, radius=26, width=2)
     draw.text((1450, 320), "五问检查", font=font(28, True), fill=DARK_BLUE)
     checks = [
-        "任务价值是否依赖隐藏状态？",
-        "是否存在低概率但高价值结构？",
+        "信念更新是否符合已有证据？",
+        "候选中有达标解吗？",
         "同类错误是否会跨候选重复出现？",
         "评分标准是否只能在看到候选后才清楚？",
         "需要复用的约束是否只停留在上下文里？",
@@ -475,7 +476,7 @@ def build_pdf(assets: dict[str, Path]) -> None:
     y -= 30
     takeaways = [
         "LLM 平庸不是模型没用，而是答案看起来像样，却还没碰到真正决定成败的部分。",
-        "局部对齐是常态：模型能把一些环节做好，但这些环节不会自动拼成整体成功。",
+        "局部对齐很常见。模型能做好一些环节，但这些环节未必能拼成整体成功。",
         "知识治理的目的，是把可验证、可撤销、可复用的控制知识从上下文叙事中外化出来。",
     ]
     for item in takeaways:
@@ -765,7 +766,7 @@ def build_docx(assets: dict[str, Path]) -> None:
     add_heading(doc, "三个保留点", level=1)
     for item in [
         "LLM 平庸不是模型没用，而是答案看起来像样，却还没碰到真正决定成败的部分。",
-        "局部对齐是常态：模型能把一些环节做好，但这些环节不会自动拼成整体成功。",
+        "局部对齐很常见。模型能做好一些环节，但这些环节未必能拼成整体成功。",
         "知识治理把可验证、可撤销、可复用的控制知识从上下文叙事中外化出来。",
     ]:
         add_bullet(doc, item)
@@ -828,6 +829,8 @@ def build_docx(assets: dict[str, Path]) -> None:
 def main() -> None:
     ensure_dirs()
     assets = build_assets()
+    # Keep image streams binary so the PDF stays compact and Git detects it as binary.
+    rl_config.useA85 = False
     build_pdf(assets)
     build_docx(assets)
     print(PDF_PATH)

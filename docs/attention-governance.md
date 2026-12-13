@@ -639,7 +639,7 @@ The first two can be tested through black-box model interfaces. The third requir
 
 | Claim | Current status | Evidence needed |
 |---|---|---|
-| Protocol invariants are executable | A reference prototype covers several protocol tests | Reproducible runtime tests and fault injection |
+| Protocol invariants are executable | The prototype description reports 19 protocol tests. This repository lacks the materials to reproduce them. | Reproducible runtime tests and fault injection |
 | Evidence organization improves evidence use | Related research supports it; the full combination is untested | Controlled end-to-end and component experiments |
 | Four views add incremental defect discovery | To be tested | New confirmed defects compared with a module-slicing baseline |
 | Dependency coordination reduces regression | To be tested | Cross-module transactions and regression-rate comparison |
@@ -752,9 +752,9 @@ These methods can be applied without updating model parameters, but they require
 
 An ordinary persona prompt cannot be treated as having implemented this head-level control. For current long-document tasks, completing evidence orchestration and the commit protocol first is more likely to yield interpretable, reproducible engineering results.
 
-### 8.9 What the reference prototype proves and does not prove
+### 8.9 Reference prototype tests and reproducibility
 
-The companion reference prototype contains 19 protocol tests covering core protocol invariants:
+The reference prototype reportedly includes 19 protocol tests covering the following behaviors.
 
 - citations and patches must match the correct version and source text;
 - a model cannot expand the coordinator-approved write scope by creating its own tickets;
@@ -764,7 +764,9 @@ The companion reference prototype contains 19 protocol tests covering core proto
 - missing, empty, or ambiguous extraction results cannot count as a pass;
 - an unimplemented semantic check returns `UNKNOWN` and blocks commit.
 
-These tests prove the corresponding protocol behavior. The `runtime.py`, `demo.py`, and `test_runtime.py` files in the implementation package correspond to this layer; this article treats their results only as protocol evidence. The prototype does not call a real model, and it has not completed an audit-quality experiment on a 300,000-character manuscript. It provides an execution foundation into which model proposals can be plugged. Passing protocol tests is not evidence of end-to-end effectiveness.
+As of 2026-12-13, this repository contains neither the referenced `runtime.py`, `demo.py` and `test_runtime.py` files nor a link to an accessible implementation package. Independent reproduction requires a pinned source revision, dependencies, commands and individual test results. The description alone is insufficient to rerun the 19 tests.
+
+The tests cover protocol behavior only. The prototype did not call a real model or evaluate audit quality on a 300,000-character manuscript. Even a full pass would leave end-to-end effectiveness untested.
 
 ---
 

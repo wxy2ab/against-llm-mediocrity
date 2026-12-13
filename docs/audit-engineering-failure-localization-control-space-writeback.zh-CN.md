@@ -72,7 +72,7 @@ Candidate Artifact
 - [25. 结论](#25-结论)
 - 附录：[A. 紧凑 Schema](#附录-a紧凑-schema) · [B. 审计 Checklist](#附录-b审计-checklist) · [C. 严重度指南](#附录-c严重度指南) · [D. 关闭状态](#附录-d关闭状态)
 
-本文全篇以缩写形式使用几个受治理对象。最重要的三个是：受治理知识对象（GKO, Governed Knowledge Object），即审计写回的持久控制知识单元；受治理升级对象（GEsO, Governed Escalation Object），负责把发现送交人类或更高权威审查；状态治理智能体范式（SGAR, State-Governed Agent Regime），在该状态模型下，审计结论只有在经过已提交的转移之后才具有权威。
+审计可修订受治理知识对象（GKO）中的知识、受治理执行对象（GExO）中的工作安排，或受治理升级对象（GEsO）中的可复用规则。升级规则规定何时问、问谁、何时恢复执行。最小充分人类问题（MSHQ）只问本次缺失的变量。状态治理智能体范式（SGAR）规定审计结论如何经验证、提交后成为权威状态。
 
 ---
 
@@ -374,8 +374,8 @@ What guard will check whether the change works?
 {
   "id": "delta.unique_identifier",
   "source_finding_id": "finding that produced the delta",
-  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder | escalate",
-  "target_type": "GKO | GExO | GEsO | verifier | representation | router | state_record | transition_contract | regression_guard",
+  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder",
+  "target_type": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard",
   "target_id": "object being modified, if any",
   "proposed_change": "precise change description",
   "condition": "when this delta should apply",
@@ -387,7 +387,11 @@ What guard will check whether the change works?
 }
 ```
 
-控制增量重要，因为它防止审计沦为一次性评论。系统只有在发现变成某个治理对象上的变化时才真正改善。机制归因可以指导这种改变，但硬审计修的是对象，而不是抽象机制名。
+第 6、7 节给出审计侧的简表。按[对象接口规范](governed-llm-object-model-interface-specification.zh-CN.md)第 9、10 节写回时，将 `artifact_id` 和证据转成可核验的 `artifact_ref` 和 `evidence_refs`。多类失配在发现中记为 `compound`，原始分类保留在账本的 `mismatch_types` 中。
+
+`target_type` 应与发现的 `repair_object` 一致。`unknown` 先保留为待定位的发现。把 `source_finding_id` 放入 `source_finding_refs`。创建对象时使用 `delta_type = create_object`，将目标种类填入 `patch.create.object_kind`。更新时按 `target_id` 核对种类并将 ID 放入 `target_object_refs`。表征和路由调整分别用 `change_representation` 和 `change_router`，拆分或合并则分解为逐个对象可核验的增量。
+
+例如，若系统反复漏查发布权限，修改升级规则时用 `target_type = geso`。若仅缺本次发布授权，按现行规则提出 MSHQ 即可，必要时用 `review_request` 跟踪。核验答复者权限、报告版本和受众后，仍须按原契约检查发布结果。
 
 ---
 
@@ -402,7 +406,7 @@ What guard will check whether the change works?
 4. Ground findings in evidence and verifier hierarchy.
 5. Accept, reject, merge, or escalate findings.
 6. Convert accepted findings into control deltas.
-7. Apply deltas to governed objects or state.
+7. Stage deltas and apply only independently verified, authorized updates.
 8. Create regression guards for defect families.
 9. Record the defect in a ledger.
 10. Regenerate or continue under the updated control space.
@@ -420,7 +424,7 @@ function AUDIT_ENGINEERING_LOOP(task, artifact, control_state):
     for finding in proposed_findings:
         evidence = collect_evidence(finding, artifact, control_state)
         authority = resolve_authority(finding, evidence, control_state.verifiers)
-        if authority.accepted:
+        if authority.accepted and independently_verified(finding, evidence):
             accepted_findings.append(attach_evidence(finding, evidence))
 
     deltas = []
@@ -429,14 +433,18 @@ function AUDIT_ENGINEERING_LOOP(task, artifact, control_state):
         if delta_is_safe(delta, control_state):
             deltas.append(delta)
 
-    updated_control_state = apply_deltas(control_state, deltas)
-    guards = create_regression_guards(accepted_findings, deltas)
-    ledger_update = record_defects(accepted_findings, deltas, guards)
-
-    return updated_control_state, guards, ledger_update
+    guards = propose_regression_guards(accepted_findings, deltas)
+    entries = propose_ledger_entries(accepted_findings, deltas, guards)
+    for change in stage_updates(deltas, guards, entries):
+        if independently_verified_and_authorized(change, control_state):
+            if changes_hard_state(change):
+                control_state = commit_or_keep_current(control_state, change)
+            else:
+                apply_verified_update(change)
+    return control_state, guards, entries
 ```
 
-该循环可以自动化、由人类介入，或混合执行。关键性质是：被接受的失败会通过受治理的任务对象被写回，而不是停留为抽象评论。
+`commit_or_keep_current` 按第 17 节调用 `commit_transition`，只采用已提交的状态。返回的护栏和账本条目保留各自的实际状态，提议不会自动生效。
 
 ---
 
@@ -740,26 +748,32 @@ For schema graphs where referenced columns lie on non-adjacent tables, require t
 
 **缺陷账本** 记录失败家族及其治理历史，防止系统每次都把复发缺陷当成新问题。
 
-最小 defect ledger entry：
+通过 `propose_object` 提议 `defect_ledger_entry`，初始状态为 `proposed`。账本写入方须独立核验代表性发现及证据，确认有权写入后才能标记 `open` 或累计复发次数。SGAR 下，权威记录另经第 17 节的转移提交。护栏引用和训练升格是独立信息，`promoted_to_training`、`training_corpus_refs` 和 `retirement_condition` 是可选审计字段。
 
 ```json
 {
-  "id": "defect_family.unique_identifier",
-  "name": "short defect family name",
+  "id": "defect.unique_identifier",
+  "object_kind": "defect_ledger_entry",
+  "version": "0.1.0",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "defect_family": "short stable name for the failure family",
   "description": "what recurs",
-  "first_seen": "timestamp or version",
-  "representative_findings": ["finding ids"],
-  "mismatch_profile": ["mismatch types"],
-  "control_deltas": ["delta ids"],
-  "regression_guards": ["guard ids"],
-  "status": "open | mitigated | guarded | recurring | promoted | revoked | accepted_risk",
+  "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
+  "representative_findings": ["finding.id"],
+  "representative_artifacts": ["artifact.id"],
+  "control_deltas": ["delta.id"],
+  "regression_guards": ["guard.id"],
+  "affected_objects": ["object.id"],
+  "first_seen_at": "timestamp",
+  "last_seen_at": "timestamp",
   "recurrence_count": 0,
-  "last_seen": "timestamp or version",
+  "current_mitigation": "current repair or mitigation strategy",
+  "known_limitations": "what remains unresolved",
+  "owner": "human | system | team | null",
+  "revocation_trigger": "conditions under which this ledger entry should be retired or reclassified",
   "promoted_to_training": false,
   "training_corpus_refs": ["dataset or curriculum ids"],
-  "retirement_condition": "when runtime governance can stop carrying this defect family",
-  "owner": "system | human | team | component",
-  "notes": "additional context"
+  "retirement_condition": "when runtime governance can stop carrying this defect family"
 }
 ```
 
@@ -1093,18 +1107,18 @@ Because finding F exposed defect family D, delta Δ repaired it, and guard G pro
 
 ## 17. 与 SGAR 的集成
 
-审计工程也与状态治理智能体范式集成。
+候选业务增量未通过验证时，拒绝提交该增量。按[残差控制](residual-control-agent-measurement-routing-target-effective-repair.zh-CN.md)逐条对照目标与机器事实。只有证据证明违反的条款才标 `VIOLATED`。暂未见违反但缺关闭证据时标 `PROVISIONAL`，当前无法可靠验证时标 `UNVERIFIABLE`。
 
-审计结果不应自动改变硬状态。它必须通过转移契约。
+残差路由决定下一步补证、修复、补偿或升级。记录失败事实、阻塞或已核实的外部效果，须另提转移，按相应契约独立验证后调用 `commit_transition`。若验证未通过，保留原状态。拒绝提交不能证明外部动作没有发生。补偿须另获授权、执行并回读验证。原任务仍须重跑原判据和父级关闭检查。
 
-示例转移：
+以下转移只记录缺少授权并阻止后续发布。
 
 ```text
-S: current task state
-A: propose accepting audit finding F and applying delta Δ
-O: evidence package E and verifier result V
-V: acceptance criterion checks evidence, authority, risk, and conflicts
-S': updated state with F accepted, Δ applied, guard G registered
+S: report v3 pending publication
+A: propose recording a failed authorization check and blocking publication
+O: action log, report version, audience, approval register, policy
+V: independently verify the missing approval and authority to block
+S': if committed, approval is missing and publication is blocked. The task remains open.
 ```
 
 状态原则是：
@@ -1123,7 +1137,7 @@ a revoked GKO remains in prompt context
 a task is marked complete without verifier-backed transition
 ```
 
-因此，审计发现、增量、护栏和账本更新应具有状态字段：
+以下词汇描述不同对象的工作进度。写入对象时，使用各自的状态枚举。例如，审计发现中的 `authority = accepted` 对应已确认的发现，账本中的训练升格用 `promoted_to_training` 记录。
 
 ```text
 proposed
@@ -1248,7 +1262,7 @@ The SQL may have an incorrect join and should be checked.
   "id": "delta.sql.join_path.schema_graph_coverage",
   "source_finding_id": "finding.sql.join_path.omitted_employee",
   "operation": "create",
-  "target_type": "GKO",
+  "target_type": "gko",
   "proposed_change": "Add schema-graph coverage rule: every entity or column bound from the natural-language question must be connected through a valid foreign-key path in the rendered SQL.",
   "condition": "Applies to multi-table SQL generation tasks with explicit schema graph available.",
   "priority": "high",
@@ -1513,8 +1527,8 @@ defect-ledger entry
 {
   "id": "delta.unique_identifier",
   "source_finding_id": "finding id",
-  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder | escalate",
-  "target_type": "GKO | GExO | GEsO | verifier | representation | router | state_record | transition_contract | regression_guard",
+  "operation": "create | update | weaken | strengthen | revoke | split | merge | reorder",
+  "target_type": "gko | gexo | geso | verifier | transition_contract | state_record | regression_guard",
   "target_id": "optional target object",
   "proposed_change": "precise change",
   "condition": "when delta applies",
@@ -1547,22 +1561,28 @@ defect-ledger entry
 
 ```json
 {
-  "id": "defect_family.unique_identifier",
-  "name": "short defect name",
-  "description": "recurring failure description",
-  "first_seen": "timestamp or version",
-  "representative_findings": ["finding ids"],
-  "mismatch_profile": ["mismatch types"],
-  "control_deltas": ["delta ids"],
-  "regression_guards": ["guard ids"],
-  "status": "open | mitigated | guarded | recurring | promoted | revoked | accepted_risk",
+  "id": "defect.unique_identifier",
+  "object_kind": "defect_ledger_entry",
+  "version": "0.1.0",
+  "status": "proposed | open | mitigated | resolved | recurring | accepted_risk | revoked | archived",
+  "defect_family": "short stable name for the failure family",
+  "description": "what recurs",
+  "mismatch_types": ["observation_representation | state | fitting_boundary | support | aggregation | specification | compound | implementation"],
+  "representative_findings": ["finding.id"],
+  "representative_artifacts": ["artifact.id"],
+  "control_deltas": ["delta.id"],
+  "regression_guards": ["guard.id"],
+  "affected_objects": ["object.id"],
+  "first_seen_at": "timestamp",
+  "last_seen_at": "timestamp",
   "recurrence_count": 0,
-  "last_seen": "timestamp or version",
+  "current_mitigation": "current repair or mitigation strategy",
+  "known_limitations": "what remains unresolved",
+  "owner": "human | system | team | null",
+  "revocation_trigger": "conditions under which this ledger entry should be retired or reclassified",
   "promoted_to_training": false,
   "training_corpus_refs": ["dataset or curriculum ids"],
-  "retirement_condition": "condition for removing the runtime carry cost",
-  "owner": "system | human | team | component",
-  "notes": "additional context"
+  "retirement_condition": "when runtime governance can stop carrying this defect family"
 }
 ```
 

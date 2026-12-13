@@ -66,7 +66,7 @@ SGAR treats the context window as a narrative workspace and proposal surface, no
 S + A → O → V → S'
 ```
 
-where `S` is the current committed state, `A` is a proposed action, `O` is the observed outcome, `V` is the verifier or commitment rule, and `S'` is the next committed state.
+Here `S` is the current committed state, `A` a proposed action, `O` its observed outcome, `V` a verifier or commitment rule, and `S'` the next committed state. **Task progress and evidence of failure require separate acceptance decisions.** If a candidate fails verification, residual routing directs the unmet goal clauses to the appropriate repair process. Independently verified records of failure or blockage can update hard state while the original goal remains open.
 
 SGAR is not a new prompting pattern and not a seventh primitive mismatch. It is the runtime layer of the unified theory of value preservation in LLM systems.
 
@@ -180,7 +180,7 @@ A governed LLM system must make these distinctions explicit.
 
 ## 3. State-Governed Agent Regime
 
-A **State-Governed Agent Regime** is a runtime architecture in which agent progress is defined by committed transitions over an external state model.
+A **State-Governed Agent Regime** manages an agent through an external state model. Committed transitions show which goal clauses have advanced and which gaps remain. A commit may update only what is known about a failure.
 
 The minimal transition form is:
 
@@ -210,7 +210,7 @@ Then and only then may the system commit:
 S_{t+1} := S_candidate
 ```
 
-If verification fails, the system does not update hard state. It may instead create an audit finding, request more observation, roll back, retry, branch, escalate, or mark the state as blocked.
+If `V_t` rejects the candidate or the evidence is insufficient for acceptance, the proposed task delta stays uncommitted. **Residual routing distinguishes progress, confirmed failures and unresolved effects by goal clause.** A failure report, a decision to block work and a compensation outcome each require verification under their own transition contract. Only an accepted record can update its part of the state. It cannot carry the rejected task delta along with it.
 
 The core SGAR rule is:
 
@@ -218,7 +218,7 @@ The core SGAR rule is:
 Only verified transitions update authoritative state.
 ```
 
-The model may propose `A_t`. It may help interpret `O_t`. It may suggest `S_candidate`. It may explain `V_t`. But unless the transition contract is satisfied, the system state does not change.
+The model can propose `A_t` and `S_candidate` and help interpret `O_t` and `V_t`. Each candidate must satisfy its own transition contract before commitment.
 
 ### 3.1 The Three Requirements SGAR Balances
 
@@ -298,7 +298,12 @@ committed decision
 remaining residual
 ```
 
-Residual routing reads the committed state and remaining open residuals, chooses the problem the next stage should actually face, and refines the next-stage protocol accordingly. It is a feedback mechanism that keeps the loop closed, not the source of state authority and not the essential definition of SGAR. A system may still operate under SGAR if routing is performed by fixed rules, a human, or another controller, as long as local solving is constrained by globally authoritative state and results are committed only after verification.
+After either acceptance or rejection, [residual measurement and routing](residual-control-agent-measurement-routing-target-effective-repair.md) guide the next step. A rule, person or controller chooses that step using the current committed state. Routing alone cannot authorize an action, commit state or close a task.
+
+1. **Measure and locate the gap.** Compare readbacks, tests or external receipts against goal clauses for the relevant state snapshot. Separate the observed layer, possible origins and repair locus. An export test may reveal a missing column whose fix belongs in the upstream query.
+2. **Distinguish evidence levels.** Keep unmet clauses `OPEN` and mark a clause `VIOLATED` only when evidence establishes a violation. Use `PROVISIONAL` when no violation has surfaced but closure evidence is missing, and `UNVERIFIABLE` when reliable verification is currently infeasible. These are clause statuses. Blocking dependent work requires checking its prerequisites separately.
+3. **Choose a repair path.** Assess whether the available Oracle can detect the problem, guide repair and certify closure separately. Seek evidence or escalate if feedback is inadequate. With sufficient feedback, try a direct repair within the available authority and budget. If the same residual persists, examine whether the representation, tool interface or task specification needs to change.
+4. **Verify again.** Rerun the source Oracle and parent closure guards. If a local check passes but a parent constraint fails, keep the affected clauses open and route them again. Mark a clause `CLOSED` only when it meets all closure criteria. Stage and task completion each require their own acceptance decision.
 
 Details that do not yet have adequate decision conditions should not be frozen by guesswork. They should become typed placeholders or unresolved variables that record at least the missing information, responsible authority, admissible temporary assumptions, resolution trigger, deadline stage, and failure semantics if unresolved. A placeholder delays an immature decision; it must not conceal underspecification.
 
@@ -573,7 +578,7 @@ A transition contract should answer five questions:
 5. What state delta is committed if the verifier accepts?
 ```
 
-If any of these are missing, the transition is under-specified.
+A transition is underspecified if any of these are missing. Populate `to_state_id` and `commit_record` only on commitment. When the original candidate is rejected or deferred, retain the attempt ID, evidence and decision. Each follow-up record references that attempt, has its own transition ID and is checked against the current state version at commit time.
 
 ---
 
@@ -675,10 +680,10 @@ Add a routing rule, revise a rubric, revoke a constraint, commit an audit findin
 
 ### 9.4 Verification Transition
 
-A verification transition records the outcome of a verifier.
+A verification transition records what the verifier actually reported. After checking the source, target and version, the system can commit a finding that a test failed on version B. A test runner timeout establishes only that the runner timed out. It cannot establish that B failed the test.
 
 ```text
-S + run(verifier) → O → commit_result → S'
+S + run(verifier) → O → verify_report_scope_and_evidence → commit_result → S'
 ```
 
 Example:
@@ -705,7 +710,7 @@ A rollback transition reverses or supersedes a previously committed state.
 S + rollback(transition_id) → O → verify_reversion → S'
 ```
 
-Rollback is essential when a transition was valid under earlier evidence but later found harmful or incorrect.
+If the operation already had an external effect, rejecting its candidate leaves that effect in place. Rollback or compensation is a new action. Check authority and the current version before execution, then verify the actual outcome.
 
 ### 9.7 Revocation Transition
 
@@ -731,45 +736,42 @@ Escalation is not failure. It is a controlled state transition from autonomous e
 
 ## 10. Runtime Loop
 
-A minimal SGAR runtime loop is:
-
-```text
-while not terminal(S):
-    read committed state S
-    construct context from S and relevant observations
-    propose action A
-    execute or simulate A according to authority rules
-    observe outcome O
-    apply verifier V
-    if V accepts:
-        commit S'
-    else:
-        create audit finding or blocked state
-        decide retry / rollback / revise / escalate
-```
-
-In pseudocode:
+Each step takes the current hard state and a proposed route, then returns the resulting state and a proposed next step. Record verification checks write authority, evidence, state version and the fields the record may change. If a record cannot be verified, preserve previously committed facts, pause work that depends on it and request review. The review request by itself does not set the hard state to `blocked`.
 
 ```python
-def state_governed_step(S):
-    context = render_context_from_state(S)
-    A = propose_action(context)
+def state_governed_step(S, route):
+    A = propose_action(render_context_from_state(S), route)
+    if not authorized(S, A):
+        return S, request_authority_review(A)
 
     O = execute_or_observe(A)
-    candidate_delta = derive_state_delta(S, A, O)
-
-    decision = verify_transition(S, A, O, candidate_delta)
-
+    delta = derive_state_delta(S, A, O)
+    decision = verify_transition(S, A, O, delta)
     if decision.accept:
-        S_next = commit(S, candidate_delta, decision)
-        return S_next
+        S = commit(S, delta, decision)
+    else:
+        residuals = measure_against_goal(S, A, O, decision)
+        fact = propose_attempt_record(A, O, decision, residuals)
+        check = verify_record_transition(S, fact)
+        if not check.accept:
+            return S, request_evidence_review(fact)
+        S = commit(S, fact.delta, check)
 
-    finding = create_audit_finding(S, A, O, decision)
-    S_blocked = commit_blocked_or_repair_state(S, finding)
-    return S_blocked
+        if blocking_condition_applies(S, fact):
+            block = propose_block_for_affected_scope(S, fact)
+            check = verify_record_transition(S, block)
+            if not check.accept:
+                return S, request_evidence_review(block)
+            S = commit(S, block.delta, check)
+
+    return S, route_residuals(S, open_clauses(S))
 ```
 
-The crucial detail is that context is rendered from state, not the other way around. The model does not own the state. It receives a projection of state and proposes transitions.
+**A timeout during report export.** The task requires delivery of a report with a “Version” column. The client requests a draft from an external service and times out waiting for a receipt.
+
+- **Initial decision.** Evidence is insufficient to commit “report delivered.” Once the request ID and logs are checked, `execution_state` can record the timeout and flag the external effect for reconciliation. If delivery depends on a valid receipt, a separate check of that prerequisite can establish a delivery block in `task_state`.
+- **Reconcile side effects.** Route first to a readback by request ID to avoid creating a duplicate. If it confirms that a draft exists but lacks the “Version” column, record the verified observation and the failed column check. Mark the column requirement `VIOLATED`. If readback is unavailable and no other reliable evidence exists, mark the draft creation check `UNVERIFIABLE` and seek evidence or escalate. The draft may still exist.
+- **Verify recovery and delivery separately.** If the faulty draft needs to be voided, obtain the necessary authority, check the target and version, then perform the action and read back the result. Commit successful compensation only after confirming the draft was voided. If readback fails, keep the compensation open. After fixing the query, recheck the columns, contents and delivery receipt for the new report. Lift the block and confirm delivery only when their respective contracts are satisfied.
 
 ### SGAR as Governed Mechanism-Layer Transition
 
@@ -951,23 +953,23 @@ The SGAR version is:
 
 ## 13. SGAR and Audit Engineering
 
-Audit Engineering produces findings, control deltas, and regression guards. SGAR commits them into the runtime state.
+Audit Engineering proposes findings, control deltas and regression guards. SGAR checks the evidence of failure and evaluates the proposed control change as a separate candidate.
 
 The integration is:
 
 ```text
 Candidate Artifact
   → Audit Finding
-  → Control Delta
-  → Verification
-  → State Commit
-  → Regression Guard Activation
-  → Defect Ledger Update
+  → Verify and commit supported facts
+  → Route open residuals
+  → Propose control delta and regression guard if needed
+  → Verify the proposed change under its own contract
+  → Commit accepted changes and update the defect ledger
 ```
 
 Without SGAR, audit findings may remain as textual suggestions. The model may mention the failure, apologize, and produce a revised output, but the failure family may not become durable system knowledge.
 
-With SGAR, an audit finding becomes a state transition:
+This proposed control change references an audit finding. Commitment also requires the evidence and decision described in Section 7.
 
 ```json
 {
@@ -984,7 +986,7 @@ With SGAR, an audit finding becomes a state transition:
 }
 ```
 
-The defect is no longer merely noted. It changes future behavior.
+Only an accepted and committed control change affects subsequent behavior. Closing the original defect still requires verification.
 
 ---
 
@@ -1203,7 +1205,7 @@ compensatable transition
 irreversible transition
 ```
 
-For irreversible transitions, the threshold for commitment should be higher.
+Check authorization and risk before taking irreversible actions. When replaying a record, use the operation ID to reconcile existing effects before considering another execution. Successful compensation establishes only that the compensation goal was met. The original failure remains traceable, and its task goal still requires acceptance under the original contract.
 
 ---
 
@@ -1771,7 +1773,7 @@ Therefore, model assertion alone is insufficient as a state authority for system
 
 ### Proposition 2: Verification-Dependent Progress
 
-For any task whose success depends on external artifacts or environment state, progress is not established by an action proposal but by a verified observation of the action's effect.
+For tasks that depend on artifacts or the environment, only verified and committed effects that satisfy the relevant goal clauses count as progress within that scope. A confirmed failure may change subsequent actions while the original goal remains unmet.
 
 ### Proposition 3: Audit Durability
 
@@ -2010,7 +2012,7 @@ Hard-dependent commits must be serializable; solves that share a state snapshot 
   "verifier": {},
   "candidate_state_delta": {},
   "decision": "accept | reject | defer | escalate | rollback",
-  "to_state_id": "state.after",
+  "to_state_id": "state.after_if_accepted",
   "commit_record": {}
 }
 ```
@@ -2104,7 +2106,7 @@ The model may narrate progress, but only the state transition commits it.
 | State projection | Minimally sufficient, version-bound state surface rendered from authoritative state for the current solving unit. |
 | Public protocol | Cross-stage semantics for objectives, inputs, outputs, dependencies, evidence, decisions, failure, and residuals. |
 | Private solving state | Stage-internal scratchpads, search traces, candidate organization, and implementation details that do not become downstream dependencies by default. |
-| Residual | A problem, gap, uncertainty, or obligation still open after acceptance; it continues solving but carries no commitment authority. |
+| Residual | A gap, uncertainty or obligation still open against the goal contract. It informs the next step and carries no authority to commit. |
 
 ## Appendix B: Minimal Checklist
 
@@ -2122,7 +2124,9 @@ Before allowing an LLM agent to mark a state-changing step complete, ask:
 9. Did the solving context include every global condition that could change the action ranking?
 10. Does the public handoff contain the contract, accepted evidence, committed decision, and remaining residual?
 11. Does any downstream step depend on unpromoted private reasoning or implementation state?
-12. Is residual routing being used only to choose the next problem, rather than to authorize state?
+12. Is residual routing confined to choosing the next step?
+13. Were failure facts, blocking decisions and recovery effects verified separately from the task delta?
+14. Have uncertain external effects been reconciled before retrying a non-idempotent action?
 ```
 
 If these questions cannot be answered, the system may have a useful narrative of progress, but it does not yet have governed progress.

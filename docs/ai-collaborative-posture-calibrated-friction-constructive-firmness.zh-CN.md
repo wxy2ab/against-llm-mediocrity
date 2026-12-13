@@ -113,7 +113,7 @@ AI 的语言能力会把候选答案包装成结论，把不确定包装成判�
 
 ### 1.6 组织协作退化：AI 可能替代同事、主管和评审链
 
-AI 也会改变组织中的沟通结构。KPMG 与 University of Melbourne 的 2025 全球研究覆盖 47 个国家、超过 48,000 名受访者；其工作与教育场景发现，约半数员工选择用 AI 工具完成工作，而不是与同事或主管协作，同时有 66% 的员工报告曾在未评估 AI 输出的情况下使用它，超过一半报告曾因 AI 出错而在工作中犯错。[20]
+AI 的使用也涉及组织内部的沟通。墨尔本大学与 KPMG 的 2025 年全球研究覆盖 47 个国家、超过 48,000 名受访者。[20] [约半数受访员工](https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2025/05/trust-attitudes-and-use-of-ai-global-report.pdf#page=81)表示曾用 AI 工具代替与同事或主管协作。[报告第 75–76 页、图 44](https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2025/05/trust-attitudes-and-use-of-ai-global-report.pdf#page=77)显示，66% 的受访员工自报曾未加评估就使用 AI 输出，56% 自报曾因使用 AI 而在工作中出错。后者也可能包括人对建议或输出的误读，调查未逐例核实错误是否由模型造成。
 
 这说明 AI 的低摩擦不只会让单个用户脱离判断回路，也可能让团队里的 peer review、主管校准、隐性知识传递和责任链被绕开。AI 因此不能只维护“用户与模型”的闭环，还应在组织任务中提示同事审阅、主管授权、AI 使用披露、客户/公司数据保护和责任归属。
 

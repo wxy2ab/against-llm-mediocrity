@@ -3,7 +3,7 @@
 ## From benchmark progress to a cumulative science of runtime mechanisms
 
 **Status:** Working Draft v0.1  
-**Date:** 2026-08-12  
+**Original draft** 2026-08-12 · **Sources reviewed** 2026-12-13
 **Companion:** [中文版本](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/why-agent-engineering-needs-controlled-experiments.zh-CN.md)  
 **Related framework:** [Agent Harness Framework](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/agent-harness-framework.md) · [Six Primitive Mismatches](https://github.com/wxy2ab/against-llm-mediocrity/blob/main/docs/six-primitive-mismatches-pipeline-derived-taxonomy-llm-systems.md)
 
@@ -73,15 +73,15 @@ Several lines of work now converge on a joint-system view.
 
 | Line of work | What it establishes | What it does not yet establish |
 |---|---|---|
-| [METR's time-horizon program](https://metr.org/time-horizons/) | Frontier agents can reliably complete tasks of increasing human-equivalent duration; capability boundaries move quickly. | Whether the gain comes from the model, the fixed evaluation scaffold, task composition, or their interaction; nor whether runtime governance becomes unnecessary. |
+| [METR time horizons](https://metr.org/time-horizons/) | METR fits success rates against human expert completion times on software tasks and reports the durations corresponding to 50% or 80% predicted success. The page was last updated on 2026-09-08 and is no longer actively maintained. | These durations cannot measure autonomous runtime or isolate the contributions of the model, evaluation scaffold, and task mix. |
 | [SWE-agent](https://arxiv.org/abs/2405.15793) | Agent-computer interface design can materially change a model's ability to navigate, edit, and test software. | A general causal taxonomy of interface effects outside software engineering. |
 | [AI Agents That Matter](https://arxiv.org/abs/2407.01502) | Accuracy-only leaderboards conflate developer needs, cost, overfitting, and reproducibility. | A mechanism-level decomposition of runtime interventions. |
 | [OpenAI's harness engineering report](https://openai.com/index/harness-engineering/) | Legible environments, feedback loops, mechanical constraints, repository-local knowledge, and observability can compound in real engineering work. | A randomized comparison; it is high-value field evidence, not causal identification. |
 | [Anthropic's agent-eval guidance](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) | The unit under evaluation is the model-harness system; trials need isolated environments, multiple attempts, traces, and outcome-state graders. | A universal prescription for which harness mechanisms work. |
 | [From Model Scaling to System Scaling](https://arxiv.org/abs/2605.26112) | Context, memory, routing, orchestration, verification, and governance should be first-class objects of design and evaluation. | Strong cross-domain causal evidence; much of the contribution is a research agenda and reference architecture. |
-| [A Unified Framework for the Evaluation of LLM Agentic Capabilities](https://arxiv.org/abs/2605.27898) | Across a large rollout corpus, scaffold choice and environmental volatility can move benchmark outcomes in both directions. | Complete separation of intrinsic capability from the bias introduced by the chosen common ReAct-style scaffold and task adaptations. |
+| [UniACE v3](https://arxiv.org/abs/2605.27898v3) | Across more than 400,000 rollouts on 7 benchmarks with 15 models, switching to a shared harness moved scores in both directions and reversed some rankings. | The separate contributions of model capability, the selected harness, and task adaptations. |
 | [Agent Harness Evolution Shapes Coding Agent Quality](https://arxiv.org/abs/2607.03691) | Holding the model fixed across 35 sequential harness releases exposes substantial quality variation and links shifts to concrete components. | Broad external validity beyond one longitudinal CLI, one coding domain, and a stratified 50-task sample. |
-| [Harness Sensitivity Is Non-Monotone](https://arxiv.org/abs/2605.26731) | A 432-run controlled study rejects the simple claim that stronger models always need less structure. | A capability-tier law: each tier contains only one tested model, and the benchmark is small and synthetic. |
+| [HEAT-24](https://arxiv.org/html/2605.26731v1#S3.T2) | Across 432 runs with 6 models, 3 harnesses, and 24 synthetic tasks, the preferred level of structure did not decline monotonically with capability tier. | Table 2 lists 1, 1, 1, and 3 models per tier, contrary to the abstract’s claim of one per tier. A small, uneven sample cannot establish a tier-level law. |
 | [Agentic Harness Engineering](https://arxiv.org/abs/2604.25850) | Observable, revertible harness evolution can improve coding performance; some evolved tools, middleware, and memory transfer across model families better than prompt changes. | That automatic evolution found a globally valid mechanism rather than benchmark- and optimizer-conditioned improvements. |
 | [CAFE](https://arxiv.org/abs/2607.10380) | Factorial designs and mixed-effects models can attribute variance to compound-AI components and interactions. | Generality beyond its demonstrated RAG setting and the validity limits of model-based judges. |
 | [Beyond the Singular](https://aclanthology.org/2026.findings-acl.488/) | Multiple generations and hierarchical modeling expose sampling variance hidden by single-run benchmark scores. | Environmental, tool, and state correlations specific to long agent trajectories. |
@@ -111,7 +111,7 @@ Removing a component can change token count, latency, available actions, prompt 
 
 ### 3.3 Benchmarks often confound capability with opportunity
 
-A model cannot use information it never observes, cannot commit to a state transition the environment does not expose, and cannot satisfy an objective the evaluator mis-specifies. Yet a low score is often recorded as “model failure.” Conversely, a permissive grader, leaked state, shared caches, or benchmark-specific scaffolding may create an artificial success. The result is a measurement of opportunity plus capability, incorrectly reported as capability alone.
+A model cannot guarantee success when the task demands different actions in indistinguishable situations or when the environment withholds a required transition. A misaligned evaluator can also give a misleading score. Permissive grading, leaked state, shared caches, and benchmark-specific scaffolding may inflate scores. Such measurements mix opportunity and capability.
 
 ### 3.4 Model-harness interaction defeats monotone recipes
 
@@ -162,7 +162,7 @@ H_{\mathrm{persist}}:
 \exists D_i\text{ that exhibits mismatch }M_i.
 ```
 
-For every finite model, finite context, and finite inference budget, an open task space contains regions where one of six structural mismatches reappears. A stronger model may reduce the frequency, severity, or reachable boundary of the mismatch. It does not remove the dimension along which the mismatch is generated.
+This hypothesis predicts that every bounded configuration faces at least one mismatch somewhere in an open task space. It goes beyond a bound derived from the task definition. If identical visible histories demand mutually exclusive choices and an external constraint is revealed only after commitment, no system can guarantee the best choice in every case. That alone does not establish where a repairable mismatch will occur. Remeasure frequency, severity, and intervention effects as models and budgets change.
 
 The six mismatches occupy different points in a world-to-commit pipeline:
 
@@ -374,7 +374,7 @@ For each mismatch, build small paired tasks that orthogonalize task pressure and
 
 ### Stage 2: Estimate mechanism and interaction effects
 
-Run cross-mismatch factorial experiments. Examples include observation × routing, state authority × commit protocol, support search × verifier quality, and dependency coupling × repair interface. Compound failures are expected to be super-additive; the experimental design must be able to detect that.
+Use 2×2 designs to test observation and routing, or search and verifier quality. Prespecify the loss scale and report all four outcomes with an interval for the interaction. Coupled repairs alone do not establish superadditive loss.
 
 ### Stage 3: Test transport on open tasks
 
@@ -435,7 +435,7 @@ The durable unit of knowledge is therefore not “Harness X added 8 points to Mo
 Specific benchmark items will be solved. Models will become stronger. Some external scaffolds will move inside model-native runtimes. None of this makes controlled experiments obsolete. It makes them the mechanism by which agent engineering can tell what was learned, what merely moved, and what must be tested again.
 
 > **Training can eliminate old problems without eliminating the six dimensions that generate new ones.**
-> **Model upgrades move mismatch boundaries; controlled experiments identify the governance laws at those boundaries.**
+> **Model upgrades can shift where mismatches occur. Controlled experiments test which interventions still help.**
 
 ---
 
@@ -447,15 +447,15 @@ This document distinguishes peer-reviewed conference work, recent preprints, and
 
 ## References
 
-1. METR. [Task-Completion Time Horizons of Frontier AI Models](https://metr.org/time-horizons/). Updated 2026.
+1. METR. [Task-Completion Time Horizons of Frontier AI Models](https://metr.org/time-horizons/). Last updated 2026-09-08. The page is no longer actively maintained.
 2. Yang, J., et al. [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793). NeurIPS 2024.
 3. Kapoor, S., et al. [AI Agents That Matter](https://arxiv.org/abs/2407.01502). 2024.
 4. Lopopolo, R. [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/). OpenAI, 2026.
 5. Anthropic. [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents). 2026.
 6. Gu, S. [From Model Scaling to System Scaling: Scaling the Harness in Agentic AI](https://arxiv.org/abs/2605.26112). 2026.
-7. Zhu, P., et al. [A Unified Framework for the Evaluation of LLM Agentic Capabilities](https://arxiv.org/abs/2605.27898). 2026.
+7. Zhu, P., et al. [UniACE: A Unified Framework for Evaluating LLM Agentic Capabilities](https://arxiv.org/abs/2605.27898v3). 2026.
 8. Ben Sghaier, O., et al. [Don't Blame the Large Language Model: How Agent Harness Evolution Shapes Coding Agent Quality](https://arxiv.org/abs/2607.03691). 2026.
-9. Cho, Y. [It's Not the Capability: Harness Sensitivity Is Non-Monotone Across LLM Agent Tiers](https://arxiv.org/abs/2605.26731). 2026.
+9. Cho, Y. [It's Not the Capability: Harness Sensitivity Is Non-Monotone Across LLM Agent Tiers](https://arxiv.org/html/2605.26731v1#S3.T2). 2026.
 10. Lin, J., et al. [Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses](https://arxiv.org/abs/2604.25850). 2026.
 11. Lukassen, F., et al. [CAFE: A Compound-AI Factorial Evaluation Framework](https://arxiv.org/abs/2607.10380). 2026.
 12. Zhang, W., Cai, H., and Chen, W. [Beyond the Singular: Revealing the Value of Multiple Generations in Benchmark Evaluation](https://aclanthology.org/2026.findings-acl.488/). Findings of ACL 2026.

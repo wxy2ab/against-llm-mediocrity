@@ -47,7 +47,7 @@ If you arrived here from another page, it usually makes sense to jump straight t
 
 **One-line definition**: the regime where the model's local operations align with part of task value, but that local fit does not carry the whole task.
 
-**Full explanation**: local alignment is the most common practical regime. The model can often summarize, rewrite, enumerate, compare, outline, format, and locally repair in genuinely useful ways. But global success still depends on variables that local continuation does not automatically preserve: the real objective, long-range dependency, hidden state, external evidence, or responsibility boundaries. Local alignment explains why LLMs can feel highly useful and still fail at decisive points.
+**Full explanation**: local alignment is a common practical regime. The model can often summarize, rewrite, enumerate, compare, outline, format, and locally repair in genuinely useful ways. But global success still depends on variables that local continuation does not automatically preserve: the real objective, long-range dependency, hidden state, external evidence, or responsibility boundaries. Local alignment explains why LLMs can feel highly useful and still fail at decisive points.
 
 **Why it matters**: the useful question stops being "should we use AI here?" and becomes "which parts are already locally aligned and can be delegated directly, and which parts still need control objects, validators, human variables, or hard state?"
 
@@ -104,6 +104,8 @@ If you arrived here from another page, it usually makes sense to jump straight t
 
 **Full explanation**: aggregation mismatch occurs when a deployed local score or decoding rule diverges from the best global completion value attainable after that local decision, while early commitment shrinks the reachable future set. Stories lose setup-payoff structure, code breaks cross-module invariants, and proposals miss the governing tradeoff. Autoregressive chain factorization can encode global dependencies exactly and is neither necessary nor sufficient for the mismatch; “autoregressive mediocrity” is no longer used as its mechanism name. A task's nonlocal coupling is only a pressure dose; severity must be measured by ranking error or regret of the deployed proxy relative to global completion value.
 
+**Two senses of “best next token” matter here.** The model’s conditional distribution determines the most probable token. The score for the completed artifact determines which choice best serves the task. Planning the ending can help when the model controls it. If an external constraint arrives only after commitment and there is no common optimal choice for the same visible history, instance-wise optimality exceeds the available information.
+
 **Why it matters**: it reframes the problem from "which paragraph is weak?" to "which global relationship was never represented or governed?" The usual repair is not finer polish but dependency graphs, global invariants, compositional validators, and structured control objects.
 
 **Source chain**:
@@ -117,11 +119,11 @@ If you arrived here from another page, it usually makes sense to jump straight t
 <a id="support-mismatch"></a>
 ### Support Mismatch
 
-**One-line definition**: high-value structure sits in a region that is low-probability, low-support, or unreachable under the current search budget.
+**One-line definition**  With the given model, search strategy, and budget, candidate sets rarely contain any acceptable solution.
 
-**Full explanation**: support mismatch does not mean the answer does not exist. It means direct sampling almost never reaches it. The system may occasionally recognize the right structure without reliably generating it. Valuable solutions may depend on low-salience evidence, rare frames, non-obvious candidates, or intermediate structure search that default continuation rarely visits. The empirical tendency of a current model and decoder to fall back to common, fluent, low-value regions may be nicknamed “autoregressive gravity”; it is not a structural theorem about autoregressive architectures.
+**Full explanation**  Measure coverage of all acceptable solutions together. A million equally good answers can each be very rare yet account for the entire distribution. If candidates frequently meet the target but the delivered answer rarely does, check assembly and selection.
 
-**Why it matters**: once the problem is recognized as support mismatch, the question changes from "how do we make the model write more?" to "how do we bring tail structure into context or control space?" That typically means retrieval, perturbation, counterexamples, recombination, candidate expansion, and structured search.
+**Why it matters**  Compare the costs and benefits of extra samples, retrieval, recombination, and structured search. Track the chance of at least one hit, delivered success, and budget.
 
 **Source chain**:
 
@@ -138,7 +140,7 @@ If you arrived here from another page, it usually makes sense to jump straight t
 
 **Full explanation**: user mood, market regime, deployment status, legal jurisdiction, authority boundary, and time window can all change the optimal action. Their being hard to know does not by itself create mismatch. State mismatch occurs when, under the same evidence, the belief component incorrectly collapses hypotheses, misranks probabilities, omits or forgets evidence, or carries stale state forward, and thereby chooses the wrong action. If the system correctly maintains a broad posterior and uses an optimal, conservative, or branching belief-conditioned policy, there is no state mismatch. A diffuse posterior or ranking reversal across states measures task ambiguity; severity is the system's decision regret relative to the belief-optimal baseline.
 
-**Why it matters**: it localizes repair to belief formation, updating, memory, conditional policy, and state authority. If improvement requires new measurements, tool feedback, or richer representation, the upstream diagnosis is observation-representation mismatch instead.
+**Why it matters**  Hold evidence fixed when checking beliefs and actions. If a feasible channel could supply information that improves the decision, investigate observation-representation mismatch. Preserve uncertainty where every feasible channel falls short.
 
 **Source chain**:
 
@@ -276,7 +278,7 @@ If you arrived here from another page, it usually makes sense to jump straight t
 
 **One-line definition**: the smallest human question that can restore autonomous progress in a concrete interaction.
 
-**Full explanation**: an MSHQ is one concrete instantiation of a GEsO. A good MSHQ does not ask "what should I do now?" It isolates the one still-human-governed variable whose answer would unblock the task. It usually offers a small option set, explains what each answer changes, states a default path, and avoids handing the whole task back to the human.
+**Full explanation**  An MSHQ asks for the variable that still requires a human decision. Where a GEsO applies, use the rule to explain options, consequences, and work allowed while waiting. A `review_request` execution record can track the response.
 
 **Why it matters**: it compresses human-AI collaboration from long low-signal dialogue into minimal intervention on a decisive variable. Humans fill only the part AI cannot reliably supply; AI resumes autonomous work once the answer arrives.
 
@@ -315,6 +317,8 @@ If you arrived here from another page, it usually makes sense to jump straight t
 **One-line definition**: a regime that renders minimally sufficient local solving surfaces from globally authoritative state, composes stages through public protocols, and commits only verified public deltas as long-horizon progress.
 
 **Full explanation**: SGAR starts from two linked judgments: context is not state, and each LLM solve must balance global conditions against local scale. The system stores goals, constraints, dependencies, prior decisions, and accepted facts in external hard state, then renders only a minimally sufficient projection for the current problem. Stages exchange contracts, evidence, decisions, and residuals rather than depending on one another's complete private reasoning and implementation traces. Residual routing decides what to solve next, while verification and commitment still decide whether state advanced.
+
+For example, after a report write times out, the verified timeout can be recorded separately. Read back the actual result before routing any remaining work to repair, compensation, or escalation. Completion requires the report to pass its original acceptance checks.
 
 **Why it matters**: it governs both state authority and problem shape. Without SGAR, a complex agent may face oversized mixed problems, produce local optima detached from global constraints, and leak private assumptions into later stages. With SGAR, local solving is globally conditioned, cross-stage dependencies have public semantics, and completion is supported by transitions and evidence.
 

@@ -524,27 +524,15 @@ Specification / reward is the primary mechanism source for **specification misma
 
 #### Definition
 
-Observation availability mismatch occurs when information required for correct action does not enter the system's observable space.
+Observation availability mismatch occurs when the system omits a feasible observation that would improve optimal expected utility.
 
-Let `\Omega_{req}` be the observation content required to distinguish action-relevant states. The system has an observation availability mismatch when:
-
-```math
-\Omega_{req} \nsubseteq \Omega_{sys}
-```
-
-Equivalently, if two states are indistinguishable under the current observation function:
+Consider a finite action set and two states that each have positive probability and present the same visible history at decision time. If they have no common optimal action, no policy based only on that evidence can choose optimally in both states.
 
 ```math
-\mathcal{O}_{sys}(\cdot \mid s_1) \approx \mathcal{O}_{sys}(\cdot \mid s_2)
+\operatorname{argmax}_a U(a,s_1) \cap \operatorname{argmax}_a U(a,s_2) = \varnothing.
 ```
 
-but their optimal actions differ:
-
-```math
-a^*(s_1) \neq a^*(s_2)
-```
-
-then the system cannot reliably solve the task from current observations alone.
+This establishes the value of full information. Check separately whether a feasible observation can improve decision value. If no feasible channel can improve it, the remaining loss reflects an information limit.
 
 #### Core question
 
@@ -584,7 +572,7 @@ ObservationDelta:
 
 #### Boundary conditions
 
-“Not in context” is observation availability. “In context but not used correctly” is belief / representation. Adding more irrelevant context may worsen belief / representation by increasing binding and retrieval burden.
+For missing but obtainable information, inspect observation availability. For information present in context but used incorrectly, inspect belief and representation. Adding more irrelevant context may worsen belief / representation by increasing binding and retrieval burden.
 
 #### Primitive mismatch relations
 
@@ -801,17 +789,15 @@ Action / interface contributes to **observation-representation mismatch** when t
 
 Capability support / policy prior mismatch occurs when the correct knowledge, operator, reasoning pattern, artifact structure, or action candidate has insufficient probability or reachability under the system's effective policy and budget.
 
-Let `y^*` be a high-value candidate and `B` the inference budget. The mismatch exists when:
+Fix the representation `Z`, capability route, and acceptance threshold `τ`. Form the set of all acceptable answers. Measure both the single-draw hit probability `q` and the probability `h_B` that the candidates `K_B` actually generated under budget `B` contain at least one acceptable answer.
 
 ```math
-P_\theta(y^* \mid Z, B) \approx 0
+Y^*_\tau = \{ y : U(y) \ge \tau \}, \qquad
+q = P_{y\sim\pi_\theta(\cdot\mid Z)}(y\in Y^*_\tau), \qquad
+h_B = P(K_B \cap Y^*_\tau \ne \varnothing).
 ```
 
-or:
-
-```math
-y^* \notin EffectiveSupport_B(\pi_\theta)
-```
+If a million equally probable answers are all correct, each has probability one in a million, yet `q` is 100%. Assess support using the probability mass of the whole set. When budgeted coverage remains low, vary generation and search separately with routing and budget held fixed.
 
 #### Core question
 
@@ -860,7 +846,7 @@ CapabilitySupportDelta:
 
 #### Boundary conditions
 
-Observation mismatch means the task lacks information. Capability support mismatch means that even with information, the system lacks the solution prior. If repeated sampling occasionally produces the correct candidate, the problem may be search rather than support. If the capability appears under another prompt or role, the problem may be routing rather than support.
+First check that the necessary information is available. An occasional hit establishes that success is possible under this configuration. Measure its frequency. If changing only the role or mode reliably raises the hit rate, inspect routing. If acceptable candidates appear often but seldom reach delivery, see Section 3.8.
 
 #### Primitive mismatch relations
 
@@ -959,19 +945,16 @@ Fitting boundary / capability routing is the main mechanism source for **fitting
 
 #### Definition
 
-Search / execution mismatch occurs when the correct candidate is already in effective support, and when the relevant information, objective, action space, capability, and routing are all close enough to correct. The failure happens because the current search, ranking, verification, or execution procedure cannot find, select, preserve, or complete that candidate.
+Inspect search and execution when the information, objective, action interface, capability, and route are adequate and acceptable solutions are reachable, yet the procedure fails to find, retain, select, or complete one.
 
-Let `D` be the decoding, search, planning, ranking, verification, and execution procedure. The mismatch exists when:
-
-```math
-y^* \in EffectiveSupport_B(\pi_\theta)
-```
-
-but:
+Use `K_B` and `Y*τ` from Section 3.6. Let `D` be the delivered result, counting missing deliveries as failures. Report delivery success and, when there are hits, the fraction of runs with a hit that still fail to deliver an acceptable result.
 
 ```math
-D(\pi_\theta, B) \neq y^*
+P(D \in Y^*_\tau), \qquad
+P(D \notin Y^*_\tau \mid K_B\cap Y^*_\tau \ne \varnothing).
 ```
+
+Any acceptable result counts as success. If hits are frequent but delivery is poor, inspect pruning, ranking, verification, and execution traces. With no hits, the second quantity is undefined. Vary search under the same budget and check coverage.
 
 #### Core question
 

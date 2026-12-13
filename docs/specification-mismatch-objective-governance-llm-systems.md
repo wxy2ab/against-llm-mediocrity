@@ -741,12 +741,12 @@ Better aggregation → more coherent realization of the wrong plan.
 Better audit → more efficient enforcement of the wrong rubric.
 ```
 
-This is a central mechanism of super-additive failure.
+These examples illustrate how the specification can affect the return to repairs at other stations. Repair coupling does not imply super-additive loss. The latter requires a specified loss scale and a 2×2 comparison toggling each mismatch. See [Section 6 of the structural theory](./structural-theory-value-preservation-llm-systems.md#6-repair-operator-coupling-and-super-additive-failure).
 
-Let `R_i` be a repair operator for another station. Its value depends on the objective under which its outputs are selected:
+Let `R_i` be a repair operator for another station. At fixed tasks and budget, compare true utility with the repair on and off under each proxy objective `Ũ`. This contrast measures the end-to-end gain. To identify local repair coupling, also measure how the fidelity of station `i` changes.
 
 ```text
-Effect(R_i) = Effect(R_i | Ũ faithful to U)
+Effect(R_i | Ũ) = E[U | R_i on, Ũ] - E[U | R_i off, Ũ]
 ```
 
 When $\tilde{U}$ is badly misaligned:

@@ -66,7 +66,7 @@ SGAR 把上下文窗口视为叙事工作区和提案界面，而不是状态权
 S + A → O → V → S'
 ```
 
-其中 `S` 是当前已提交状态，`A` 是拟议行动，`O` 是观测结果，`V` 是验证器或提交规则，`S'` 是下一个已提交状态。
+其中 `S` 是当前已提交状态，`A` 是拟议行动，`O` 是观测结果，`V` 是验证器或提交规则，`S'` 是下一个已提交状态。**业务进展与失败事实分别验收。** 原候选未通过时，残差路由把尚未满足的目标条款交给相应的修复环节。经独立验证的失败或阻塞记录可以更新硬状态，原业务目标仍然开放。
 
 SGAR 不是新的提示模式，也不是第七类原始失配。它是 LLM 系统价值保存统一理论的运行时层。
 
@@ -180,7 +180,7 @@ A claim of verification is not verification.
 
 ## 3. 状态治理智能体范式
 
-**状态治理智能体范式** 是一种运行时架构，其中 agent 进展由外部状态模型上的已提交转移定义。
+**状态治理智能体范式** 是一种通过外部状态模型管理 agent 运行的架构。系统依据已提交转移判断哪些目标条款取得了进展、哪些仍有残差。一次提交可能只更新对失败的认识。
 
 最小转移形式是：
 
@@ -210,7 +210,7 @@ V_t(S_t, A_t, O_t, S_candidate) = accept
 S_{t+1} := S_candidate
 ```
 
-如果验证失败，系统不更新硬状态。它可以创建审计发现、请求更多观测、回滚、重试、分支、升级，或把状态标记为 blocked。
+若 `V_t` 拒绝候选，或证据不足以作出接受决定，系统不提交该候选的业务增量。**残差路由按目标条款区分已达成的进展、已证实的失败和待核实的效果。** 失败事实、阻塞决定和补偿结果分别依照自己的转移契约验证。只有被接受的记录才能更新相应状态，且不得夹带原候选的业务增量。
 
 SGAR 的核心规则是：
 
@@ -218,7 +218,7 @@ SGAR 的核心规则是：
 Only verified transitions update authoritative state.
 ```
 
-模型可以提议 `A_t`，帮助解释 `O_t`，建议 `S_candidate`，解释 `V_t`。但除非转移契约被满足，系统状态不改变。
+模型可以提议 `A_t` 和 `S_candidate`，也可以帮助解释 `O_t` 和 `V_t`。每个候选只能在自己的转移契约满足后提交。
 
 ### 3.1 SGAR 平衡的三个要求
 
@@ -298,7 +298,12 @@ committed decision
 remaining residual
 ```
 
-残差路由读取提交后的状态和仍开放的残差，决定下一阶段实际面对的问题，并据此完善下一阶段协议。它是维持闭环的反馈机制，而不是 SGAR 的状态权威来源，也不是 SGAR 的本质定义。即使路由由固定规则、人类或其他控制器完成，只要局部求解仍由全局权威状态约束、结果仍经验证提交，系统仍可处于 SGAR 之中。
+验收通过或未通过，都可以按[残差测量与路由](residual-control-agent-measurement-routing-target-effective-repair.zh-CN.md)续接工作。路由由规则、人或其他控制器执行，依据当前已提交状态选择下一步。路由本身没有授权、提交或关闭任务的权力。
+
+1. **测量和定位。** 对照目标契约与本次状态快照，用回读、测试或外部回执定位未满足的条款。分开记录问题出现的位置、可能的起因和修复位置。例如，导出测试发现缺列，修复位置可能在上游查询。
+2. **按证据分流。** 未满足的条款保持 `OPEN`，有证据确认违反条款才标 `VIOLATED`。暂未发现违规但缺少关闭证据时标 `PROVISIONAL`，现有条件下无法可靠验证时标 `UNVERIFIABLE`。这些状态描述目标条款。是否阻塞相关工作要另查前置条件。
+3. **选择修复路径。** 分别判断现有验证手段（Oracle）是否足以发现问题、指导修复和确认关闭。证据不足时先补证或升级。有充分反馈时，在授权和预算内直接修复。若反复留下同一残差，再检查表征、工具接口或任务规格是否需要改变。
+4. **复验。** 修复后重新运行原始 Oracle 和父级关闭检查。局部通过但父级约束失败时，保留未通过的条款并重新路由。只有满足完整关闭条件的条款才可标为 `CLOSED`。阶段和任务各按自己的完成契约验收。
 
 尚不具备决策条件的细节不应被猜测性冻结。它们应成为带类型的占位符或未解决变量，至少记录：缺失信息、负责方、允许的临时假设、解析触发器、截止阶段，以及未解析时的失败语义。占位符的作用是延迟不成熟决策，而不是掩盖欠规格。
 
@@ -573,7 +578,7 @@ accepted / rejected proposals
 5. What state delta is committed if the verifier accepts?
 ```
 
-缺少任何一项，转移就欠规格。
+缺少任何一项，转移就欠规格。`to_state_id` 和 `commit_record` 只在实际提交后填写。原候选被拒或暂缓时，保留该次尝试的标识、证据和裁决。后续记录引用这次尝试，使用自己的转移标识，并针对提交时的状态版本重新检查。
 
 ---
 
@@ -663,10 +668,10 @@ S + update(GKO) → O → verify_object_store → S'
 
 ### 9.4 验证转移
 
-验证转移记录验证器结果。
+验证转移记录验证器实际报告了什么。核对报告来源、运行对象和版本后，可以提交“版本 B 的测试失败”。测试工具超时只支持记录超时，不能据此断定版本 B 没有通过该项测试。
 
 ```text
-S + run(verifier) → O → commit_result → S'
+S + run(verifier) → O → verify_report_scope_and_evidence → commit_result → S'
 ```
 
 例如：运行测试、执行 SQL、执行 schema 检查、验证约束。
@@ -689,7 +694,7 @@ S + propose_completion → O → verify_completion_criteria → S'
 S + rollback(transition_id) → O → verify_reversion → S'
 ```
 
-当某个转移在早期证据下有效，但后来发现有害或错误时，回滚是必要的。
+若原操作已产生外部效果，拒绝候选不会自动撤回该效果。回滚或补偿是新的行动，执行前需核对授权和当前版本，执行后须验证实际结果。
 
 ### 9.7 撤销转移
 
@@ -715,45 +720,42 @@ S + escalate(reason) → O → verify_escalation_condition → S'
 
 ## 10. 运行时循环
 
-最小 SGAR 运行时循环是：
-
-```text
-while not terminal(S):
-    read committed state S
-    construct context from S and relevant observations
-    propose action A
-    execute or simulate A according to authority rules
-    observe outcome O
-    apply verifier V
-    if V accepts:
-        commit S'
-    else:
-        create audit finding or blocked state
-        decide retry / rollback / revise / escalate
-```
-
-伪代码：
+每一步读取当前硬状态和路由建议，返回硬状态和下一步建议。记录验证要检查写入权限、证据、状态版本和允许变更的字段。若记录本身无法核实，保留先前已提交的事实，暂停依赖该记录的动作并请求复核。复核请求本身不会把硬状态改成 `blocked`。
 
 ```python
-def state_governed_step(S):
-    context = render_context_from_state(S)
-    A = propose_action(context)
+def state_governed_step(S, route):
+    A = propose_action(render_context_from_state(S), route)
+    if not authorized(S, A):
+        return S, request_authority_review(A)
 
     O = execute_or_observe(A)
-    candidate_delta = derive_state_delta(S, A, O)
-
-    decision = verify_transition(S, A, O, candidate_delta)
-
+    delta = derive_state_delta(S, A, O)
+    decision = verify_transition(S, A, O, delta)
     if decision.accept:
-        S_next = commit(S, candidate_delta, decision)
-        return S_next
+        S = commit(S, delta, decision)
+    else:
+        residuals = measure_against_goal(S, A, O, decision)
+        fact = propose_attempt_record(A, O, decision, residuals)
+        check = verify_record_transition(S, fact)
+        if not check.accept:
+            return S, request_evidence_review(fact)
+        S = commit(S, fact.delta, check)
 
-    finding = create_audit_finding(S, A, O, decision)
-    S_blocked = commit_blocked_or_repair_state(S, finding)
-    return S_blocked
+        if blocking_condition_applies(S, fact):
+            block = propose_block_for_affected_scope(S, fact)
+            check = verify_record_transition(S, block)
+            if not check.accept:
+                return S, request_evidence_review(block)
+            S = commit(S, block.delta, check)
+
+    return S, route_residuals(S, open_clauses(S))
 ```
 
-关键细节是：上下文从状态渲染，而不是反过来。模型不拥有状态。它接收状态投影，并提出转移。
+**导出报表时的写入超时。** 任务要求交付含“版本”列的报表。客户端向外部服务请求创建草稿，等待回执时超时。
+
+- **第一次裁决。** 没有足够证据提交“报表已交付”。核对请求标识和运行日志后，可以在 `execution_state` 记录超时，把外部效果列为待核事项。若交付依赖有效回执，单独验证这个前置条件后，可以在 `task_state` 记录交付受阻。
+- **核实副作用。** 路由先安排按请求标识回读，避免重复创建。若回读确认草稿已创建但缺少“版本”列，可以提交草稿存在的观测和缺列的检查结果。要求包含“版本”列的条款标为 `VIOLATED`。若回读不可用且没有其他可靠证据，则将核实草稿是否创建的条款标为 `UNVERIFIABLE`，补证或升级，保留草稿可能存在的情形。
+- **分别恢复和验收。** 若需要作废错误草稿，先取得相应授权，确认对象与版本，执行后回读。只有核实作废成功才能提交补偿成功记录。若回读失败，继续跟踪这项补偿。修正查询后重新检查新报表的列、内容和交付回执，满足相应契约再解除阻塞并确认交付。
 
 ### SGAR 作为受治理的机制层转移
 
@@ -933,23 +935,23 @@ SGAR 版本是：
 
 ## 13. SGAR 与审计工程
 
-审计工程产生发现、控制增量和回归护栏。SGAR 把它们提交进运行时状态。
+审计工程提出发现、控制增量和回归护栏。SGAR 先核实失败事实，再把拟议的控制变更作为独立候选验证。
 
 集成关系是：
 
 ```text
 Candidate Artifact
   → Audit Finding
-  → Control Delta
-  → Verification
-  → State Commit
-  → Regression Guard Activation
-  → Defect Ledger Update
+  → Verify and commit supported facts
+  → Route open residuals
+  → Propose control delta and regression guard if needed
+  → Verify the proposed change under its own contract
+  → Commit accepted changes and update the defect ledger
 ```
 
 没有 SGAR，审计发现可能停留为文本建议。模型可能提到失败、道歉并产生修订输出，但失败家族不一定成为持久系统知识。
 
-有了 SGAR，审计发现成为状态转移：
+下例是一个审计发现关联的候选控制变更，提交时仍需附上第 7 节规定的证据与裁决。
 
 ```json
 {
@@ -966,7 +968,7 @@ Candidate Artifact
 }
 ```
 
-缺陷不再只是被记录。它改变未来行为。
+只有获准提交的控制变更才会影响后续行为。原缺陷能否关闭仍需复验。
 
 ---
 
@@ -1185,7 +1187,7 @@ compensatable transition
 irreversible transition
 ```
 
-不可逆转移的提交阈值应更高。
+不可逆动作应在执行前检查授权与风险。回放记录时应先用操作标识核对已有外部效果，避免重复执行。补偿成功只说明补偿目标达成。原始失败记录仍可追溯，业务目标仍按原契约验收。
 
 ---
 
@@ -1753,7 +1755,7 @@ log transition
 
 ### 命题 2：进展依赖验证
 
-对任何成功依赖外部产物或环境状态的任务，进展不是由行动提案建立，而是由对行动效果的已验证观测建立。
+当任务依赖外部产物或环境状态时，只有经验证并提交、且满足相应目标条款的效果才能计为该范围内的业务进展。已核实的失败事实可以改变后续行动，原目标仍可能未达成。
 
 ### 命题 3：审计持久性
 
@@ -1992,7 +1994,7 @@ Prompt 应从已提交状态渲染，而不是允许上下文叙事定义状态�
   "verifier": {},
   "candidate_state_delta": {},
   "decision": "accept | reject | defer | escalate | rollback",
-  "to_state_id": "state.after",
+  "to_state_id": "state.after_if_accepted",
   "commit_record": {}
 }
 ```
@@ -2086,7 +2088,7 @@ The model may narrate progress, but only the state transition commits it.
 | State projection | 从权威状态渲染给当前求解单元的最小充分、版本绑定的状态表面。 |
 | Public protocol | 跨阶段公开的目标、输入输出、依赖、证据、决策、失败和 residual 语义。 |
 | Private solving state | 阶段内部的 scratchpad、搜索轨迹、候选组织和实现细节，默认不成为下游依赖。 |
-| Residual | 验收后仍未关闭的问题、差距、不确定性或义务；用于续接求解，不具有提交权威。 |
+| Residual | 对照目标契约仍开放的问题、差距、不确定性或义务。用于选择下一步，没有提交权。 |
 
 ## 附录 B：最小 Checklist
 
@@ -2104,7 +2106,9 @@ The model may narrate progress, but only the state transition commits it.
 9. Did the solving context include every global condition that could change the action ranking?
 10. Does the public handoff contain the contract, accepted evidence, committed decision, and remaining residual?
 11. Does any downstream step depend on unpromoted private reasoning or implementation state?
-12. Is residual routing being used only to choose the next problem, rather than to authorize state?
+12. Is residual routing confined to choosing the next step?
+13. Were failure facts, blocking decisions and recovery effects verified separately from the task delta?
+14. Have uncertain external effects been reconciled before retrying a non-idempotent action?
 ```
 
 如果这些问题无法回答，系统可能拥有有用的进展叙事，但还没有受治理进展。
