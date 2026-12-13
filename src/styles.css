@@ -4,9 +4,9 @@
    Against LLM Mediocrity — "monograph" design system
 
    Three rules hold the whole thing together:
-   1. Chrome is ink on paper. Hairlines, not boxes; type, not ornament.
-   2. Color is data. Red / blue / teal / gold / violet appear only where
-      they carry their diagram meaning (see the color law further down).
+   1. Paper and ink set the contrast for reading in both themes.
+   2. Diagram colors retain their meaning. Muted chapter accents connect
+      the contents list, section numbers and annotations.
    3. One type family lineage: Source Serif + Source Han Serif (思源宋体)
       for display, Source Sans + Source Han Sans (思源黑体) for reading,
       DM Mono for labels and numerals.
@@ -21,37 +21,37 @@
     system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "DM Mono", "Noto Sans SC", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Paper / surface scale */
-  --paper: #f6f5f1;
-  --paper-sunk: #eeece6;
-  --surface: #fcfbf9;
-  --surface-tint: #f1efe9;
+  /* Paper / surface scale. Match the first paint in index.html. */
+  --paper: #fbfcfc;
+  --paper-sunk: #eaf0f3;
+  --surface: #fff;
+  --surface-tint: #f1f6f8;
 
   /* Ink scale */
-  --ink-900: #111418;
-  --ink-800: #1b1f25;
-  --ink-700: #2d323a;
-  --ink-600: #414750;
-  --ink-500: #5a616b;
-  --ink-400: #7d848e;
-  --ink-line: color-mix(in srgb, var(--ink-900) 12%, transparent);
-  --ink-line-strong: color-mix(in srgb, var(--ink-900) 26%, transparent);
+  --ink-900: #10243a;
+  --ink-800: #1a3045;
+  --ink-700: #293d50;
+  --ink-600: #3b4e61;
+  --ink-500: #506276;
+  --ink-400: #5f7082;
+  --ink-line: color-mix(in srgb, var(--ink-900) 14%, transparent);
+  --ink-line-strong: color-mix(in srgb, var(--ink-900) 29%, transparent);
   --ink-wash: color-mix(in srgb, var(--ink-900) 5%, transparent);
 
   /* Semantic colors — the three regimes, plus probability / value / human */
-  --regime-mediocre: #d2513f;
+  --regime-mediocre: #dc503d;
   --regime-mediocre-soft: color-mix(in srgb, var(--regime-mediocre) 11%, transparent);
-  --regime-mediocre-ink: #ad3a2a;
-  --regime-local: #e6ba3d;
-  --regime-local-soft: color-mix(in srgb, var(--regime-local) 17%, transparent);
-  --regime-local-ink: #84630a;
-  --regime-extraordinary: #5fada0;
-  --regime-extraordinary-soft: color-mix(in srgb, var(--regime-extraordinary) 13%, transparent);
-  --regime-extraordinary-ink: #256d61;
-  --blue: #4268a6;
-  --blue-ink: #35568c;
-  --violet: #7a5fb5;
-  --violet-ink: #654a9f;
+  --regime-mediocre-ink: #a53221;
+  --regime-local: #b97c07;
+  --regime-local-soft: color-mix(in srgb, var(--regime-local) 13%, transparent);
+  --regime-local-ink: #785007;
+  --regime-extraordinary: #128678;
+  --regime-extraordinary-soft: color-mix(in srgb, var(--regime-extraordinary) 11%, transparent);
+  --regime-extraordinary-ink: #086359;
+  --blue: #345fc0;
+  --blue-ink: #244e9e;
+  --violet: #7957b8;
+  --violet-ink: #604498;
   --teal: var(--regime-extraordinary);
   --gold: var(--regime-local);
 
@@ -2412,15 +2412,15 @@ h1 {
   transition: background var(--dur) var(--ease);
 }
 
-.pager-next {
+.pager .pager-next {
   grid-column: 2;
-  padding-left: 24px !important;
+  padding-left: 24px;
   text-align: right;
   border-left: 1px solid var(--ink-line);
 }
 
-.pager-prev {
-  padding-right: 24px !important;
+.pager .pager-prev {
+  padding-right: 24px;
 }
 
 .pager-label {
@@ -2500,6 +2500,599 @@ h1 {
 }
 
 /* ------------------------------------------------------------------
+   Screen editions — masthead and title page
+   ------------------------------------------------------------------ */
+@media screen {
+  :root[data-theme="light"] {
+    --ink-accent: #155970;
+    --shadow-color: rgb(29 68 94 / 22%);
+    --panel-tint: 7%;
+
+    & ::selection {
+      color: var(--ink-900);
+      background: #c8e7ef;
+    }
+
+    & .site-header {
+      background: rgb(255 255 255 / 90%);
+      box-shadow: 0 3px 14px rgb(25 56 83 / 4%);
+    }
+
+    & .action-lab {
+      color: var(--surface);
+      background: linear-gradient(115deg, var(--ink-900), var(--ink-accent));
+      border-color: transparent;
+    }
+
+    & .action-lab:hover {
+      background: var(--ink-accent);
+      border-color: var(--ink-accent);
+    }
+
+    & .hero {
+      background:
+        radial-gradient(ellipse at 90% 90%, #d6f2ed, transparent 48%),
+        radial-gradient(ellipse at 77% 0%, #dae9fc, transparent 58%),
+        linear-gradient(115deg, #fff7eb, var(--paper) 42%, #edf4fb);
+    }
+
+    & .system-visual {
+      border-color: var(--ink-line);
+      box-shadow:
+        0 22px 52px -24px rgb(29 68 94 / 30%),
+        0 4px 12px -5px rgb(29 68 94 / 12%);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ink-400: #858b93;
+    --ink-accent: #92c2be;
+    --shadow-color: rgb(0 0 0 / 38%);
+    --panel-tint: 5%;
+
+    & ::selection {
+      color: var(--ink-900);
+      background: #28525e;
+    }
+
+    & .action-lab {
+      background: var(--ink-tint);
+      border-color: color-mix(in srgb, var(--ink-accent) 36%, transparent);
+    }
+
+    & .action-lab:hover {
+      color: var(--ink-900);
+      background: color-mix(in srgb, var(--ink-accent) 16%, transparent);
+      border-color: var(--ink-accent);
+    }
+
+    & .hero {
+      background:
+        radial-gradient(ellipse at 88% 88%, rgb(26 103 97 / 19%), transparent 48%),
+        radial-gradient(ellipse at 76% 0%, rgb(56 86 135 / 22%), transparent 56%),
+        var(--paper);
+    }
+
+    & .system-visual {
+      border-color: rgb(189 217 237 / 20%);
+      box-shadow: 0 22px 54px -26px rgb(0 0 0 / 60%);
+    }
+  }
+
+  :root[data-theme] {
+    --ink-tint: color-mix(in srgb, var(--ink-accent) 8%, transparent);
+
+    & .nav a:is(.active, :hover),
+    & .action-link.active,
+    & .theme-toggle:hover,
+    & .kicker,
+    & .hero-points li::before {
+      color: var(--ink-accent);
+    }
+
+    & .nav a::after,
+    & .kicker-index::after {
+      background: var(--ink-accent);
+    }
+
+    /* Echo the two peaks of the brand mark only in the figure column. */
+    @media (min-width: 901px) {
+      & .hero:not(.hero--plain) {
+        position: relative;
+        isolation: isolate;
+      }
+
+      & .hero:not(.hero--plain)::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        content: "";
+        background: url("./contours.svg") calc(50% + min(24vw, 300px)) center / auto 100% no-repeat;
+        mask-image: linear-gradient(90deg, transparent 40%, #000 56%);
+        pointer-events: none;
+      }
+    }
+
+    @media (max-width: 420px) {
+      & body {
+        min-width: 0;
+      }
+
+      & .site-header-inner {
+        column-gap: 6px;
+      }
+
+      &:lang(en) .brand {
+        gap: 6px;
+        font-size: clamp(0.8125rem, 4vw, 1rem);
+        line-height: 1.15;
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+
+    & .system-visual {
+      border-radius: 10px;
+    }
+
+    & .figure-head,
+    & .topic-visual-header,
+    & .topic-visual-footer,
+    & .alignment-axis-note {
+      background: linear-gradient(105deg, var(--surface-tint), var(--paper));
+    }
+
+    & .alignment-card {
+      background-image: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--regime) var(--panel-tint), transparent));
+    }
+
+    & .alignment-card:hover {
+      background-color: color-mix(in srgb, var(--regime) 5%, transparent);
+    }
+
+    & .alignment-card h3::before {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--regime) 12%, transparent);
+    }
+
+    /* Leave a gap between the longer English label and both arrow shafts. */
+    &:lang(en) .alignment-visual .visual-pill {
+      x: 98px;
+      width: 52px;
+    }
+
+    & .curve-area {
+      fill: var(--blue);
+      fill-opacity: 0.2;
+      mask-image: linear-gradient(#000, transparent);
+      mask-origin: fill-box;
+    }
+
+    & .curve-area.probability {
+      fill: var(--regime-mediocre);
+    }
+
+    & .topic-visual-canvas {
+      --ink-wash: color-mix(in srgb, var(--ink-accent) 6%, transparent);
+    }
+
+    & .plate-image {
+      box-shadow: 0 8px 22px -10px var(--shadow-color);
+    }
+  }
+}
+
+/* Reading pages. The same ink marks a chapter in the margin, its
+   opening rule, and the small details in its text. */
+@media screen {
+  :root[data-theme="light"] {
+    --chapter-blue: #385d9a;
+    --chapter-copper: #915330;
+    --marker: #f5d68173;
+    --card-hover: var(--paper);
+    --table-stripe: #f7f9fb;
+    --pager-bg: linear-gradient(110deg, #10243a, #155970);
+    --pager-ink: var(--surface);
+    --pager-label: #bfe1ec;
+
+    & main {
+      background: linear-gradient(90deg, #edf5f7, var(--paper) 26%, #fff 64%, #f1f6fb);
+    }
+
+    & .flow-step:last-child {
+      border-color: transparent;
+      background: linear-gradient(115deg, var(--ink-900), var(--chapter));
+    }
+
+    & .footer {
+      background-color: var(--surface-tint);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --chapter-blue: #98b2da;
+    --chapter-copper: #d5ae8d;
+    --marker: rgb(227 169 79 / 21%);
+    --card-hover: var(--surface-tint);
+    --table-stripe: var(--surface-tint);
+    --plot-row: bottom;
+    --pager-bg: linear-gradient(110deg, #172131, #193032);
+    --pager-ink: var(--ink-900);
+    --pager-label: var(--ink-accent);
+
+    & main {
+      background: linear-gradient(90deg, #101619, var(--paper) 26% 70%, #11161d);
+    }
+
+    & .content-section.has-heading::after {
+      opacity: 0.58;
+    }
+
+    & .info-card[class*="regime-"] {
+      box-shadow: inset 0 2px color-mix(in srgb, var(--regime) 72%, transparent);
+    }
+
+    & .flow-step:last-child {
+      color: var(--ink-900);
+      border-color: var(--chapter-line);
+      background: linear-gradient(115deg, var(--chapter-wash), var(--chapter-line)), var(--surface);
+    }
+
+    & .pager {
+      box-shadow: inset 0 0 0 1px var(--ink-line);
+    }
+
+    & .footer {
+      background-color: var(--surface);
+    }
+  }
+
+  :root[data-theme] {
+    --chapter: var(--ink-accent);
+
+    & .content-section:nth-child(3n + 2 of .has-heading),
+    & .toc li:nth-child(3n + 2) {
+      --chapter: var(--chapter-blue);
+    }
+
+    & .content-section:nth-child(3n of .has-heading),
+    & .toc li:nth-child(3n) {
+      --chapter: var(--chapter-copper);
+    }
+
+    & .content-section,
+    & .takeaway,
+    & .toc li {
+      --chapter-line: color-mix(in srgb, var(--chapter) 24%, transparent);
+      --chapter-wash: color-mix(in srgb, var(--chapter) 8%, transparent);
+    }
+
+    & .toc-title {
+      color: var(--ink-accent);
+      border-color: var(--ink-line);
+    }
+
+    & .toc a {
+      padding: 9px 0 9px 12px;
+      border-bottom: 0;
+      border-left: 1px solid var(--ink-line);
+    }
+
+    & .toc ol:has(> li:nth-child(10)) a {
+      grid-template-columns: 1.65rem minmax(0, 1fr);
+      padding: 5px 0 5px 9px;
+      line-height: 1.35;
+    }
+
+    & .toc a:is(.active, :hover),
+    & .toc a.active .toc-num,
+    & .section-eyebrow,
+    & .plate-num,
+    & .paper-entry-num {
+      color: var(--chapter);
+    }
+
+    & .toc a.active {
+      background: linear-gradient(90deg, var(--chapter-wash), transparent);
+      border-color: var(--chapter);
+      box-shadow: inset 2px 0 var(--chapter);
+    }
+
+    & .content-section.has-heading {
+      --rule-height: clamp(3.25rem, 6vw, 4.75rem);
+      position: relative;
+      padding-top: 0;
+      border-top: 0;
+      /* The root already reserves space for the sticky nav at chapter jumps. */
+      scroll-margin-top: 0;
+    }
+
+    & .content-section.has-heading::before {
+      display: flex;
+      align-items: center;
+      height: var(--rule-height);
+      margin-bottom: 14px;
+      color: var(--chapter);
+      font: italic 600 clamp(2.25rem, 4vw, 3.5rem) / 1 var(--font-serif);
+      font-variant-numeric: lining-nums;
+      letter-spacing: -0.045em;
+      background: linear-gradient(90deg, var(--chapter-line), var(--chapter-line) 70%, transparent)
+        right center / calc(100% - 1.65em) 1px no-repeat;
+    }
+
+    & .content-section.has-heading::after {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(68%, 22.5rem);
+      height: var(--rule-height);
+      content: "";
+      background: linear-gradient(90deg, transparent, var(--chapter) 47%, #3d9398 78%, transparent);
+      mask: url("./chapter-wave.svg") right center / contain no-repeat;
+      pointer-events: none;
+    }
+
+    & .content-section:nth-child(even of .has-heading)::after {
+      transform: scaleY(-1);
+    }
+
+    & .content-section > h2 + p:not(.anchor) {
+      color: var(--ink-800);
+    }
+
+    & .content-section > p > strong {
+      background: linear-gradient(transparent 68%, var(--marker) 68% 94%, transparent 94%);
+    }
+
+    & .content-section > h3,
+    & .paper-group-head {
+      padding-left: 0.65em;
+      border-left: 3px solid var(--chapter);
+    }
+
+    & .content-section > ul > li::before {
+      top: 0.72em;
+      left: 0.32em;
+      width: 0.42em;
+      height: 0.42em;
+      background: var(--chapter);
+      transform: rotate(45deg);
+    }
+
+    & .content-section > ol {
+      gap: 0;
+    }
+
+    & .content-section > ol > li:not(:last-child) {
+      padding-bottom: 0.9em;
+      background: linear-gradient(var(--chapter-line), var(--chapter-line)) 0.875rem 1.75rem / 1px 100% no-repeat;
+    }
+
+    & .content-section > ol > li::before {
+      display: grid;
+      width: 1.75rem;
+      height: 1.75rem;
+      color: var(--chapter);
+      line-height: 1;
+      background: var(--chapter-wash);
+      border-radius: 50%;
+      place-items: center;
+    }
+
+    & .content-section blockquote,
+    & .takeaway {
+      padding: 18px 22px 20px;
+      background: linear-gradient(105deg, var(--chapter-wash), transparent), var(--surface);
+      border: 1px solid var(--chapter-line);
+      border-left: 3px solid var(--chapter);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    & .takeaway {
+      --chapter: var(--regime-extraordinary);
+      --chapter-wash: var(--regime-extraordinary-soft);
+    }
+
+    & .content-section blockquote p.note-label {
+      margin-bottom: 8px;
+      color: var(--chapter);
+    }
+
+    & .content-section :where(p, li:not(.paper-entry), td) a,
+    & .plate-link,
+    & .footer-links a:hover {
+      color: var(--ink-accent);
+      text-decoration-color: color-mix(in srgb, var(--ink-accent) 42%, transparent);
+    }
+
+    & .content-section a:hover,
+    & .content-section tbody tr:hover {
+      background-color: var(--ink-tint);
+    }
+
+    /* Leave the tints of the three probability/value regimes intact. */
+    & .card-grid {
+      gap: 14px;
+      border: 0;
+    }
+
+    /* In Mechanism the first definition includes a second paragraph.
+       Set it beside two shorter definitions, then resume equal thirds. */
+    @media (min-width: 900px) {
+      & .page-shell--framework :is(.cards-3, .cards-6):has(> :first-child > p + p) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+
+        & > .info-card {
+          grid-column: span 2;
+        }
+
+        & > .info-card:nth-child(-n + 3) {
+          grid-column: span 3;
+        }
+
+        & > .info-card:first-child {
+          grid-row: span 2;
+        }
+      }
+    }
+
+    & .info-card {
+      border: 1px solid var(--ink-line);
+      border-radius: 8px;
+      background-color: var(--surface);
+    }
+
+    & .info-card:not([class*="regime-"]) {
+      background-image: linear-gradient(120deg, var(--chapter-wash), transparent 50%);
+      box-shadow: 0 5px 14px -9px var(--shadow-color);
+    }
+
+    & .info-card:not([class*="regime-"]):hover {
+      border-color: var(--chapter-line);
+      background-color: var(--card-hover);
+    }
+
+    & .info-card:not([class*="regime-"]) > span {
+      color: var(--chapter);
+    }
+
+    & .info-card[class*="regime-"] {
+      border-color: color-mix(in srgb, var(--regime) 30%, transparent);
+    }
+
+    & .info-card[class*="regime-"] > span::before {
+      display: block;
+      width: 72px;
+      height: 40px;
+      margin-bottom: 14px;
+      content: "";
+      background: url("./alignment-strip.svg") var(--plot-offset, left) var(--plot-row, top) / 300% 200% no-repeat;
+    }
+
+    & .regime-local {
+      --plot-offset: center;
+    }
+
+    & .regime-extraordinary {
+      --plot-offset: right;
+    }
+
+    & .flow-diagram {
+      padding: 20px;
+      background:
+        radial-gradient(var(--ink-line) 0.75px, transparent 1px) 0 0 / 12px 12px,
+        linear-gradient(110deg, var(--surface-tint), var(--surface));
+      border-color: var(--chapter-line);
+    }
+
+    & .flow-step:not(:last-child) {
+      border-color: var(--chapter-line);
+    }
+
+    & .flow-arrow {
+      color: var(--chapter);
+    }
+
+    & .table-wrap,
+    & .process-flow {
+      background: var(--surface);
+      border-top-color: var(--chapter);
+      border-bottom-color: var(--chapter-line);
+    }
+
+    & .content-section thead {
+      background: var(--chapter-wash);
+    }
+
+    & .content-section :is(th, td):first-child {
+      min-width: 4.5rem;
+      padding-left: 14px;
+    }
+
+    & .content-section :is(th, td):last-child {
+      padding-right: 14px;
+    }
+
+    & .content-section tbody tr:nth-child(even):not(:hover) {
+      background: var(--table-stripe);
+    }
+
+    & .process-phase::after {
+      background: var(--surface);
+    }
+
+    & .document-map-marker {
+      color: var(--surface);
+      background: var(--chapter);
+      border-color: var(--chapter);
+      box-shadow: 0 0 0 4px var(--paper);
+    }
+
+    & .overview-section-heading {
+      border-color: var(--ink-line-strong);
+      background: linear-gradient(var(--ink-accent), var(--ink-accent)) 0 0 / 2.4rem 2px no-repeat;
+    }
+
+    /* Bring back the cover motif at the hand-off to the next chapter. */
+    & .pager {
+      overflow: hidden;
+      background: url("./contours.svg") center top / auto 340% no-repeat, var(--pager-bg);
+      background-blend-mode: screen;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    & .pager a {
+      padding: 24px;
+      border-color: rgb(255 255 255 / 24%);
+    }
+
+    & .pager a:only-child {
+      grid-column: 1 / -1;
+      border: 0;
+    }
+
+    & .pager a:is(:hover, :focus-visible) {
+      background: rgb(255 255 255 / 9%);
+      outline-color: var(--pager-ink);
+      outline-offset: -4px;
+    }
+
+    & .pager-label {
+      color: var(--pager-label);
+    }
+
+    & .pager .pager-title {
+      color: var(--pager-ink);
+    }
+
+    & .pager a:hover .pager-title {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes reading-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    :root[data-theme] .site-header::before {
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 2px;
+      content: "";
+      background: linear-gradient(90deg, #398d98, #4d74af);
+      transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+      pointer-events: none;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
    Entrance motion. Opt-in twice over: the reader has not asked for less
    motion, and main.ts has seen a real animation frame (.motion-ready).
    Anywhere frames are not being painted — snapshot tools, background
@@ -2516,6 +3109,12 @@ h1 {
   @keyframes draw {
     from {
       stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes shade {
+    from {
+      fill-opacity: 0;
     }
   }
 
@@ -2547,6 +3146,10 @@ h1 {
 
   .motion-ready .hero .curve.value[pathLength] {
     animation-delay: 620ms;
+  }
+
+  .motion-ready .hero .curve-area {
+    animation: shade 600ms var(--ease) 820ms backwards;
   }
 }
 
@@ -2764,9 +3367,9 @@ h1 {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .pager-next {
+  .pager .pager-next {
     grid-column: 1;
-    padding-left: 0 !important;
+    padding-left: 0;
     text-align: left;
     border-top: 1px solid var(--ink-line);
     border-left: 0;
