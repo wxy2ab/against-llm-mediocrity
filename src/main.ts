@@ -315,6 +315,13 @@ function pill(cx: number, cy: number, w: number, h: number, text: string, textCl
   return `<rect class="${pillCls}" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" /><text class="${textCls}" x="${cx}" y="${cy + 4}">${text}</text>`;
 }
 
+// Close only the wash against the axis. The line stays open for its draw animation.
+function chartCurve(series: "probability" | "value", x: number, y: number, segments: string, baseline = 118) {
+  const line = `M${x} ${y} ${segments}`;
+  return `<path class="curve-area ${series}" fill="none" d="${line} V${baseline} H${x} Z" />
+    <path class="curve ${series}" pathLength="1" d="${line}" />`;
+}
+
 // Home hero: the three probability-vs-value regimes as three readable
 // mini-charts on a shared horizontal "answer space" axis. Each chart is
 // annotated with the ONE feature that distinguishes it (shared peak / gap /
@@ -333,8 +340,8 @@ function renderAlignmentVisual(page: Page) {
   const extraordinary = `
     <svg viewBox="0 0 240 150" role="img" aria-label="${v.aligned}">
       <path class="axis" d="M18 118H222" />
-      <path class="curve probability" pathLength="1" d="M24 114 C60 106 96 58 120 42 C144 58 180 106 216 114" />
-      <path class="curve value" pathLength="1" d="M42 116 C74 108 102 68 120 54 C138 68 166 108 198 116" />
+      ${chartCurve("probability", 24, 114, "C60 106 96 58 120 42 C144 58 180 106 216 114")}
+      ${chartCurve("value", 42, 116, "C74 108 102 68 120 54 C138 68 166 108 198 116")}
       <path class="peak-drop" d="M120 46V118" />
       <circle class="peak-dot teal" cx="120" cy="42" r="5" />
       <text class="chart-cue teal-ink" x="120" y="24">✓ ${cue.same}</text>
@@ -345,8 +352,8 @@ function renderAlignmentVisual(page: Page) {
       <path class="axis" d="M18 118H222" />
       <path class="peak-drop warm" d="M78 40V118" />
       <path class="peak-drop cool" d="M170 48V118" />
-      <path class="curve probability" pathLength="1" d="M24 114 C44 104 60 52 78 40 C98 54 116 104 144 114" />
-      <path class="curve value" pathLength="1" d="M108 116 C140 108 156 62 170 48 C188 64 204 108 216 114" />
+      ${chartCurve("probability", 24, 114, "C44 104 60 52 78 40 C98 54 116 104 144 114")}
+      ${chartCurve("value", 108, 116, "C140 108 156 62 170 48 C188 64 204 108 216 114")}
       <circle class="peak-dot warm" cx="78" cy="40" r="4.5" />
       <circle class="peak-dot cool" cx="170" cy="48" r="4.5" />
       ${arrowHead(78, 134, "left")}
@@ -360,8 +367,8 @@ function renderAlignmentVisual(page: Page) {
     <svg viewBox="0 0 240 150" role="img" aria-label="${v.partial}">
       <path class="axis" d="M18 118H222" />
       <rect class="aligned-zone" x="52" y="30" width="66" height="88" rx="6" />
-      <path class="curve probability" pathLength="1" d="M24 114 C46 104 70 54 86 44 C104 56 128 100 150 110 C176 116 200 116 216 114" />
-      <path class="curve value" pathLength="1" d="M26 116 C48 106 72 56 86 46 C108 58 126 92 150 82 C178 70 200 56 216 42" />
+      ${chartCurve("probability", 24, 114, "C46 104 70 54 86 44 C104 56 128 100 150 110 C176 116 200 116 216 114")}
+      ${chartCurve("value", 26, 116, "C48 106 72 56 86 46 C108 58 126 92 150 82 C178 70 200 56 216 42")}
       <circle class="peak-dot warm" cx="216" cy="114" r="4.5" />
       <circle class="peak-dot cool" cx="216" cy="42" r="4.5" />
       <text class="chart-cue teal-ink" x="85" y="24">${cue.aligned}</text>
@@ -439,8 +446,8 @@ function topicSvg(key: string, t: (en: string, zh: string) => string, title: str
         <path class="axis" d="M56 150 H364" />
         <path class="peak-drop warm" d="M130 82 V150" />
         <path class="peak-drop cool" d="M290 82 V150" />
-        <path class="curve probability" pathLength="1" d="M60 146 C86 136 110 94 130 80 C150 94 174 136 200 146" />
-        <path class="curve value" pathLength="1" d="M220 146 C246 136 270 94 290 80 C310 94 334 136 360 146" />
+        ${chartCurve("probability", 60, 146, "C86 136 110 94 130 80 C150 94 174 136 200 146", 150)}
+        ${chartCurve("value", 220, 146, "C246 136 270 94 290 80 C310 94 334 136 360 146", 150)}
         <circle class="peak-dot warm" cx="130" cy="80" r="4.5" />
         <circle class="peak-dot cool" cx="290" cy="80" r="4.5" />
         <text class="chart-label warm-ink" x="130" y="70">${t("likely", "最可能")}</text>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" fill="none" stroke-width="0.9">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#426fa8" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#426fa8" stop-opacity=".17"/>
+      <stop offset=".8" stop-color="#257f85" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#257f85" stop-opacity="0"/>
+    </linearGradient>
+    <path id="ridge" d="M0 508C360 508 278 25 508 25S710 468 1080 468"/>
+    <g id="lines">
+      <use href="#ridge"/>
+      <use href="#ridge" x="4" y="9"/>
+      <use href="#ridge" x="8" y="18"/>
+      <use href="#ridge" x="12" y="27"/>
+    </g>
+    <g id="peak" stroke="url(#ink)">
+      <use href="#lines"/>
+      <use href="#lines" x="16" y="36"/>
+      <use href="#lines" x="32" y="72"/>
+      <use href="#lines" x="48" y="108"/>
+      <use href="#lines" x="64" y="144"/>
+    </g>
+  </defs>
+  <use href="#peak"/>
+  <use href="#peak" transform="translate(-80 720) scale(1 -1)" opacity=".75"/>
+</svg>

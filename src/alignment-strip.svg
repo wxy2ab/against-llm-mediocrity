@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 80" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+  <!-- Three 72-unit plots per row. The site theme selects the light or dark row. -->
+  <defs>
+    <path id="axis" stroke-opacity=".27" stroke-width="1" d="M2 37H70 M74 37H142 M146 37H214"/>
+    <path id="probability" d="M4 34C12 32 16 10 23 6C30 11 33 31 43 34
+      M76 34C83 30 88 14 95 9C103 14 108 29 116 32S132 35 140 34
+      M148 34C160 31 170 12 180 5C190 12 200 31 212 34"/>
+    <path id="value" d="M31 34C42 31 45 14 52 10C59 15 62 31 68 34
+      M77 35C84 31 89 16 95 11C103 16 108 27 116 23S132 15 140 6
+      M154 35C165 32 174 17 180 12C186 17 195 32 206 35"/>
+  </defs>
+  <use href="#axis" stroke="#10243a"/>
+  <use href="#probability" stroke="#dc503d"/>
+  <use href="#value" stroke="#345fc0"/>
+  <g transform="translate(0 40)">
+    <use href="#axis" stroke="#f5f3ed"/>
+    <use href="#probability" stroke="#ea715e"/>
+    <use href="#value" stroke="#7a9fe0"/>
+  </g>
+</svg>
