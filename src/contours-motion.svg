@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" fill="none" stroke-width="0.9">
+  <defs>
+    <linearGradient id="ink">
+      <stop stop-color="#426fa8" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#426fa8" stop-opacity=".17"/>
+      <stop offset=".8" stop-color="#257f85" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#257f85" stop-opacity="0"/>
+    </linearGradient>
+    <!-- The two shoulders rise in succession as the crest moves out and back. -->
+    <path id="ridge" d="M0 508 C180 508 246 388 309 252 S397 13 507 13 S637 93 719 252 S894 468 1080 468">
+      <animate attributeName="d" dur="16s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;.25;.5;.75;1" keySplines=".38 0 .62 1;.38 0 .62 1;.38 0 .62 1;.38 0 .62 1"
+        values="M0 508 C180 508 246 388 309 252 S397 13 507 13 S637 93 719 252 S894 468 1080 468;
+                M0 508 C170 508 247 454 313 316 S396 45 537 45 S665 77 751 225 S886 468 1080 468;
+                M0 508 C182 508 218 410 298 268 S394 67 512 67 S664 141 737 282 S901 468 1080 468;
+                M0 508 C153 508 209 355 277 211 S356 34 480 34 S657 175 724 315 S892 468 1080 468;
+                M0 508 C180 508 246 388 309 252 S397 13 507 13 S637 93 719 252 S894 468 1080 468"/>
+    </path>
+    <g id="lines">
+      <use href="#ridge"/>
+      <use href="#ridge" x="4" y="9"/>
+      <use href="#ridge" x="8" y="18"/>
+      <use href="#ridge" x="12" y="27"/>
+    </g>
+    <g id="peak" stroke="url(#ink)">
+      <use href="#lines"/>
+      <use href="#lines" x="16" y="36"/>
+      <use href="#lines" x="32" y="72"/>
+      <use href="#lines" x="48" y="108"/>
+      <use href="#lines" x="64" y="144"/>
+    </g>
+  </defs>
+  <use href="#peak"/>
+  <use href="#peak" transform="translate(-80 720) scale(1 -1)" opacity=".75"/>
+</svg>
