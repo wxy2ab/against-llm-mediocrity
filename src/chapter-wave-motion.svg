@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 76" fill="none" stroke="#000" stroke-width=".85">
+  <!-- Both ends stay on the rule. The middle crosses it twice per cycle,
+       with the two shoulders and the neighbouring lines following in turn. -->
+  <g transform="translate(0 38)">
+    <g id="ribbon">
+      <path>
+        <animate attributeName="d" begin="-0.36s" dur="8.4s" repeatCount="indefinite"
+          calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+          values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                  M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                  M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                  M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                  M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+      </path>
+      <path transform="scale(1 .84)">
+        <animate attributeName="d" begin="-0.49s" dur="8.4s" repeatCount="indefinite"
+          calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+          values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                  M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                  M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                  M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                  M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+      </path>
+      <path transform="scale(1 .68)">
+        <animate attributeName="d" begin="-0.62s" dur="8.4s" repeatCount="indefinite"
+          calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+          values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                  M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                  M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                  M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                  M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+      </path>
+      <path transform="scale(1 .52)">
+        <animate attributeName="d" begin="-0.75s" dur="8.4s" repeatCount="indefinite"
+          calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+          values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                  M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                  M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                  M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                  M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+      </path>
+      <!-- The return wave trails by one eighth of a cycle. -->
+      <g transform="translate(360 0) scale(-1 -0.86) skewX(15)">
+        <path>
+          <animate attributeName="d" begin="-1.41s" dur="8.4s" repeatCount="indefinite"
+            calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+            values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                    M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                    M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                    M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                    M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+        </path>
+        <path transform="scale(1 .84)">
+          <animate attributeName="d" begin="-1.54s" dur="8.4s" repeatCount="indefinite"
+            calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+            values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                    M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                    M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                    M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                    M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+        </path>
+        <path transform="scale(1 .68)">
+          <animate attributeName="d" begin="-1.67s" dur="8.4s" repeatCount="indefinite"
+            calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+            values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                    M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                    M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                    M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                    M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+        </path>
+        <path transform="scale(1 .52)">
+          <animate attributeName="d" begin="-1.80s" dur="8.4s" repeatCount="indefinite"
+            calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
+            values="M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0;
+                    M0 0 C65 0 99 24 134 20 S182 0 206 -11 S246 -26 276 -14 S318 0 360 0;
+                    M0 0 C60 0 81 -7 116 -2 S163 33 190 33 S230 2 260 -2 S316 0 360 0;
+                    M0 0 C52 0 73 -25 104 -18 S138 2 162 11 S205 24 235 16 S298 0 360 0;
+                    M0 0 C60 0 77 9 112 3 S159 -34 181 -34 S230 -3 252 1 S300 0 360 0"/>
+        </path>
+      </g>
+    </g>
+    <use href="#ribbon" transform="scale(1 .48)" opacity=".9"/>
+  </g>
+</svg>
